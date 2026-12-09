@@ -1,0 +1,50 @@
+/**
+ * Page readiness: the page is "ready" when the intro loader is gone and no
+ * route-transition curtain is covering the screen. Entrance animations
+ * (hero SplitText reveals) wait for this so they are never played unseen.
+ */
+let introDone = false;
+let covering = false;
+const listeners = new Set<() => void>();
+
+function introFinished() {
+  if (introDone) return true;
+  if (typeof document === "undefined") return false;
+  const state = document.documentElement.dataset.intro;
+  introDone = state === "skip" || state === "done";
+  return introDone;
+}
+
+export function isPageReady() {
+  return introFinished() && !covering;
+}
+
+function emit() {
+  if (!isPageReady()) return;
+  listeners.forEach((fn) => fn());
+}
+
+/** Run cb once the page is ready (immediately if it already is). Returns an unsubscribe. */
+export function onPageReady(cb: () => void): () => void {
+  if (isPageReady()) {
+    cb();
+    return () => {};
+  }
+  const fn = () => {
+    listeners.delete(fn);
+    cb();
+  };
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export function markIntroDone() {
+  introDone = true;
+  document.documentElement.dataset.intro = "done";
+  emit();
+}
+
+export function setCovering(value: boolean) {
+  covering = value;
+  emit();
+}
