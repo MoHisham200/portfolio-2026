@@ -1,0 +1,1792 @@
+{
+  "generatedAt": "2026-12-09T22:01:55.771Z",
+  "count": 37,
+  "platforms": {
+    "salla": [
+      {
+        "slug": "aqua-leaf",
+        "name": "AquaLeaf",
+        "url": "https://aqua-leaf.online/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for aquascaping in Saudi Arabia: aquariums, aquatic plants, substrates, lighting and CO2 systems.",
+        "industry": "Aquascaping & aquariums",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Aquatic life",
+          "Ready-made tanks",
+          "Custom tanks",
+          "Aquatic plants",
+          "Lighting",
+          "CO2 systems"
+        ],
+        "meta": {
+          "title": "أكوا ليف | متجر أسماك الزينة والنباتات المائية في السعودية",
+          "description": "أكوا ليف وجهتك للأكواسكيب في السعودية: نباتات مائية تربة وأخشاب وصخور إضاءة وأسمدة وأنظمة CO2 لتصميم أحواض مزروعة طبيعية باحتراف. اكتشف مستلزمات الأحواض.",
+          "ogImage": "https://cdn.files.salla.network/other/1690072918/d1c04aee-7e2e-41d0-9a79-a94f6a2f7051-standard.webp",
+          "logo": "https://cdn.files.salla.network/homepage/1690072918/165b93a5-24b7-4784-9cfc-1f7656827e9e_1000x659.webp",
+          "favicon": "https://cdn.files.salla.network/other/1690072918/f0cd7a86-8d2f-4521-9f4b-af54b09ad4ad-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#4ade80",
+            "#158a9f",
+            "#006479",
+            "#3bb0c5"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/aqua-leaf/desktop.webp",
+          "desktopFull": "/projects/aqua-leaf/desktop-full.webp",
+          "mobile": "/projects/aqua-leaf/mobile.webp",
+          "mobileFull": "/projects/aqua-leaf/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:29:52.443Z"
+      },
+      {
+        "slug": "coffeeoriginsa",
+        "name": "Asl Al Qahwa",
+        "url": "https://coffeeoriginsa.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for Saudi coffee: Harari, Khawlani and specialty beans, coffee tools and bundles.",
+        "industry": "Coffee",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Saudi coffee",
+          "Coffee tools",
+          "Coffee bundles",
+          "Offers"
+        ],
+        "meta": {
+          "title": "متجر أصل القهوة | متجر قهوة سعودية فاخرة",
+          "description": "اكتشف أجود أنواع القهوة السعودية من أفضل متجر قهوة سعودية متجر أصل القهوة بتشكيلة مميزة من بن هرري وخولاني ولقمتي واستمتع بمذاق أصيل",
+          "ogImage": "https://cdn.files.salla.network/other/1505880389/24cf672f-baee-48f7-a337-8a42c7322749-original.webp",
+          "logo": "https://cdn.files.salla.network/other/1505880389/24cf672f-baee-48f7-a337-8a42c7322749-original.webp",
+          "favicon": "https://cdn.salla.sa/znyaK/1fmkqXguDw2RM1TF9qhOYZlOexxZNpdC7faoyqnt.jpg"
+        },
+        "brand": {
+          "colors": [
+            "#f7eee3",
+            "#3a4a25",
+            "#60704b",
+            "#dbdccf"
+          ],
+          "fonts": [
+            "zain mob-long100"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/coffeeoriginsa/desktop.webp",
+          "desktopFull": "/projects/coffeeoriginsa/desktop-full.webp",
+          "mobile": "/projects/coffeeoriginsa/mobile.webp",
+          "mobileFull": "/projects/coffeeoriginsa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:31:48.141Z"
+      },
+      {
+        "slug": "raneemboutique",
+        "name": "Bayt Raneem",
+        "url": "https://raneemboutique.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for women's dresses, evening wear, jalabiyas and children's clothing.",
+        "industry": "Women's fashion",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Winter dresses",
+          "Evening dresses",
+          "Jalabiyas",
+          "Two-piece sets",
+          "Kids' clothing"
+        ],
+        "meta": {
+          "title": "بيت رنيم فساتين نسائية وجلابيات و ف أطفال أنيقة",
+          "description": "تسوقي فساتين نسائية وفساتين سهرة وشتوية وجلابيات وملابس أطفال من بيت رنيم واكتشفي تشكيلة أنيقة تجمع بين الأناقة والراحة بأسعار مميزة",
+          "ogImage": "https://cdn.files.salla.network/other/1532301620/2de8a858-6a66-40ea-8e6f-7e4708c680d8-standard.webp",
+          "logo": "https://cdn.files.salla.network/other/1532301620/2de8a858-6a66-40ea-8e6f-7e4708c680d8-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/1532301620/2de8a858-6a66-40ea-8e6f-7e4708c680d8-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#edbcc6",
+            "#c796a0",
+            "#6e3d47",
+            "#470312"
+          ],
+          "fonts": [
+            "harir"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/raneemboutique/desktop.webp",
+          "desktopFull": "/projects/raneemboutique/desktop-full.webp",
+          "mobile": "/projects/raneemboutique/mobile.webp",
+          "mobileFull": "/projects/raneemboutique/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:27:46.707Z"
+      },
+      {
+        "slug": "de-online",
+        "name": "DE",
+        "url": "https://de-online.store/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for DE, a Saudi hair, skin and body care brand.",
+        "industry": "Hair & body care",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Hair care",
+          "Skin care",
+          "Body care"
+        ],
+        "meta": {
+          "title": "DE السعودية | منتجات العناية الطبيعية والعضوية",
+          "description": "تسوقي منتجات العناية بالشعر والبشرة والجسم من DE براند سعودي خبير يقدم منتجات عناية متنوعة باهتمام بجودة المكونات ونقائها. اكتشفي منتجاتنا الآن.",
+          "ogImage": "https://cdn.salla.sa/NGxwK/15c2b225-39b8-4deb-a33a-dd3445886495-500x500-oi4z1wmZR2kcs3a96gWsvZuIC9Cx6evue01haFfD.jpg",
+          "logo": "https://cdn.salla.sa/cdn-cgi/image/fit=scale-down,width=400,height=400,onerror=redirect,format=auto/NGxwK/15c2b225-39b8-4deb-a33a-dd3445886495-500x500-oi4z1wmZR2kcs3a96gWsvZuIC9Cx6evue01haFfD.jpg",
+          "favicon": "https://cdn.salla.sa/NGxwK/15c2b225-39b8-4deb-a33a-dd3445886495-500x500-oi4z1wmZR2kcs3a96gWsvZuIC9Cx6evue01haFfD.jpg"
+        },
+        "brand": {
+          "colors": [
+            "#bcd1cc",
+            "#172c27",
+            "#e8e9e3",
+            "#bbc2a3"
+          ],
+          "fonts": [
+            "El Messiri"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/de-online/desktop.webp",
+          "desktopFull": "/projects/de-online/desktop-full.webp",
+          "mobile": "/projects/de-online/mobile.webp",
+          "mobileFull": "/projects/de-online/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:02:09.111Z"
+      },
+      {
+        "slug": "dbdrih",
+        "name": "Dukhoon Al Badriyah",
+        "url": "https://dbdrih.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for bakhoor, infused mastic and incense gift boxes.",
+        "industry": "Bakhoor & incense",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Bakhoor",
+          "Infused mastic",
+          "Gift boxes"
+        ],
+        "meta": {
+          "title": "دخون البدرية | مستكة مسقاة ودخون بروائح فاخرة",
+          "description": "اكتشفي دخون البدرية مستكة مسقاة ودخون بروائح مختارة بعناية تجمع بين جودة المكونات وفخامة الروائح لتمنحك تجربة عطرية مميزة",
+          "ogImage": "https://cdn.salla.sa/aebdwl/stores/logos/sUgmqNU8fXsYcdI6IUQPSeKCtnuqlZMwlP99sCi4.png",
+          "logo": "https://cdn.salla.sa/cdn-cgi/image/fit=scale-down,width=400,height=400,onerror=redirect,format=auto/aebdwl/stores/logos/sUgmqNU8fXsYcdI6IUQPSeKCtnuqlZMwlP99sCi4.png",
+          "favicon": "https://cdn.salla.sa/aebdwl/E1hlbldnNMpS0JshbEmLOA1LpQTVpPWI6Uzbjwoh.png"
+        },
+        "brand": {
+          "colors": [
+            "#bc883a",
+            "#966214",
+            "#e2ae60",
+            "#3d0900"
+          ],
+          "fonts": [
+            "zain mob-long100"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/dbdrih/desktop.webp",
+          "desktopFull": "/projects/dbdrih/desktop-full.webp",
+          "mobile": "/projects/dbdrih/mobile.webp",
+          "mobileFull": "/projects/dbdrih/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:31:16.500Z"
+      },
+      {
+        "slug": "jandulboutique",
+        "name": "Jandul Boutique",
+        "url": "https://jandulboutique.online/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for handmade scented candles, diffusers, soaps and gift favours.",
+        "industry": "Candles & home fragrance",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Scented candles",
+          "Decorative candles",
+          "Diffusers",
+          "Party favours",
+          "Concrete art"
+        ],
+        "meta": {
+          "title": "جندول بوتيك شموع معطرة وفواحات وهدايا مميزة في السعودية",
+          "description": "أضف لمسة من الجمال ليومك مع جندول بوتيك واكتشف شموع معطرة وفواحات وهدايا وتوزيعات وصابون يدوي ومنتجات مخصصة بتصاميم مميزة",
+          "ogImage": "https://cdn.files.salla.network/other/1442379950/02fe8d83-a4b0-46b5-954b-1b31217e2cd6-standard.webp",
+          "logo": "https://cdn.files.salla.network/other/1442379950/609bf4cc-f1e4-437a-9830-d4a209e681f6-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/1442379950/02fe8d83-a4b0-46b5-954b-1b31217e2cd6-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#f9d8d8",
+            "#9e3b72",
+            "#78154c",
+            "#c46198"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/jandulboutique/desktop.webp",
+          "desktopFull": "/projects/jandulboutique/desktop-full.webp",
+          "mobile": "/projects/jandulboutique/mobile.webp",
+          "mobileFull": "/projects/jandulboutique/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:31:43.206Z"
+      },
+      {
+        "slug": "joud-sa",
+        "name": "Joud",
+        "url": "https://joud-sa.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for headphones, smartwatches, tablets, chargers and phone accessories.",
+        "industry": "Electronics & accessories",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Headphones",
+          "Smartwatches",
+          "Laptop bags",
+          "Tablets",
+          "Phone accessories",
+          "Chargers & power banks"
+        ],
+        "meta": {
+          "title": "متجر جود للإلكترونيات والإكسسوارات التقنية في السعودية",
+          "description": "تسوق أحدث الإلكترونيات والإكسسوارات من متجر جود في السعودية واكتشف السماعات والساعات الذكية والتابلت والشواحن بأسعار مميزة",
+          "ogImage": "https://cdn.files.salla.network/other/832308910/14d67af7-b89a-4573-8b5c-9de67aa89c5d-standard.webp",
+          "logo": "https://cdn.files.salla.network/cdn-cgi/image/fit=scale-down,onerror=redirect,format=auto,width=480,height=144/other/832308910/14d67af7-b89a-4573-8b5c-9de67aa89c5d-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/832308910/14d67af7-b89a-4573-8b5c-9de67aa89c5d-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#ac7c45",
+            "#2d0000",
+            "#991b1b",
+            "#c4b5fd"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/joud-sa/desktop.webp",
+          "desktopFull": "/projects/joud-sa/desktop-full.webp",
+          "mobile": "/projects/joud-sa/mobile.webp",
+          "mobileFull": "/projects/joud-sa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:28:05.849Z"
+      },
+      {
+        "slug": "ladhaa",
+        "name": "Ladhaa",
+        "url": "https://ladhaa.store/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference",
+          "wordpress: wp-content assets"
+        ],
+        "description": "Salla store for a Saudi hot sauce brand made from natural ingredients without preservatives.",
+        "industry": "Food & hot sauce",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Hot sauce",
+          "Bundles"
+        ],
+        "meta": {
+          "title": "لذعة spicy متجر شطة | سنبل حار فاخر بمكونات طبيعية",
+          "description": "لذعة متجر شطة لذعة واستمتع بفلفل حار فاخر محضر من مكونات طبيعية دون مواد حافظة ليضيف نكهة أصيلة وحرارة مميزة لأطباقك",
+          "ogImage": "https://cdn.files.salla.network/other/1172726772/a42c45dd-4757-4cb5-85f0-af5a3fd1d45f-original.png",
+          "logo": "https://cdn.files.salla.network/other/1172726772/a42c45dd-4757-4cb5-85f0-af5a3fd1d45f-original.png",
+          "favicon": "https://cdn.files.salla.network/other/1172726772/a42c45dd-4757-4cb5-85f0-af5a3fd1d45f-original.png"
+        },
+        "brand": {
+          "colors": [
+            "#880103",
+            "#620000",
+            "#ae2729",
+            "#ffcdcf"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/ladhaa/desktop.webp",
+          "desktopFull": "/projects/ladhaa/desktop-full.webp",
+          "mobile": "/projects/ladhaa/mobile.webp",
+          "mobileFull": "/projects/ladhaa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:26:44.647Z"
+      },
+      {
+        "slug": "leverage-stores",
+        "name": "Leverage",
+        "url": "https://leverage-stores.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for height-increasing shoes for men and women, in formal and casual styles.",
+        "industry": "Footwear",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Formal",
+          "Casual",
+          "Height-increasing shoes",
+          "Women's casual",
+          "Sale"
+        ],
+        "meta": {
+          "title": "متجر أحذية اون لاين بافضل الاسعار والخصومات - Leverage Store",
+          "description": "اكتشف متجر Leverage Store المتخصص في أحذية زيادة الطول بتصاميم عصرية وبافضل الاسعار متوفر لدينا احذية رجاليه ونسائية تسوق الآن من أفضل متجر أحذية اون لاين",
+          "ogImage": "https://cdn.salla.sa/VqlBBO/4gLMDAx584AabEdbUPmsbeFRT7bg1nUJT3MvTorN.png",
+          "logo": "https://cdn.salla.sa/cdn-cgi/image/fit=scale-down,width=400,height=400,onerror=redirect,format=auto/VqlBBO/4gLMDAx584AabEdbUPmsbeFRT7bg1nUJT3MvTorN.png",
+          "favicon": "https://cdn.salla.sa/VqlBBO/KA4j30VQkNLyzHa5c6lkSzybvzO3nTOc6yqwhPaG.png"
+        },
+        "brand": {
+          "colors": [
+            "#1d1f1f",
+            "#ffffff"
+          ],
+          "fonts": [
+            "Tajawal"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/leverage-stores/desktop.webp",
+          "desktopFull": "/projects/leverage-stores/desktop-full.webp",
+          "mobile": "/projects/leverage-stores/mobile.webp",
+          "mobileFull": "/projects/leverage-stores/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:25:21.267Z"
+      },
+      {
+        "slug": "missgranola",
+        "name": "Miss Granola",
+        "url": "https://missgranola.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for a Saudi granola brand: granola, dried fruit and healthy grains for breakfast and snacks.",
+        "industry": "Healthy food",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Granola",
+          "Bundles",
+          "Dried fruit",
+          "Healthy grains"
+        ],
+        "meta": {
+          "title": "جرانولا صحية ولذيذة من Miss Granola",
+          "description": "جرانولا Miss Granola الصحية واللذيذة محضرة بمكونات مختارة بعناية لتناسب الفطور والوجبات الخفيفة اكتشف جرانولا متنوعة بمذاق شهي وجودة عالية واطلبها الآن",
+          "ogImage": "https://cdn.files.salla.network/other/544610120/b5b428a4-91cc-409b-8f10-87a89cfa4c96-standard.webp",
+          "logo": "https://cdn.files.salla.network/other/544610120/b5b428a4-91cc-409b-8f10-87a89cfa4c96-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/544610120/b5b428a4-91cc-409b-8f10-87a89cfa4c96-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#8d873c",
+            "#676116",
+            "#b3ad62",
+            "#e7d7c1"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/missgranola/desktop.webp",
+          "desktopFull": "/projects/missgranola/desktop-full.webp",
+          "mobile": "/projects/missgranola/mobile.webp",
+          "mobileFull": "/projects/missgranola/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:49:11.893Z"
+      },
+      {
+        "slug": "noviq-sa",
+        "name": "NOVIQ",
+        "url": "https://noviq-sa.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for consumer electronics: headphones, smartwatches, tablets, chargers and cameras.",
+        "industry": "Electronics & accessories",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Headphones",
+          "Smartwatches",
+          "Tablets & laptops",
+          "Chargers",
+          "Cameras"
+        ],
+        "meta": {
+          "title": "NOVIQ | أفضل الأجهزة الإلكترونية والإكسسوارات في السعودية",
+          "description": "تسوق من NOVIQ أحدث الأجهزة الإلكترونية و الإكسسوارات واكتشف السماعات والشواحن و التابلت والساعات الذكية وكاميرات المراقبة مع تجربة شراء سهلة وآمنة",
+          "ogImage": "https://cdn.files.salla.network/other/75968074/1edb98bd-588f-43c3-9ed3-4e460103661d-standard.webp",
+          "logo": "https://cdn.files.salla.network/cdn-cgi/image/fit=scale-down,onerror=redirect,format=auto,width=480,height=144/other/75968074/1edb98bd-588f-43c3-9ed3-4e460103661d-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/75968074/1edb98bd-588f-43c3-9ed3-4e460103661d-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#2d0c81",
+            "#f9d8ff",
+            "#991b1b",
+            "#c4b5fd"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/noviq-sa/desktop.webp",
+          "desktopFull": "/projects/noviq-sa/desktop-full.webp",
+          "mobile": "/projects/noviq-sa/mobile.webp",
+          "mobileFull": "/projects/noviq-sa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:39:42.330Z"
+      },
+      {
+        "slug": "rahiqomnyat",
+        "name": "Rahiq Al Amaniyat",
+        "url": "https://rahiqomnyat.online/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for natural hair and skin care products.",
+        "industry": "Natural skincare",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Hair care",
+          "Skin care",
+          "Oud & incense"
+        ],
+        "meta": {
+          "title": "رحيق الأمنيات منتجات طبيعية للعناية بالبشر والشعر",
+          "description": "أكتشفي منتجات رحق الأمنيات الطبيعية الخاصة بالعناية بالبشرة والشعر طبيعية",
+          "ogImage": "https://cdn.files.salla.network/other/1557673594/2992596d-09a9-497e-a048-e47c9857e5ed-original.webp",
+          "logo": "https://cdn.files.salla.network/other/1557673594/2992596d-09a9-497e-a048-e47c9857e5ed-original.webp",
+          "favicon": "https://cdn.files.salla.network/other/1557673594/2992596d-09a9-497e-a048-e47c9857e5ed-original.webp"
+        },
+        "brand": {
+          "colors": [
+            "#192b00",
+            "#3f511b",
+            "#657741",
+            "#eac8a7"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/rahiqomnyat/desktop.webp",
+          "desktopFull": "/projects/rahiqomnyat/desktop-full.webp",
+          "mobile": "/projects/rahiqomnyat/mobile.webp",
+          "mobileFull": "/projects/rahiqomnyat/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:42:23.314Z"
+      },
+      {
+        "slug": "ramonena-shop",
+        "name": "Ramonena",
+        "url": "https://ramonena-shop.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for gift boxes, corporate gifts, occasion favours and personalised presents.",
+        "industry": "Gifts & corporate gifting",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Gift boxes",
+          "Employee gift boxes",
+          "Name-printed plants",
+          "Teacher's day gifts",
+          "Incense burners"
+        ],
+        "meta": {
+          "title": "متجر رامونينا | هدايا و توزيعات بالسعودية",
+          "description": "اكتشف هدايا رامونينا المميزة في السعودية من توزيعات للمناسبات و بوكسات القهوة والأكواب إلى المباخر والعطور والهدايا المخصصة و الطباعة الحرارية اختر هديتك المثالية لكل مناسبة",
+          "ogImage": "https://cdn.salla.sa/pQpWWl/K1nve88fwyDogzHoFulDqinDFylW30G1KOHEBxBF.png",
+          "logo": "https://cdn.salla.sa/cdn-cgi/image/fit=scale-down,width=400,height=400,onerror=redirect,format=auto/pQpWWl/K1nve88fwyDogzHoFulDqinDFylW30G1KOHEBxBF.png",
+          "favicon": "https://cdn.salla.sa/pQpWWl/K1nve88fwyDogzHoFulDqinDFylW30G1KOHEBxBF.png"
+        },
+        "brand": {
+          "colors": [
+            "#f7dfff",
+            "#d1b9f5",
+            "#ab93cf",
+            "#523a76"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/ramonena-shop/desktop.webp",
+          "desktopFull": "/projects/ramonena-shop/desktop-full.webp",
+          "mobile": "/projects/ramonena-shop/mobile.webp",
+          "mobileFull": "/projects/ramonena-shop/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:44:22.812Z"
+      },
+      {
+        "slug": "rayonboutique",
+        "name": "Rayon Boutique",
+        "url": "https://rayonboutique.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for medical scrubs, lab coats and uniforms for healthcare professionals, carrying brands like Grey's Anatomy and Skechers.",
+        "industry": "Medical scrubs & uniforms",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Scrubs",
+          "Lab coats",
+          "Uniforms",
+          "Grey's Anatomy",
+          "Skechers",
+          "Healing Hands"
+        ],
+        "meta": {
+          "title": "Medical Scrubs and Uniforms Rayon Boutique",
+          "description": "Shop medical scrubs, uniforms and lab coats at Rayon Boutique, with comfortable, modern designs for healthcare professionals in Saudi Arabia.",
+          "ogImage": "https://cdn.files.salla.network/theme/1372910830/51c1e0f7-0fdd-4693-96de-5abc7a1679e5-original.webp",
+          "logo": "https://cdn.files.salla.network/theme/1372910830/51c1e0f7-0fdd-4693-96de-5abc7a1679e5-original.webp",
+          "favicon": "https://cdn.files.salla.network/theme/1372910830/d23765d6-d77c-4225-b94b-441f2cc45618-original.webp"
+        },
+        "brand": {
+          "colors": [
+            "#0a1b25",
+            "#30414b",
+            "#d6e7f1",
+            "#ee0707"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/rayonboutique/desktop.webp",
+          "desktopFull": "/projects/rayonboutique/desktop-full.webp",
+          "mobile": "/projects/rayonboutique/mobile.webp",
+          "mobileFull": "/projects/rayonboutique/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:40:42.630Z"
+      },
+      {
+        "slug": "mujaddid",
+        "name": "Shemagh Al Mujaddid",
+        "url": "https://mujaddid.sa/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for a Saudi brand of premium men's shemaghs and leather wallets, with gift-ready packaging.",
+        "industry": "Shemaghs & menswear",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Premium shemaghs",
+          "Leather wallets",
+          "Majlis"
+        ],
+        "meta": {
+          "title": "شماغ المجدد فخامة سعودية ترتدى",
+          "description": "شماغ المجدد علامة سعودية تقدم أشمغة رجالية فاخرة تجمع بين الأصالة والتجديد بتصاميم راقية وتغليف أنيق يناسب الإهداء والمناسبات",
+          "ogImage": "https://cdn.files.salla.network/theme/1400401689/d1e93075-388a-463b-baec-0af40ff2ae7b_500x463.png",
+          "logo": "https://cdn.files.salla.network/theme/1400401689/d1e93075-388a-463b-baec-0af40ff2ae7b_500x463.png",
+          "favicon": "https://cdn.files.salla.network/theme/1400401689/3b3cbd4d-d3e7-4fdb-a522-be9368821b2e_64x59.png"
+        },
+        "brand": {
+          "colors": [
+            "#002a12",
+            "#155038",
+            "#3b765e",
+            "#e1ffff"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/mujaddid/desktop.webp",
+          "desktopFull": "/projects/mujaddid/desktop-full.webp",
+          "mobile": "/projects/mujaddid/mobile.webp",
+          "mobileFull": "/projects/mujaddid/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:41:31.879Z"
+      },
+      {
+        "slug": "taaboodk-sa",
+        "name": "Tab Oudak",
+        "url": "https://taaboodk-sa.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for oud, musk, bakhoor and oud oils.",
+        "industry": "Oud & perfumes",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Oud oil",
+          "Musk",
+          "Bakhoor",
+          "Vietnamese oud"
+        ],
+        "meta": {
+          "title": "طاب عودك عطر مجلسك بأجود أنواع العود والبخور الأصلي",
+          "description": "خلي مجلسك يفوح بالفخامة اكتشف أجود أنواع العود والبخور والمباخر ودهن العود بتشكيلة مختارة بعناية  توصيل سريع داخل السعودية اطلب الآن من طاب عودك",
+          "ogImage": "https://cdn.files.salla.network/theme/1564537811/65be1a29-704d-471f-86a7-c6abd99c0ea7.webp",
+          "logo": "https://cdn.files.salla.network/theme/1564537811/65be1a29-704d-471f-86a7-c6abd99c0ea7.webp",
+          "favicon": "https://cdn.files.salla.network/theme/1564537811/daa9a08d-3d51-4673-8630-cfc96a61f17f.webp"
+        },
+        "brand": {
+          "colors": [
+            "#330c00",
+            "#593216",
+            "#d1aa6f",
+            "#7f583c"
+          ],
+          "fonts": [
+            "thmanyah"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/taaboodk-sa/desktop.webp",
+          "desktopFull": "/projects/taaboodk-sa/desktop-full.webp",
+          "mobile": "/projects/taaboodk-sa/mobile.webp",
+          "mobileFull": "/projects/taaboodk-sa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:22:41.034Z"
+      },
+      {
+        "slug": "talapearll",
+        "name": "Tala Pearl",
+        "url": "https://talapearll.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for Tala Pearl, a mesotherapy skincare line for skin, hair and lips.",
+        "industry": "Beauty & skincare",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Skin mesotherapy",
+          "Hair mesotherapy",
+          "Lip mesotherapy"
+        ],
+        "meta": {
+          "title": "Tala preal | افضل ميزوثيرابي للعناية بالشعر والبشرة",
+          "description": "اكتشفي منتجات الميزوثيرابي من لؤلؤة تالا Tala Pearl واختاري منتجات ميزوثيرابي البشرة والشعر والشفايف لتلبية احتياجات العناية والجمال. تسوقي الآن",
+          "ogImage": "https://cdn.files.salla.network/other/897801454/e6fc92c1-e635-4b83-a1ac-f7df2047b60d-standard.webp",
+          "logo": "https://cdn.files.salla.network/other/897801454/e6fc92c1-e635-4b83-a1ac-f7df2047b60d-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/897801454/e6fc92c1-e635-4b83-a1ac-f7df2047b60d-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#234574",
+            "#001f4e",
+            "#496b9a",
+            "#d9dde2"
+          ],
+          "fonts": [
+            "PingARLT"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/talapearll/desktop.webp",
+          "desktopFull": "/projects/talapearll/desktop-full.webp",
+          "mobile": "/projects/talapearll/mobile.webp",
+          "mobileFull": "/projects/talapearll/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:23:46.174Z"
+      },
+      {
+        "slug": "velinaboutiquesa",
+        "name": "Vélina Boutique",
+        "url": "https://velinaboutiquesa.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for designer handbags, watches, jewellery and accessories for women.",
+        "industry": "Luxury accessories",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Handbags",
+          "Watches",
+          "Jewellery",
+          "Sunglasses",
+          "Shoes"
+        ],
+        "meta": {
+          "title": "فيلينا بوتيك",
+          "description": "اكتشفي افضل موقع اكسسوارات نسائية من فيلينا بوتيك متجر شنط نسائية ماركات عالمية ساعات نسائية فخمة ماركة نظارات ومحافظ بتفاصيل دقيقة تسوقي الان",
+          "ogImage": "https://cdn.salla.sa/VqpwxQ/0EcHeNTukJcPHkBmZ0mFxhHR58D50AzhJ5YUhhKw.jpg",
+          "logo": "https://cdn.files.salla.network/other/1743323286/a4b9714b-0030-4d92-a543-06c46d6a365c-original.webp",
+          "favicon": "https://cdn.salla.sa/VqpwxQ/vg0gRdvZq1vtJGSY2HcVPbVwc8gezNbIgOInhFD6.jpg"
+        },
+        "brand": {
+          "colors": [
+            "#ab8e7e",
+            "#856858",
+            "#dec1b1",
+            "#5f4232"
+          ],
+          "fonts": [
+            "Careem"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/velinaboutiquesa/desktop.webp",
+          "desktopFull": "/projects/velinaboutiquesa/desktop-full.webp",
+          "mobile": "/projects/velinaboutiquesa/mobile.webp",
+          "mobileFull": "/projects/velinaboutiquesa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:26:34.745Z"
+      },
+      {
+        "slug": "vida-football",
+        "name": "ViDA Football",
+        "url": "https://vida-football.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "Salla store for football apparel: Saudi and international club shirts, hoodies and jackets.",
+        "industry": "Football apparel",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Club shirts",
+          "Hoodies",
+          "Jackets",
+          "National teams"
+        ],
+        "meta": {
+          "title": "ViDA FOOTBALL لتيشيرتات الأندية العالمية والمنتخبات في السعودية",
+          "description": "عبر عن شغفك بكرة القدم مع تيشيرتات الأندية السعودية والعالمية والمنتخبات وتصاميم المواسم الجديدة والكلاسيكية من ViDA FOOTBALL",
+          "ogImage": "https://cdn.files.salla.network/other/258427226/2312db9b-9bea-4646-95b7-072d6a1c5958-standard.webp",
+          "logo": "https://cdn.files.salla.network/other/258427226/2312db9b-9bea-4646-95b7-072d6a1c5958-standard.webp",
+          "favicon": "https://cdn.files.salla.network/other/258427226/2312db9b-9bea-4646-95b7-072d6a1c5958-standard.webp"
+        },
+        "brand": {
+          "colors": [
+            "#2b3469",
+            "#425ad1",
+            "#1c34ab",
+            "#6880f7"
+          ],
+          "fonts": [
+            "Alexandria"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/vida-football/desktop.webp",
+          "desktopFull": "/projects/vida-football/desktop-full.webp",
+          "mobile": "/projects/vida-football/mobile.webp",
+          "mobileFull": "/projects/vida-football/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:26:50.224Z"
+      }
+    ],
+    "zid": [
+      {
+        "slug": "lamabed",
+        "name": "Lama",
+        "url": "https://lamabed.com/",
+        "platform": "zid",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "zid: zidcdn / media.zid.store assets",
+          "zid: window.zid",
+          "zid: zid.store reference"
+        ],
+        "description": "Zid store for Lama: bedding sets, mattress toppers, pillows, recliners and beds.",
+        "industry": "Bedding & home",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Bedding sets",
+          "Mattress toppers",
+          "Hotel bedding",
+          "Recliners",
+          "Beds"
+        ],
+        "meta": {
+          "title": "مفارش لاما LAMA | وجهتك الأولى للراحة والنوم",
+          "description": "تسوق مفارش لاما LAMA في السعودية واكتشف تشكيلة من المفارش والمراتب والمخدات واللبادات لمزيد من الراحة والأناقة",
+          "ogImage": "https://img.zid.store/img/w=1200,h=630,q=90,fit=pad,background=white/https://media.zid.store/dbae3a90-d31f-4c05-bd46-a06fa655d0ec/4cffb2d6-3d2e-44e0-aa16-caa4e655ac86.png",
+          "logo": "https://img.zid.store/img/w=212,q=90,f=auto/https://media.zid.store/dbae3a90-d31f-4c05-bd46-a06fa655d0ec/4ad8011e-e72c-4566-9141-ef6bf08411a1.png",
+          "favicon": "https://img.zid.store/img/fit=scale-down,width=192,height=192/https://media.zid.store/dbae3a90-d31f-4c05-bd46-a06fa655d0ec/b2d0f5d9-bcb2-40cd-a13c-964043866ba8.png"
+        },
+        "brand": {
+          "colors": [
+            "#2b2d22",
+            "#a89c90",
+            "#dbcccc",
+            "#d6aa88"
+          ],
+          "fonts": [
+            "Cairo"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/lamabed/desktop.webp",
+          "desktopFull": "/projects/lamabed/desktop-full.webp",
+          "mobile": "/projects/lamabed/mobile.webp",
+          "mobileFull": "/projects/lamabed/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:28:48.582Z"
+      }
+    ],
+    "shopify": [
+      {
+        "slug": "rainbowtoy-store",
+        "name": "Rainbow Toy",
+        "url": "https://rainbowtoy-store.com/",
+        "platform": "shopify",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "shopify: cdn.shopify.com assets",
+          "shopify: Shopify.theme",
+          "shopify: shopify headers"
+        ],
+        "description": "Shopify store for educational and Montessori toys that build children's skills through play.",
+        "industry": "Educational toys",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Montessori toys",
+          "Learning toys",
+          "Puzzles",
+          "Letters & numbers"
+        ],
+        "meta": {
+          "title": "رينبو | ألعاب تعليمية ومونتسوري في السعودية – My Store",
+          "description": "اطلب أفضل ألعاب تعليمية للأطفال لتنمية المهارات والتعلم من خلال اللعب، مع ألعاب مونتسوري وألعاب الذكاء والحروف والأرقام والمهارات الحركية",
+          "ogImage": "http://rainbowtoy-store.com/cdn/shop/files/Screenshot_2026-09-07_105358.png?v=1788767600",
+          "logo": "https://rainbowtoy-store.com/cdn/shop/files/download_1_1.png?v=1793628906&width=100",
+          "favicon": "https://rainbowtoy-store.com/cdn/shop/files/download_1_1.png?crop=center&height=32&v=1793628906&width=32"
+        },
+        "brand": {
+          "colors": [
+            "#cfe2ff",
+            "#a5ab5f",
+            "#e8d0e1",
+            "#9ec5fe"
+          ],
+          "fonts": [
+            "Bahij TheSansArabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/rainbowtoy-store/desktop.webp",
+          "desktopFull": "/projects/rainbowtoy-store/desktop-full.webp",
+          "mobile": "/projects/rainbowtoy-store/mobile.webp",
+          "mobileFull": "/projects/rainbowtoy-store/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:29:35.178Z"
+      }
+    ],
+    "wordpress": [
+      {
+        "slug": "alansaf",
+        "name": "Al Ensaf Al Adel Law Firm",
+        "url": "https://alansaf.sa/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a law firm in Riyadh and the Eastern Province: consultations, claims and contracts.",
+        "industry": "Legal services",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Legal consultations",
+          "Financial claims",
+          "Property & deeds",
+          "Contract notarisation",
+          "Intellectual property"
+        ],
+        "meta": {
+          "title": "شركة للمحاماة والاستشارات القانونية بالرياض | الإنصاف العادل",
+          "description": "شركة للمحاماة والاستشارات القانونية في الرياض و الشارقية خبراء في القضايا التجارية والمقاولات والأحوال الشخصية للأفراد والشركات تواصل لاستشارة قانونية موثوقة",
+          "ogImage": null,
+          "logo": "https://alansaf.sa/wp-content/uploads/2024/11/admin-ajax-%D8%A7%D9%84%D8%A7%D9%86%D8%B5%D8%A7%D9%81-%D9%84%D9%88%D8%AC%D9%88-e1762077653324-150x150.png",
+          "favicon": "https://alansaf.sa/wp-content/uploads/2024/11/admin-ajax-%D8%A7%D9%84%D8%A7%D9%86%D8%B5%D8%A7%D9%81-300x300.png"
+        },
+        "brand": {
+          "colors": [
+            "#f1bd55",
+            "#043238",
+            "#34585c"
+          ],
+          "fonts": [
+            "Ahlan World Arbfonts"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/alansaf/desktop.webp",
+          "desktopFull": "/projects/alansaf/desktop-full.webp",
+          "mobile": "/projects/alansaf/mobile.webp",
+          "mobileFull": "/projects/alansaf/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:53:50.147Z"
+      },
+      {
+        "slug": "ares-comfort",
+        "name": "Ares Comfort",
+        "url": "https://ares-comfort.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WooCommerce site for a Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors.",
+        "industry": "Custom furniture",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Beds",
+          "Wardrobes",
+          "Dressing tables",
+          "Nightstands",
+          "Study desks"
+        ],
+        "meta": {
+          "title": "أثاث فاخر بالرياض | تصميم وتنفيذ أثاث حسب الطلب - اريس القمة",
+          "description": "Ares Comfort متخصصون في تصميم وتصنيع الأثاث الفاخر حسب الطلب في الرياض. غرف نوم، خزائن ملابس وديكورات خشبية بتصاميم تناسب منزلك مع ضمان 10 سنوات.",
+          "ogImage": null,
+          "logo": "https://ares-comfort.com/wp-content/uploads/2026/07/%D9%84%D9%88%D8%AC%D9%88-%D8%A7%D8%B1%D9%8A%D8%B3-%D8%A7%D9%84%D9%82%D9%85%D8%A9-2.png",
+          "favicon": "https://ares-comfort.com/wp-content/uploads/2026/09/%D9%84%D9%88%D8%AC%D9%88-%D8%A7%D8%B1%D9%8A%D8%B3-%D8%A7%D9%84%D9%82%D9%85%D8%A9-2_result.webp"
+        },
+        "brand": {
+          "colors": [
+            "#ece5d6",
+            "#041e2d",
+            "#1d8fe1",
+            "#720eec"
+          ],
+          "fonts": [
+            "Cairo",
+            "Noto Sans",
+            "Tajawal"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/ares-comfort/desktop.webp",
+          "desktopFull": "/projects/ares-comfort/desktop-full.webp",
+          "mobile": "/projects/ares-comfort/mobile.webp",
+          "mobileFull": "/projects/ares-comfort/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:36:58.402Z"
+      },
+      {
+        "slug": "dar-view",
+        "name": "Dar View",
+        "url": "https://dar-view.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WordPress site for a Saudi real estate developer, presenting its residential projects.",
+        "industry": "Real estate development",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Projects",
+          "Gardenia",
+          "Sea Tower",
+          "About"
+        ],
+        "meta": {
+          "title": "الرئيسية - Dar-view",
+          "description": "نساعدك في الوصول إلى أفضل الفرص العقارية داخل المملكة العربية السعودية من خلال مشاريع سكنية مختارة بعناية، تجمع بين المواقع الاستراتيجية، جودة البناء، والعائد",
+          "ogImage": null,
+          "logo": "https://dar-view.com/wp-content/uploads/2026/04/darview_logo_black-150x150.png",
+          "favicon": "https://dar-view.com/wp-content/uploads/2026/04/darview_logo_black-300x300.png"
+        },
+        "brand": {
+          "colors": [
+            "#045cb4",
+            "#ffffff",
+            "#000000"
+          ],
+          "fonts": [
+            "Alyamama",
+            "Cairo",
+            "zain mobile swashes"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/dar-view/desktop.webp",
+          "desktopFull": "/projects/dar-view/desktop-full.webp",
+          "mobile": "/projects/dar-view/mobile.webp",
+          "mobileFull": "/projects/dar-view/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:37:33.642Z"
+      },
+      {
+        "slug": "devarcha-sa",
+        "name": "Devarcha",
+        "url": "https://devarcha-sa.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a construction company: project management, engineering supervision, interior design and finishing.",
+        "industry": "Construction & interior design",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Project management",
+          "Engineering supervision",
+          "Interior finishing",
+          "Interior design",
+          "General contracting"
+        ],
+        "meta": {
+          "title": "DEVARCHA | الإنشاءات والتشطيبات وإدارة المشاريع",
+          "description": "نقدم خدمات الإنشاءات والتشطيبات وإدارة المشاريع والتصميم الداخلي بجودة عالية وحلول متكاملة تناسب مختلف الاحتياجات",
+          "ogImage": null,
+          "logo": "https://devarcha-sa.com/wp-content/uploads/2026/06/Asset-1-2-1.png",
+          "favicon": "https://devarcha-sa.com/wp-content/uploads/2026/06/Asset-1-2-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#b57843",
+            "#303030"
+          ],
+          "fonts": [
+            "thmanyah serif text"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/devarcha-sa/desktop.webp",
+          "desktopFull": "/projects/devarcha-sa/desktop-full.webp",
+          "mobile": "/projects/devarcha-sa/mobile.webp",
+          "mobileFull": "/projects/devarcha-sa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:37:09.719Z"
+      },
+      {
+        "slug": "diaf-ksa",
+        "name": "Diaf Contracting",
+        "url": "https://diaf-ksa.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a Jeddah contractor in building, finishing and renovation since 2012.",
+        "industry": "Construction & finishing",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Projects",
+          "Plastering",
+          "Painting",
+          "Tiles & marble"
+        ],
+        "meta": {
+          "title": "دياف للمقاولات | تشطيب وترميم وبناء في جدة",
+          "description": "دياف خبرة منذ 2012 في البناء والتشطيب والترميم بجدة نقدم حلولا متكاملة للمنازل والفلل بجودة تنفيذ واهتمام بأدق التفاصيل",
+          "ogImage": null,
+          "logo": "https://diaf-ksa.com/wp-content/uploads/2026/09/download-2026-11-11T163538.714-1-1-300x201.png",
+          "favicon": "https://diaf-ksa.com/wp-content/uploads/2026/09/download-2026-11-11T163538.714-1-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#00539f",
+            "#877569"
+          ],
+          "fonts": [
+            "The Year of Handicrafts"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/diaf-ksa/desktop.webp",
+          "desktopFull": "/projects/diaf-ksa/desktop-full.webp",
+          "mobile": "/projects/diaf-ksa/mobile.webp",
+          "mobileFull": "/projects/diaf-ksa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:39:39.673Z"
+      },
+      {
+        "slug": "waqf-eco",
+        "name": "Economy Waqf",
+        "url": "https://waqf-eco.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a Saudi economic endowment: its initiatives, forum, award and media centre.",
+        "industry": "Non-profit endowment",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "About the waqf",
+          "Initiatives",
+          "Economy & Society Forum",
+          "Economy & Society Award",
+          "Media centre"
+        ],
+        "meta": {
+          "title": "الرئيسية - waqf-eco.com",
+          "description": "وقف الاقتصاد",
+          "ogImage": null,
+          "logo": "https://waqf-eco.com/wp-content/uploads/2026/12/logo-full-2-1.svg",
+          "favicon": "https://waqf-eco.com/wp-content/uploads/2026/09/Frame-5156.png"
+        },
+        "brand": {
+          "colors": [
+            "#062946",
+            "#41d17a",
+            "#34a9b7"
+          ],
+          "fonts": [
+            "Bareeq",
+            "SF Arabic",
+            "Noto Sans Arabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/waqf-eco/desktop.webp",
+          "desktopFull": "/projects/waqf-eco/desktop-full.webp",
+          "mobile": "/projects/waqf-eco/mobile.webp",
+          "mobileFull": "/projects/waqf-eco/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:56:42.081Z"
+      },
+      {
+        "slug": "elovyn",
+        "name": "Elovyn",
+        "url": "https://elovyn.co.uk/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WooCommerce store for a UK skincare brand with three-step routines made for menopausal skin.",
+        "industry": "Skincare",
+        "country": "United Kingdom",
+        "language": "en-us",
+        "categories": [
+          "Routines",
+          "Find my routine",
+          "Journal"
+        ],
+        "meta": {
+          "title": "Menopause Skincare Routines UK | Elovyn",
+          "description": "Skincare routines made for menopausal skin. Three simple steps, every ingredient explained, free UK delivery and a 30-day money-back guarantee.",
+          "ogImage": "https://elovyn.co.uk/wp-content/uploads/2026/11/elovyn-share-image-v3.jpg",
+          "logo": null,
+          "favicon": "https://elovyn.co.uk/wp-content/uploads/2026/11/elovyn-site-icon-300x300.png"
+        },
+        "brand": {
+          "colors": [
+            "#1b2a1e",
+            "#c9a66b",
+            "#a8844a",
+            "#720eec"
+          ],
+          "fonts": [
+            "Cormorant Garamond",
+            "Noto Sans",
+            "Jost"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/elovyn/desktop.webp",
+          "desktopFull": "/projects/elovyn/desktop-full.webp",
+          "mobile": "/projects/elovyn/mobile.webp",
+          "mobileFull": "/projects/elovyn/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:38:06.627Z"
+      },
+      {
+        "slug": "fanualrufuf",
+        "name": "Fan Al Rufuf",
+        "url": "https://fanualrufuf.org/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WooCommerce site for a shop-fitting company: shelving and fit-outs for stores, pharmacies and supermarkets.",
+        "industry": "Shop fitting & shelving",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Wall shelving",
+          "Pharmacy shelving",
+          "Warehouse racking",
+          "Supermarket fit-out"
+        ],
+        "meta": {
+          "title": "فن الرفوف لتجهيزات السوبر ماركت والمحلات والصيدليات",
+          "description": "حلول متكاملة لتجهيز المحلات والصيدليات والسوبر ماركت مع تصميم وتنفيذ الرفوف وديكورات عملية ومبتكرة تناسب احتياجات كل مشروع",
+          "ogImage": null,
+          "logo": "https://fanualrufuf.org/wp-content/uploads/2026/09/download-2026-09-13T144132.999-1-1.png",
+          "favicon": "https://fanualrufuf.org/wp-content/uploads/2026/09/download-2026-09-13T144132.999-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#f49e3b",
+            "#c9d9e5",
+            "#e9d8c6",
+            "#6896ba"
+          ],
+          "fonts": [
+            "The Year of Handicrafts"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/fanualrufuf/desktop.webp",
+          "desktopFull": "/projects/fanualrufuf/desktop-full.webp",
+          "mobile": "/projects/fanualrufuf/mobile.webp",
+          "mobileFull": "/projects/fanualrufuf/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:23:55.474Z"
+      },
+      {
+        "slug": "if-office-consult",
+        "name": "IF Office",
+        "url": "https://if-office-consult.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for an engineering consultancy: building permits, design, supervision and surveying.",
+        "industry": "Engineering consultancy",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Building permits",
+          "Safety services",
+          "Property subdivision",
+          "Surveying",
+          "Engineering supervision"
+        ],
+        "meta": {
+          "title": "الرئيسية - if-office-consult.com",
+          "description": "نقدم حلولًا هندسية متكاملة تشمل رخص البناء والتصميم والإشراف الهندسي، مع الاهتمام بأدق التفاصيل وتقديم خدمات مدروسة تلبي احتياجات مشروعك من الفكرة إلى التنفيذ.",
+          "ogImage": null,
+          "logo": "https://if-office-consult.com/wp-content/uploads/2026/10/Immortal-Facilities-logo-white-1536x526.png",
+          "favicon": "https://if-office-consult.com/wp-content/uploads/2026/10/Immortal-Facilities-logo-white.png"
+        },
+        "brand": {
+          "colors": [
+            "#69bcdb",
+            "#ab9a75"
+          ],
+          "fonts": [
+            "Cairo"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/if-office-consult/desktop.webp",
+          "desktopFull": "/projects/if-office-consult/desktop-full.webp",
+          "mobile": "/projects/if-office-consult/mobile.webp",
+          "mobileFull": "/projects/if-office-consult/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:41:42.687Z"
+      },
+      {
+        "slug": "closets-sa",
+        "name": "Khazaen",
+        "url": "https://closets-sa.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WooCommerce site for made-to-measure wardrobes, dressing rooms, libraries and wall cladding.",
+        "industry": "Custom furniture",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Wardrobes",
+          "Rooms",
+          "Libraries",
+          "Wall cladding",
+          "Portfolio"
+        ],
+        "meta": {
+          "title": "الرئيسية - تصميم وتفصيل أثاث في السعودية | خزائن - مودرن كيوب",
+          "description": "خزائن من مودرن كيوب: تصميم وتفصيل أثاث في السعودية لمنزلك ومكتبك، من الخزائن وغرف الملابس و للمكتبات وتكسيات الجدران. خبرة +15 عامًا واستشارة مجانية.",
+          "ogImage": "https://www.closets-sa.com/wp-content/uploads/2025/10/Closet-logo-3.png",
+          "logo": "https://www.closets-sa.com/wp-content/uploads/2026/10/cropped-Mask-group-57.png",
+          "favicon": "https://www.closets-sa.com/wp-content/uploads/2025/10/Mask-group-56.png"
+        },
+        "brand": {
+          "colors": [
+            "#faf5e5",
+            "#d09a40",
+            "#89633a",
+            "#462816"
+          ],
+          "fonts": [
+            "The Year of Handicrafts",
+            "Poppins",
+            "Mada"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/closets-sa/desktop.webp",
+          "desktopFull": "/projects/closets-sa/desktop-full.webp",
+          "mobile": "/projects/closets-sa/mobile.webp",
+          "mobileFull": "/projects/closets-sa/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T22:01:53.437Z"
+      },
+      {
+        "slug": "kidsland-school",
+        "name": "Kidsland School",
+        "url": "https://kidsland-school.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a Montessori school in Riyadh, built around enrolment.",
+        "industry": "Education",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Programs",
+          "What sets us apart",
+          "Articles"
+        ],
+        "meta": {
+          "title": "ننمي مستقبل طفلك فى kidsland-school",
+          "description": "سجل طفلك في مدارس kidsland-school بالرياض واستمتع بمنهج مونتيسوري وبيئة تعليمية آمنة لتنمية مهاراته.",
+          "ogImage": null,
+          "logo": "https://kidsland-school.com/wp-content/uploads/2026/08/%D8%A7%D9%84%D9%84%D9%88%D8%AC%D9%88-%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%AF-7-1.png",
+          "favicon": "https://kidsland-school.com/wp-content/uploads/2026/08/%D8%A7%D9%84%D9%84%D9%88%D8%AC%D9%88-%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%85%D8%AF-7-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#facc95",
+            "#0a1e41",
+            "#ccd7c5"
+          ],
+          "fonts": [
+            "IBM Plex Sans Arabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/kidsland-school/desktop.webp",
+          "desktopFull": "/projects/kidsland-school/desktop-full.webp",
+          "mobile": "/projects/kidsland-school/mobile.webp",
+          "mobileFull": "/projects/kidsland-school/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:45:28.296Z"
+      },
+      {
+        "slug": "mam-taqeem",
+        "name": "Mam Taqeem",
+        "url": "https://mam-taqeem.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WordPress site for an accredited real estate valuation firm, with a request-a-valuation flow.",
+        "industry": "Real estate valuation",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Services",
+          "Our work",
+          "Portfolio valuation"
+        ],
+        "meta": {
+          "title": "شركة محمد عبدالله ال مبارك - شركة تقييم عقاري",
+          "description": "شركة تقييم عقاري معتمدة تقدم تقارير دقيقة لتقييم العقارات والأصول وفق أعلى المعايير، لدعم قراراتك الاستثمارية ومنحك ثقة أكبر في اختياراتك باحترافية عالية.",
+          "ogImage": null,
+          "logo": "https://mam-taqeem.com/wp-content/uploads/2026/06/d7bd2c2a2fc8b681fbaaef45ed499f027617ed91.png",
+          "favicon": "https://mam-taqeem.com/wp-content/uploads/2024/11/cropped-05-1-180x180.png"
+        },
+        "brand": {
+          "colors": [
+            "#122f3f",
+            "#2781ae",
+            "#045cb4",
+            "#e5e9ec"
+          ],
+          "fonts": [
+            "thmanyah serif text"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/mam-taqeem/desktop.webp",
+          "desktopFull": "/projects/mam-taqeem/desktop-full.webp",
+          "mobile": "/projects/mam-taqeem/mobile.webp",
+          "mobileFull": "/projects/mam-taqeem/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:35:44.233Z"
+      },
+      {
+        "slug": "romancflower",
+        "name": "Romance Flowers",
+        "url": "https://romancflower.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "WooCommerce store for flowers and gifts in Saudi Arabia: bouquets, baskets, vases and balloons.",
+        "industry": "Flowers & gifts",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Fresh flowers",
+          "Bouquets",
+          "Flower baskets",
+          "Vases",
+          "Balloons"
+        ],
+        "meta": {
+          "title": "Romance Flowers | أفضل متجر ورد وهدايا في السعودية",
+          "description": "اكتشف أفضل متجر ورد وهدايا في السعودية مع Romance Flowers. تسوق تشكيلتنا المميزة من الورود الطبيعية والهدايا الراقية بتنسيقات أنيقة تناسب جميع مناسباتك.",
+          "ogImage": null,
+          "logo": "https://romancflower.com/wp-content/uploads/2026/05/image-1-5.png",
+          "favicon": "https://romancflower.com/wp-content/uploads/2026/05/image-1-5.png"
+        },
+        "brand": {
+          "colors": [
+            "#829573",
+            "#e5727e",
+            "#f1d1d4",
+            "#e55261"
+          ],
+          "fonts": [
+            "zain mob",
+            "careem",
+            "thmanyah serif"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/romancflower/desktop.webp",
+          "desktopFull": "/projects/romancflower/desktop-full.webp",
+          "mobile": "/projects/romancflower/mobile.webp",
+          "mobileFull": "/projects/romancflower/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:35:17.700Z"
+      },
+      {
+        "slug": "smoucars",
+        "name": "Smou Cars",
+        "url": "https://smoucars.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for an authorised Changan dealer in Jazan and Asir, showing the model range.",
+        "industry": "Automotive dealer",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Models",
+          "Changan",
+          "UNI",
+          "Deepal"
+        ],
+        "meta": {
+          "title": "شركة سمو للسيارات | الموزع المعتمد لسيارات شانجان بالسعودية",
+          "description": "شركة سمو للسيارات (سمو كار) الموزع المعتمد لشركة المجدوعي لسيارات شانجان في جازان وعسير منذ 2019. اكتشف احدث سيارات شانجان وخدمات البيع وما بعد البيع",
+          "ogImage": null,
+          "logo": null,
+          "favicon": "https://smoucars.com/wp-content/uploads/2026/05/%D8%B3%D9%85%D9%88-%D8%B4%D8%A7%D9%86%D8%AC%D8%A7%D9%86-copy-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#09467f",
+            "#151319",
+            "#d8cac6"
+          ],
+          "fonts": [
+            "Frutiger LT Arabic",
+            "Frutiger LT Arabic 55Roman",
+            "Inter"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/smoucars/desktop.webp",
+          "desktopFull": "/projects/smoucars/desktop-full.webp",
+          "mobile": "/projects/smoucars/mobile.webp",
+          "mobileFull": "/projects/smoucars/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:43:57.101Z"
+      },
+      {
+        "slug": "tajhizat-souq",
+        "name": "Tajhizat Souq",
+        "url": "https://tajhizat-souq.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a Jeddah buyer of used restaurant, bakery and household equipment.",
+        "industry": "Used equipment trading",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Services",
+          "Products",
+          "Reviews"
+        ],
+        "meta": {
+          "title": "شراء وبيع المعدات المستعملة في جدة | تجهيزات سوق",
+          "description": "نشتري المعدات المستعملة في جدة بأفضل الأسعار، من معدات المطاعم والمخابز إلى المكيفات والأجهزة الكهربائية والأثاث.",
+          "ogImage": null,
+          "logo": "https://tajhizat-souq.com/wp-content/uploads/2026/10/Mask-group-59.png",
+          "favicon": "https://tajhizat-souq.com/wp-content/uploads/2026/10/Mask-group-59.png"
+        },
+        "brand": {
+          "colors": [
+            "#092b4e",
+            "#1fb3c3",
+            "#344a64"
+          ],
+          "fonts": [
+            "Expo Arabic med",
+            "Expo Arabic Bold"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/tajhizat-souq/desktop.webp",
+          "desktopFull": "/projects/tajhizat-souq/desktop-full.webp",
+          "mobile": "/projects/tajhizat-souq/mobile.webp",
+          "mobileFull": "/projects/tajhizat-souq/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T21:50:45.187Z"
+      },
+      {
+        "slug": "tasaruealafiq",
+        "name": "Tasarua Al Ofuq",
+        "url": "https://tasaruealafiq.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "description": "WordPress site for a logistics and transport company operating across Saudi Arabia.",
+        "industry": "Logistics & transport",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "About",
+          "Services",
+          "Careers"
+        ],
+        "meta": {
+          "title": "الرئيسية - شركة تسارع الأفق المحدودة",
+          "description": "شركة تسارع الأفق المحدودة تقدم حلول نقل ولوجستيات شاملة في جميع أنحاء المملكة العربية السعودية . تسجيل الطلب تتبع الشحنة نقل الوقود نقل آمن وفعال لمختلف منتجات الوقود باستخدام أساطيل ناقلات معتمدة. استكشف المزيد نقل البترول نقل محترف للنفط الخام ومشتقات البترول مع الحفاظ على أعلى معايير التشغيل. استكشف المزيد نقل الديزل خدمات توصيل ديزل...",
+          "ogImage": "https://tasaruealafiq.com/wp-content/uploads/2026/09/Frame-231.png",
+          "logo": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjEiIGhlaWdodD0iMTUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IHgxPSI1MCUiIHkxPSIwJSIgeDI9IjUwJSIgeTI9IjEwMCUiIGlkPSJhIj48c3RvcCBzdG9wLWNvbG9yPSIjRkZGIiBvZmZzZXQ9IjAlIi8+PHN0b3Agc3RvcC1jb2xvcj0iI0YwRjBGMCIgb2Zmc2V0PSIxMDAlIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgeDE9IjUwJSIgeTE9IjAlIiB4Mj0iNTAlIiB5Mj0iMTAwJSIgaWQ9ImIiPjxzdG9wIHN0b3AtY29sb3I9IiNEMDJGNDQiIG9mZnNldD0iMCUiLz48c3RvcCBzdG9wLWNvbG9yPSIjQjEyNTM3IiBvZmZzZXQ9IjEwMCUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iNTAlIiB5MT0iMCUiIHgyPSI1MCUiIHkyPSIxMDAlIiBpZD0iYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzQ2NDY3RiIgb2Zmc2V0PSIwJSIvPjxzdG9wIHN0b3AtY29sb3I9IiMzQzNDNkQiIG9mZnNldD0iMTAwJSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZmlsbD0idXJsKCNhKSIgZD0iTTAgMGgyMXYxNUgweiIvPjxwYXRoIGQ9Ik0wIDBoMjF2MUgwVjB6bTAgMmgyMXYxSDBWMnptMCAyaDIxdjFIMFY0em0wIDJoMjF2MUgwVjZ6bTAgMmgyMXYxSDBWOHptMCAyaDIxdjFIMHYtMXptMCAyaDIxdjFIMHYtMXptMCAyaDIxdjFIMHYtMXoiIGZpbGw9InVybCgjYikiLz48cGF0aCBmaWxsPSJ1cmwoI2MpIiBkPSJNMCAwaDl2N0gweiIvPjxwYXRoIGQ9Ik0xLjUgMmEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0yIDBhLjUuNSAwIDExMC0xIC41LjUgMCAwMTAgMXptMiAwYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bTIgMGEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0tNSAxYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bTIgMGEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0yIDBhLjUuNSAwIDExMC0xIC41LjUgMCAwMTAgMXptMSAxYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bS0yIDBhLjUuNSAwIDExMC0xIC41LjUgMCAwMTAgMXptLTIgMGEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0tMiAwYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bTEgMWEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0yIDBhLjUuNSAwIDExMC0xIC41LjUgMCAwMTAgMXptMiAwYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bTEgMWEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxem0tMiAwYS41LjUgMCAxMTAtMSAuNS41IDAgMDEwIDF6bS0yIDBhLjUuNSAwIDExMC0xIC41LjUgMCAwMTAgMXptLTIgMGEuNS41IDAgMTEwLTEgLjUuNSAwIDAxMCAxeiIgZmlsbD0idXJsKCNhKSIvPjwvZz48L3N2Zz4=",
+          "favicon": "https://tasaruealafiq.com/wp-content/uploads/2025/02/screenshot_2026-09-10_093703-removebg-preview-1.png"
+        },
+        "brand": {
+          "colors": [
+            "#e8c7cb",
+            "#fb1900",
+            "#b9273a"
+          ],
+          "fonts": [
+            "IBM Plex Sans Arabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/tasaruealafiq/desktop.webp",
+          "desktopFull": "/projects/tasaruealafiq/desktop-full.webp",
+          "mobile": "/projects/tasaruealafiq/mobile.webp",
+          "mobileFull": "/projects/tasaruealafiq/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T22:00:12.481Z"
+      }
+    ],
+    "easyorder": [],
+    "rekaz": [],
+    "custom": [],
+    "vibe-coding": []
+  }
+}

@@ -24,5 +24,6 @@ See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `no
 - Design system: tokens in `src/styles/` (tokens.css, theme.css, base.css), decisions in `docs/DESIGN.md`. Primitives in `src/components/ui`. Tailwind's default colour palette is removed - use system colours only.
 - Page transitions: link internally with `TransitionLink` / `Button href` (routes through the curtain). Entrance animations wait for `onPageReady()` from `src/lib/page-events.ts`.
 - Images: `sharp` is installed for Next image optimization.
+- Work data: `npm run scrape:projects` (Playwright) reads `data/project-links.txt` and writes `data/projects.json` (grouped by platform, typed by `src/types/project.ts`), `data/excluded.json` and screenshots in `public/projects/<slug>/`. Hand-written names, industries and descriptions live in `data/project-overrides.json` and win over scraped fields. Pass a substring to re-scrape one site. `npm run capture:showcase` does the same for the portfolio showcase (`data/showcase.json`, `public/showcase/`). Services live in `data/services.json`.
 - Ask Mohamed before adding any new library.
 - `raw/` holds Mohamed's original photos. NEVER delete or modify it.

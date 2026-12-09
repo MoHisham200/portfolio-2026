@@ -1,0 +1,227 @@
+{
+  "aqua-leaf": {
+    "name": "AquaLeaf",
+    "industry": "Aquascaping & aquariums",
+    "categories": ["Aquatic life", "Ready-made tanks", "Custom tanks", "Aquatic plants", "Lighting", "CO2 systems"],
+    "description": "Salla store for aquascaping in Saudi Arabia: aquariums, aquatic plants, substrates, lighting and CO2 systems."
+  },
+  "de-online": {
+    "name": "DE",
+    "industry": "Hair & body care",
+    "country": "Saudi Arabia",
+    "categories": ["Hair care", "Skin care", "Body care"],
+    "description": "Salla store for DE, a Saudi hair, skin and body care brand."
+  },
+  "jandulboutique": {
+    "name": "Jandul Boutique",
+    "industry": "Candles & home fragrance",
+    "categories": ["Scented candles", "Decorative candles", "Diffusers", "Party favours", "Concrete art"],
+    "description": "Salla store for handmade scented candles, diffusers, soaps and gift favours."
+  },
+  "joud-sa": {
+    "name": "Joud",
+    "industry": "Electronics & accessories",
+    "categories": ["Headphones", "Smartwatches", "Laptop bags", "Tablets", "Phone accessories", "Chargers & power banks"],
+    "description": "Salla store for headphones, smartwatches, tablets, chargers and phone accessories."
+  },
+  "leverage-stores": {
+    "name": "Leverage",
+    "industry": "Footwear",
+    "categories": ["Formal", "Casual", "Height-increasing shoes", "Women's casual", "Sale"],
+    "description": "Salla store for height-increasing shoes for men and women, in formal and casual styles."
+  },
+  "missgranola": {
+    "name": "Miss Granola",
+    "industry": "Healthy food",
+    "categories": ["Granola", "Bundles", "Dried fruit", "Healthy grains"],
+    "description": "Salla store for a Saudi granola brand: granola, dried fruit and healthy grains for breakfast and snacks."
+  },
+  "noviq-sa": {
+    "name": "NOVIQ",
+    "industry": "Electronics & accessories",
+    "categories": ["Headphones", "Smartwatches", "Tablets & laptops", "Chargers", "Cameras"],
+    "description": "Salla store for consumer electronics: headphones, smartwatches, tablets, chargers and cameras."
+  },
+  "ramonena-shop": {
+    "name": "Ramonena",
+    "industry": "Gifts & corporate gifting",
+    "categories": ["Gift boxes", "Employee gift boxes", "Name-printed plants", "Teacher's day gifts", "Incense burners"],
+    "description": "Salla store for gift boxes, corporate gifts, occasion favours and personalised presents."
+  },
+  "rayonboutique": {
+    "name": "Rayon Boutique",
+    "industry": "Medical scrubs & uniforms",
+    "language": "ar",
+    "categories": ["Scrubs", "Lab coats", "Uniforms", "Grey's Anatomy", "Skechers", "Healing Hands"],
+    "description": "Salla store for medical scrubs, lab coats and uniforms for healthcare professionals, carrying brands like Grey's Anatomy and Skechers."
+  },
+  "talapearll": {
+    "name": "Tala Pearl",
+    "industry": "Beauty & skincare",
+    "categories": ["Skin mesotherapy", "Hair mesotherapy", "Lip mesotherapy"],
+    "description": "Salla store for Tala Pearl, a mesotherapy skincare line for skin, hair and lips."
+  },
+  "velinaboutiquesa": {
+    "name": "Vélina Boutique",
+    "industry": "Luxury accessories",
+    "country": "Saudi Arabia",
+    "categories": ["Handbags", "Watches", "Jewellery", "Sunglasses", "Shoes"],
+    "description": "Salla store for designer handbags, watches, jewellery and accessories for women."
+  },
+  "vida-football": {
+    "name": "ViDA Football",
+    "industry": "Football apparel",
+    "categories": ["Club shirts", "Hoodies", "Jackets", "National teams"],
+    "description": "Salla store for football apparel: Saudi and international club shirts, hoodies and jackets."
+  },
+  "coffeeoriginsa": {
+    "name": "Asl Al Qahwa",
+    "industry": "Coffee",
+    "categories": ["Saudi coffee", "Coffee tools", "Coffee bundles", "Offers"],
+    "description": "Salla store for Saudi coffee: Harari, Khawlani and specialty beans, coffee tools and bundles."
+  },
+  "raneemboutique": {
+    "name": "Bayt Raneem",
+    "industry": "Women's fashion",
+    "categories": ["Winter dresses", "Evening dresses", "Jalabiyas", "Two-piece sets", "Kids' clothing"],
+    "description": "Salla store for women's dresses, evening wear, jalabiyas and children's clothing."
+  },
+  "dbdrih": {
+    "name": "Dukhoon Al Badriyah",
+    "industry": "Bakhoor & incense",
+    "categories": ["Bakhoor", "Infused mastic", "Gift boxes"],
+    "description": "Salla store for bakhoor, infused mastic and incense gift boxes."
+  },
+  "rahiqomnyat": {
+    "name": "Rahiq Al Amaniyat",
+    "industry": "Natural skincare",
+    "categories": ["Hair care", "Skin care", "Oud & incense"],
+    "description": "Salla store for natural hair and skin care products."
+  },
+  "mujaddid": {
+    "name": "Shemagh Al Mujaddid",
+    "industry": "Shemaghs & menswear",
+    "categories": ["Premium shemaghs", "Leather wallets", "Majlis"],
+    "description": "Salla store for a Saudi brand of premium men's shemaghs and leather wallets, with gift-ready packaging."
+  },
+  "taaboodk-sa": {
+    "name": "Tab Oudak",
+    "industry": "Oud & perfumes",
+    "categories": ["Oud oil", "Musk", "Bakhoor", "Vietnamese oud"],
+    "description": "Salla store for oud, musk, bakhoor and oud oils."
+  },
+  "ladhaa": {
+    "name": "Ladhaa",
+    "industry": "Food & hot sauce",
+    "categories": ["Hot sauce", "Bundles"],
+    "description": "Salla store for a Saudi hot sauce brand made from natural ingredients without preservatives."
+  },
+  "lamabed": {
+    "name": "Lama",
+    "industry": "Bedding & home",
+    "categories": ["Bedding sets", "Mattress toppers", "Hotel bedding", "Recliners", "Beds"],
+    "description": "Zid store for Lama: bedding sets, mattress toppers, pillows, recliners and beds."
+  },
+  "rainbowtoy-store": {
+    "name": "Rainbow Toy",
+    "industry": "Educational toys",
+    "categories": ["Montessori toys", "Learning toys", "Puzzles", "Letters & numbers"],
+    "description": "Shopify store for educational and Montessori toys that build children's skills through play."
+  },
+  "ares-comfort": {
+    "name": "Ares Comfort",
+    "industry": "Custom furniture",
+    "categories": ["Beds", "Wardrobes", "Dressing tables", "Nightstands", "Study desks"],
+    "description": "WooCommerce site for a Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors."
+  },
+  "dar-view": {
+    "name": "Dar View",
+    "industry": "Real estate development",
+    "categories": ["Projects", "Gardenia", "Sea Tower", "About"],
+    "description": "WordPress site for a Saudi real estate developer, presenting its residential projects."
+  },
+  "devarcha-sa": {
+    "name": "Devarcha",
+    "industry": "Construction & interior design",
+    "categories": ["Project management", "Engineering supervision", "Interior finishing", "Interior design", "General contracting"],
+    "description": "WordPress site for a construction company: project management, engineering supervision, interior design and finishing."
+  },
+  "elovyn": {
+    "name": "Elovyn",
+    "industry": "Skincare",
+    "categories": ["Routines", "Find my routine", "Journal"],
+    "description": "WooCommerce store for a UK skincare brand with three-step routines made for menopausal skin."
+  },
+  "fanualrufuf": {
+    "name": "Fan Al Rufuf",
+    "industry": "Shop fitting & shelving",
+    "categories": ["Wall shelving", "Pharmacy shelving", "Warehouse racking", "Supermarket fit-out"],
+    "description": "WooCommerce site for a shop-fitting company: shelving and fit-outs for stores, pharmacies and supermarkets."
+  },
+  "if-office-consult": {
+    "name": "IF Office",
+    "industry": "Engineering consultancy",
+    "categories": ["Building permits", "Safety services", "Property subdivision", "Surveying", "Engineering supervision"],
+    "description": "WordPress site for an engineering consultancy: building permits, design, supervision and surveying."
+  },
+  "kidsland-school": {
+    "name": "Kidsland School",
+    "industry": "Education",
+    "categories": ["Programs", "What sets us apart", "Articles"],
+    "description": "WordPress site for a Montessori school in Riyadh, built around enrolment."
+  },
+  "romancflower": {
+    "name": "Romance Flowers",
+    "industry": "Flowers & gifts",
+    "categories": ["Fresh flowers", "Bouquets", "Flower baskets", "Vases", "Balloons"],
+    "description": "WooCommerce store for flowers and gifts in Saudi Arabia: bouquets, baskets, vases and balloons."
+  },
+  "smoucars": {
+    "name": "Smou Cars",
+    "industry": "Automotive dealer",
+    "categories": ["Models", "Changan", "UNI", "Deepal"],
+    "description": "WordPress site for an authorised Changan dealer in Jazan and Asir, showing the model range."
+  },
+  "tajhizat-souq": {
+    "name": "Tajhizat Souq",
+    "industry": "Used equipment trading",
+    "categories": ["Services", "Products", "Reviews"],
+    "description": "WordPress site for a Jeddah buyer of used restaurant, bakery and household equipment."
+  },
+  "waqf-eco": {
+    "name": "Economy Waqf",
+    "industry": "Non-profit endowment",
+    "categories": ["About the waqf", "Initiatives", "Economy & Society Forum", "Economy & Society Award", "Media centre"],
+    "description": "WordPress site for a Saudi economic endowment: its initiatives, forum, award and media centre."
+  },
+  "closets-sa": {
+    "name": "Khazaen",
+    "industry": "Custom furniture",
+    "categories": ["Wardrobes", "Rooms", "Libraries", "Wall cladding", "Portfolio"],
+    "description": "WooCommerce site for made-to-measure wardrobes, dressing rooms, libraries and wall cladding."
+  },
+  "diaf-ksa": {
+    "name": "Diaf Contracting",
+    "industry": "Construction & finishing",
+    "categories": ["Projects", "Plastering", "Painting", "Tiles & marble"],
+    "description": "WordPress site for a Jeddah contractor in building, finishing and renovation since 2012."
+  },
+  "alansaf": {
+    "name": "Al Ensaf Al Adel Law Firm",
+    "industry": "Legal services",
+    "categories": ["Legal consultations", "Financial claims", "Property & deeds", "Contract notarisation", "Intellectual property"],
+    "description": "WordPress site for a law firm in Riyadh and the Eastern Province: consultations, claims and contracts."
+  },
+  "tasaruealafiq": {
+    "name": "Tasarua Al Ofuq",
+    "industry": "Logistics & transport",
+    "categories": ["About", "Services", "Careers"],
+    "description": "WordPress site for a logistics and transport company operating across Saudi Arabia."
+  },
+  "mam-taqeem": {
+    "name": "Mam Taqeem",
+    "industry": "Real estate valuation",
+    "categories": ["Services", "Our work", "Portfolio valuation"],
+    "description": "WordPress site for an accredited real estate valuation firm, with a request-a-valuation flow."
+  }
+}
