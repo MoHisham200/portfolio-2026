@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
@@ -22,6 +22,7 @@ export default function Header() {
     typeof document !== "undefined" && document.documentElement.dataset.intro === "play" ? 1.9 : 0.15,
   );
   const lastY = useRef(0);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -44,6 +45,7 @@ export default function Header() {
   }, []);
 
   const isHidden = hidden && !menuOpen;
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
     <>
@@ -95,6 +97,7 @@ export default function Header() {
                 Let&apos;s talk
               </Button>
               <button
+                ref={toggleRef}
                 type="button"
                 className="relative flex size-11 items-center justify-center rounded-xl md:hidden"
                 aria-expanded={menuOpen}
@@ -119,7 +122,7 @@ export default function Header() {
           </div>
         </Container>
       </header>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} toggleRef={toggleRef} />
     </>
   );
 }

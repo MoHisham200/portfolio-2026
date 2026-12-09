@@ -385,6 +385,9 @@ textarea.field {
   html[data-js] .portrait__tiles {
     display: none;
   }
+  .marquee__toggle {
+    display: none;
+  }
   .marquee__track,
   .scroll-cue__line::after,
   .live-dot::after {

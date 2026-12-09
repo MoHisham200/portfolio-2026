@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import Container from "@/components/ui/Container";
 import CairoClock from "./CairoClock";
@@ -9,13 +9,22 @@ import { lockScroll } from "@/lib/lenis";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { isActivePath, nav, site, socials } from "@/lib/site";
 
-type Props = { open: boolean; onClose: () => void };
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  /** The header's menu button: part of the focus loop, and where focus returns on close. */
+  toggleRef: RefObject<HTMLButtonElement | null>;
+};
+
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Full-screen mobile menu under the header bar. Opens with a curtain wipe and
  * staggered link rise; closes on Esc, on a link, or on the menu button.
+ * While open: focus is trapped in [menu button + menu], the page behind is inert,
+ * and on close focus goes back to the menu button.
  */
-export default function MobileMenu({ open, onClose }: Props) {
+export default function MobileMenu({ open, onClose, toggleRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { navigate } = usePageTransition();
@@ -71,12 +80,47 @@ export default function MobileMenu({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    const behind = [document.getElementById("main"), document.querySelector("footer")].filter(
+      (el): el is HTMLElement => !!el,
+    );
+    behind.forEach((el) => (el.inert = true));
+    const toggle = toggleRef.current;
+    const menu = root.current;
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !menu) return;
+      const items = [
+        ...(toggle ? [toggle] : []),
+        ...menu.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && items.includes(active);
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => (el.inert = false));
+      // Back to the button that opened it (unless focus already moved on, e.g. a link).
+      const active = document.activeElement;
+      if (!active || active === document.body || menu?.contains(active)) {
+        toggle?.focus({ preventScroll: true });
+      }
+    };
+  }, [open, onClose, toggleRef]);
 
   // Close if the viewport grows past the mobile breakpoint.
   useEffect(() => {
