@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "radwa-portfolio",
+    "name": "Radwa Salah",
+    "profession": "Social Media Specialist & Content Creator",
+    "url": "https://mohisham200.github.io/radwa-portfolio/",
+    "description": "A broadcast-themed portfolio for a social media specialist: a retro TV set, news-style headlines, and sections for her work and results.",
+    "brand": {
+      "colors": [
+        "#6b1c23",
+        "#2d4a3e",
+        "#1a1a1a",
+        "#e9e9e6"
+      ],
+      "fonts": [
+        "Geologica",
+        "JetBrains Mono"
+      ]
+    },
+    "images": {
+      "desktop": "/showcase/radwa-portfolio/desktop.webp",
+      "desktopFull": "/showcase/radwa-portfolio/desktop-full.webp",
+      "mobile": "/showcase/radwa-portfolio/mobile.webp",
+      "mobileFull": "/showcase/radwa-portfolio/mobile-full.webp"
+    }
+  },
+  {
+    "slug": "nabil-portfolio",
+    "name": "Nabil Ahmed",
+    "profession": "IT & Network Support Specialist",
+    "url": null,
+    "description": "A dark, network-themed one-page portfolio for an IT support specialist, with a live terminal, a network diagram and before/after project photos.",
+    "brand": {
+      "colors": [
+        "#0b1220",
+        "#1e6bff",
+        "#e6edf7",
+        "#8b98ad"
+      ],
+      "fonts": [
+        "Space Grotesk",
+        "JetBrains Mono"
+      ]
+    },
+    "images": {
+      "desktop": "/showcase/nabil-portfolio/desktop.webp",
+      "desktopFull": "/showcase/nabil-portfolio/desktop-full.webp",
+      "mobile": "/showcase/nabil-portfolio/mobile.webp",
+      "mobileFull": "/showcase/nabil-portfolio/mobile-full.webp"
+    }
+  }
+]
