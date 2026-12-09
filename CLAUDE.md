@@ -1,0 +1,26 @@
+﻿# Mohamed Hisham - Portfolio
+
+Personal portfolio. Next.js (App Router) + TypeScript + Tailwind CSS, `src/` dir, npm.
+See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `node_modules/next/dist/docs/` before writing Next code.
+
+## PERMANENT DECISIONS (never change without Mohamed's explicit approval)
+
+- **Owner:** Mohamed Hisham - WordPress & E-commerce / Front-end Developer & vibe coder. Egypt / Remote. 5+ years of experience.
+- **Language:** English only.
+- **Theme:** Dark mode. Identity: deep navy blue + deep red + white; bright blue/red used sparingly. Liquid-glass elements. Calm, easy on the eyes.
+- **Style:** Modern, developer/code-flavored, distinctive typography. MUST NOT look like a generic AI-generated site (no default purple gradients, no generic glowing blobs). Backgrounds must be interactive and alive.
+- **Motion:** Smooth, sections layering into each other on scroll (GSAP ScrollTrigger + Lenis). Calm navigation like sula.ink. Always respect `prefers-reduced-motion`.
+- **Pages:** Home, Work, About, Contact + premium header & footer.
+- **Work is the MOST important part:** grouped by platform (Salla, Zid, Shopify, WordPress, EasyOrder, Rekaz, Custom code, Vibe coding). Each project is shown in its own brand identity with desktop + mobile previews and a live link.
+- **Responsive:** Fully responsive, mobile-first quality.
+- **Design skills:** Use the installed design skills (emil, taste, impeccable in `.claude/skills/`) for every UI decision.
+- **React Bits Pro is NOT available:** rebuild premium effects from scratch. React Bits free components are copied (TS + Tailwind) into `src/components/reactbits` only when needed.
+- **Hosting:** GitHub now, Vercel later.
+
+## Stack & conventions
+
+- Animation: GSAP + ScrollTrigger, registered globally in `src/lib/gsap.ts` (import `gsap`, `ScrollTrigger`, `useGSAP` from `@/lib/gsap`). Use `useGSAP` in React components and `gsap.matchMedia()` / `prefersReducedMotion()` for reduced-motion handling.
+- Smooth scroll: Lenis via `src/components/providers/SmoothScroll.tsx`, driven by `gsap.ticker` and synced with ScrollTrigger. Disabled when reduced motion is preferred.
+- Images: `sharp` is installed for Next image optimization.
+- Ask Mohamed before adding any new library.
+- `raw/` holds Mohamed's original photos. NEVER delete or modify it.
