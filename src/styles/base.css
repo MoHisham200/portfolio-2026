@@ -160,6 +160,12 @@ html.lenis body {
 .glass--strong {
   background: var(--glass-bg-strong);
 }
+/* A receding stack layer (see Stack.tsx) trades live blur for the dense fill. */
+[data-receding] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-bg-strong);
+}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
     background: var(--glass-bg-strong);

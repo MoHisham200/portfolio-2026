@@ -52,13 +52,23 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
             scale: 1 - depth,
             opacity: 0.15,
             ease: "none",
-            scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true },
+            scrollTrigger: {
+              trigger: next,
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+              // While receding, glass inside drops its live blur (see base.css): a
+              // backdrop-filter under a scaling layer is re-rendered every frame.
+              onUpdate: (self) => el.toggleAttribute("data-receding", self.progress > 0.01),
+              onLeaveBack: () => el.removeAttribute("data-receding"),
+            },
           },
         );
       });
 
       return () => {
         ro.disconnect();
+        el.removeAttribute("data-receding");
         window.removeEventListener("resize", setTop);
         mm.revert();
       };
