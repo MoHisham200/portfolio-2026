@@ -5,6 +5,8 @@ export const site = {
     "Mohamed Hisham builds online stores and fast front-ends on WordPress, Shopify, Salla, Zid and custom code. 5+ years, based in Egypt, working remote.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   email: "mohisham260@gmail.com",
+  phone: "+20 109 142 6346",
+  whatsapp: "https://wa.me/201091426346",
   timeZone: "Africa/Cairo",
   ogImage: "/images/me/og.jpg",
 } as const;

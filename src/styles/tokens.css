@@ -30,6 +30,9 @@
   --accent-soft: rgb(185 242 107 / 0.12); /* tints, selection, hover washes */
   --accent-glow: rgb(185 242 107 / 0.35);
 
+  /* ---------- Feedback: form errors only. Amber, not red (red is not part of the identity) ---------- */
+  --danger: #f2b36b; /* 10.6:1 on --bg */
+
   /* ---------- Liquid glass ---------- */
   --glass-bg: rgb(20 23 21 / 0.55);
   --glass-bg-strong: rgb(20 23 21 / 0.78);
