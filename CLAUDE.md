@@ -7,7 +7,7 @@ See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `no
 
 - **Owner:** Mohamed Hisham - WordPress & E-commerce / Front-end Developer & vibe coder. Egypt / Remote. 5+ years of experience.
 - **Language:** English only.
-- **Theme:** Dark mode. Identity: deep navy blue + deep red + white; bright blue/red used sparingly. Liquid-glass elements. Calm, easy on the eyes.
+- **Theme:** Dark mode. Identity palette: deep dark/black + white + a light neon lime-green accent, used with liquid glass and soft blends. Calm, easy on the eyes. Navy blue and red are NOT part of the identity (removed completely). Other accent colors are allowed ONLY for specific sections/elements (e.g. a project's own brand identity in Work), never as the site identity.
 - **Style:** Modern, developer/code-flavored, distinctive typography. MUST NOT look like a generic AI-generated site (no default purple gradients, no generic glowing blobs). Backgrounds must be interactive and alive.
 - **Motion:** Smooth, sections layering into each other on scroll (GSAP ScrollTrigger + Lenis). Calm navigation like sula.ink. Always respect `prefers-reduced-motion`.
 - **Pages:** Home, Work, About, Contact + premium header & footer.
