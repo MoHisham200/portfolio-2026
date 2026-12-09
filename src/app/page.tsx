@@ -5,7 +5,6 @@ import Stats from "@/components/home/Stats";
 import Services from "@/components/home/Services";
 import FeaturedWork from "@/components/home/FeaturedWork";
 import Process from "@/components/home/Process";
-import FinalCta from "@/components/home/FinalCta";
 import { Stack, StackOver, StackUnder } from "@/components/motion/Stack";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -40,7 +39,6 @@ export default function HomePage() {
       </Stack>
 
       <Process />
-      <FinalCta />
     </>
   );
 }

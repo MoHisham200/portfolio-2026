@@ -20,12 +20,16 @@ const projectTypes = [
   "Something else",
 ];
 
-const budgets = ["Not sure yet", "Under $500", "$500 – $1,500", "$1,500 – $5,000", "$5,000+"];
+const sizes = [
+  { value: "Small", hint: "a landing page" },
+  { value: "Medium", hint: "a store or a website" },
+  { value: "Large", hint: "a platform or a custom system" },
+];
 
-type Values = { name: string; email: string; type: string; budget: string; message: string };
+type Values = { name: string; email: string; type: string; size: string; message: string };
 type Errors = Partial<Record<keyof Values, string>>;
 
-const empty: Values = { name: "", email: "", type: "", budget: budgets[0], message: "" };
+const empty: Values = { name: "", email: "", type: "", size: "", message: "" };
 
 function validate(v: Values): Errors {
   const e: Errors = {};
@@ -33,6 +37,7 @@ function validate(v: Values): Errors {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim()))
     e.email = "This email looks incomplete. Check it, for example name@company.com.";
   if (!v.type) e.type = "Pick the closest project type.";
+  if (!v.size) e.size = "Pick a size. A rough guess is fine.";
   if (v.message.trim().length < 20)
     e.message = "A few more words, please: what you sell or do, and what you need (20 characters at least).";
   return e;
@@ -45,7 +50,7 @@ function compose(v: Values) {
     v.message.trim(),
     ``,
     `Project type: ${v.type}`,
-    `Budget: ${v.budget}`,
+    `Project size: ${v.size} (${sizes.find((s) => s.value === v.size)?.hint ?? ""})`,
     ``,
     `${v.name.trim()}`,
     `${v.email.trim()}`,
@@ -72,7 +77,7 @@ export default function ContactForm() {
   const check = () => {
     const e = validate(values);
     setErrors(e);
-    setTouched({ name: true, email: true, type: true, budget: true, message: true });
+    setTouched({ name: true, email: true, type: true, size: true, message: true });
     const first = (Object.keys(e) as (keyof Values)[])[0];
     if (first) {
       document.getElementById(`${id}-${first}`)?.focus();
@@ -85,7 +90,7 @@ export default function ContactForm() {
   const deliver = (channel: "email" | "whatsapp") => {
     const body = compose(values);
     if (channel === "email") {
-      const subject = `New project: ${values.type}`;
+      const subject = `New ${values.size.toLowerCase()} project: ${values.type}`;
       window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setStatus(
         `Your email app should open with the message ready to send. Nothing opened? Write to ${site.email} directly.`,
@@ -161,14 +166,18 @@ export default function ContactForm() {
           {errorText("type")}
         </div>
         <div className="flex flex-col gap-2">
-          {label("budget", "Budget", true)}
-          <select {...field("budget")}>
-            {budgets.map((b) => (
-              <option key={b} value={b}>
-                {b}
+          {label("size", "Project size")}
+          <select {...field("size")}>
+            <option value="" disabled>
+              Choose a size
+            </option>
+            {sizes.map((z) => (
+              <option key={z.value} value={z.value}>
+                {z.value}: {z.hint}
               </option>
             ))}
           </select>
+          {errorText("size")}
         </div>
       </div>
 

@@ -4,31 +4,26 @@ import { useRef } from "react";
 import Container from "@/components/ui/Container";
 import { gsap, useGSAP } from "@/lib/gsap";
 
+// Oldest first: the lime rule draws down through the years and ends on "Present".
 const entries = [
+  {
+    when: "Before Sep 2024",
+    role: "Freelance store developer",
+    where: "Clients in KSA, Egypt and the Gulf",
+    body: "Salla, Zid, Shopify, EasyOrder, Rekaz and WordPress stores, started while I was still at university.",
+  },
+  {
+    when: "Sep 2024 – Jun 2025",
+    role: "WordPress Developer",
+    where: "On Air Marketing Agency",
+    body: "WordPress sites and landing pages for the agency's clients, from the design hand-off to launch day.",
+  },
   {
     when: "Aug 2025 – Present",
     role: "WordPress Developer",
     where: "Moharb Company",
     body: "Building and maintaining WordPress sites and online stores for the company and its clients. Introduced the team to vibe coding with Claude Code.",
     current: true,
-  },
-  {
-    when: "Alongside it all",
-    role: "Freelance store developer",
-    where: "Clients in KSA, Egypt and the Gulf",
-    body: "Salla, Zid, Shopify, EasyOrder, Rekaz and WordPress stores, plus custom builds in Next.js and React.",
-  },
-  {
-    when: "Before Moharb",
-    role: "WordPress Developer",
-    where: "On Air Marketing Agency",
-    body: "WordPress sites and landing pages for the agency's clients, from the design hand-off to launch day.",
-  },
-  {
-    when: "2025",
-    role: "B.Sc., Computers & Information",
-    where: "Mansoura University",
-    body: "Graduated with the client work already running alongside the degree.",
   },
 ];
 

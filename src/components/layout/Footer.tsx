@@ -1,8 +1,7 @@
-import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import Magnetic from "@/components/ui/Magnetic";
 import BackToTop from "./BackToTop";
 import CairoClock from "./CairoClock";
+import FooterStatement from "./FooterStatement";
 import Year from "./Year";
 import { site, socials } from "@/lib/site";
 
@@ -28,22 +27,7 @@ export default function Footer() {
   return (
     <footer className="relative border-t border-line bg-surface-1">
       <Container className="pt-(--section-y) pb-8">
-        {/* Statement CTA */}
-        <div className="flex flex-col gap-10 border-b border-line pb-16 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="max-w-[14ch] text-4xl">
-            Got a store that should sell more? <span className="text-muted">Let&apos;s build it.</span>
-          </h2>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Magnetic>
-              <Button href="/contact" size="lg" arrow>
-                Start a project
-              </Button>
-            </Magnetic>
-            <Button href={whatsapp.href} variant="ghost" size="lg">
-              WhatsApp me
-            </Button>
-          </div>
-        </div>
+        <FooterStatement />
 
         {/* Details */}
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
