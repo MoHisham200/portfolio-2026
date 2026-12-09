@@ -39,7 +39,7 @@ export default function FeaturedWork() {
             <li key={p.hash} className="border-b border-line">
               <TransitionLink
                 href={`/work#${p.hash}`}
-                className="group relative flex min-h-16 items-center justify-between gap-6 py-5 md:py-6"
+                className="group relative flex min-h-16 items-center justify-between gap-6 py-5 transition-transform duration-150 ease-out active:scale-[0.995] md:py-6"
               >
                 <span
                   aria-hidden="true"

@@ -12,7 +12,7 @@ export default function BackToTop({ className = "" }: { className?: string }) {
       }}
       className={`group inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-text ${className}`}
     >
-      Back to top
+      <span className="link-draw">Back to top</span>
       <svg
         aria-hidden="true"
         viewBox="0 0 16 16"

@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import Magnetic from "@/components/ui/Magnetic";
 import Container from "@/components/ui/Container";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
@@ -44,9 +45,11 @@ export default function AboutHero() {
               ))}
             </dl>
             <div data-hero-item>
-              <Button href="/contact" arrow>
-                Work with me
-              </Button>
+              <Magnetic>
+                <Button href="/contact" arrow>
+                  Work with me
+                </Button>
+              </Magnetic>
             </div>
           </HeroIntro>
         </div>

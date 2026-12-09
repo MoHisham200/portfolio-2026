@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
+import Magnetic from "@/components/ui/Magnetic";
 import TransitionLink from "@/components/transition/TransitionLink";
 import MobileMenu from "./MobileMenu";
 import { isActivePath, nav } from "@/lib/site";
@@ -85,6 +86,13 @@ export default function Header() {
                           }`}
                         />
                         {item.label}
+                        {/* Path preview, same voice as the transition label (~/work) */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-[calc(100%+0.625rem)] left-1/2 -translate-x-1/2 -translate-y-1 rounded-md bg-surface-1 px-2 py-1 font-mono text-xs whitespace-nowrap text-muted opacity-0 shadow-md transition-[opacity,transform] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-150 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                        >
+                          ~{item.href === "/" ? "/home" : item.href}
+                        </span>
                       </TransitionLink>
                     </li>
                   );
@@ -93,9 +101,11 @@ export default function Header() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <Button href="/contact" size="sm">
-                Let&apos;s talk
-              </Button>
+              <Magnetic strength={0.2}>
+                <Button href="/contact" size="sm">
+                  Let&apos;s talk
+                </Button>
+              </Magnetic>
               <button
                 ref={toggleRef}
                 type="button"

@@ -319,6 +319,28 @@ html[data-js] .portrait__tiles {
   }
 }
 
+/* ---------- Drawn underline for text links ----------
+ * A 1px line grows from the left on hover / keyboard focus and retracts on leave.
+ * --link-line sets its colour (currentColor by default, lime for the email).
+ */
+.link-draw {
+  background: linear-gradient(var(--link-line, currentColor), var(--link-line, currentColor)) 0 100% / 0% 1px
+    no-repeat;
+  transition:
+    background-size var(--dur-base) var(--ease-out),
+    color var(--dur-fast) var(--ease-out-soft);
+}
+@media (hover: hover) {
+  .group:hover .link-draw,
+  .link-draw:hover {
+    background-size: 100% 1px;
+  }
+}
+.group:focus-visible .link-draw,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
 /* ---------- Form fields ---------- */
 .field {
   width: 100%;

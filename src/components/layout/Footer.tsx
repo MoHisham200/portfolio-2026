@@ -35,9 +35,9 @@ export default function Footer() {
             <h3 className="font-mono text-xs font-normal tracking-normal text-subtle">Email</h3>
             <a
               href={`mailto:${site.email}`}
-              className="group inline-flex min-h-11 items-center gap-2 break-all text-lg text-text decoration-accent hover:underline"
+              className="group inline-flex min-h-11 items-center gap-2 break-all text-lg text-text"
             >
-              {site.email}
+              <span className="link-draw [--link-line:var(--accent)]">{site.email}</span>
             </a>
           </div>
 
@@ -52,7 +52,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     className="group inline-flex min-h-11 items-center gap-1.5 text-muted transition-colors duration-200 hover:text-text"
                   >
-                    {s.label}
+                    <span className="link-draw">{s.label}</span>
                     <ExternalArrow />
                   </a>
                 </li>

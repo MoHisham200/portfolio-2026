@@ -195,9 +195,9 @@ export default function MobileMenu({ open, onClose, toggleRef }: Props) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 items-center text-sm text-muted"
+                  className="group flex min-h-11 items-center text-sm text-muted active:text-text"
                 >
-                  {s.label}
+                  <span className="link-draw">{s.label}</span>
                 </a>
               </li>
             ))}

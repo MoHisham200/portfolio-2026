@@ -33,6 +33,32 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   const pending = useRef(false);
   const busy = useRef(false);
   const firstPath = useRef(true);
+  // Scroll memory per path, for back/forward (the browser's own restoration fights
+  // Lenis and the sticky layers, so it is switched to manual).
+  const positions = useRef(new Map<string, number>());
+  const currentPath = useRef(pathname);
+  const popping = useRef(false);
+
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!popping.current) positions.current.set(currentPath.current, window.scrollY);
+      });
+    };
+    const onPop = () => {
+      popping.current = true;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", onPop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
 
   const navigate = useCallback(
     (href: string) => {
@@ -76,18 +102,24 @@ export default function TransitionProvider({ children }: { children: ReactNode }
 
   // New route committed: reset scroll, refresh triggers, lift the curtain.
   useEffect(() => {
+    currentPath.current = pathname;
     if (firstPath.current) {
       firstPath.current = false;
       return;
     }
     const lenis = getLenis();
     if (!pending.current) {
-      // Back/forward or a plain Link: no curtain, just keep ScrollTrigger in sync.
-      requestAnimationFrame(() => {
+      // Back/forward (or a plain Link): no curtain. Measure the new page, then
+      // return to where this page was left (top if never visited).
+      const target = popping.current ? (positions.current.get(pathname) ?? 0) : 0;
+      const raf = requestAnimationFrame(() => {
         lenis?.resize();
         ScrollTrigger.refresh();
+        scrollToTarget(target, true);
+        ScrollTrigger.update();
+        popping.current = false;
       });
-      return;
+      return () => cancelAnimationFrame(raf);
     }
     pending.current = false;
     scrollToTarget(0, true);
