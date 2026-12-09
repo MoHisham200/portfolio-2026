@@ -1,0 +1,68 @@
+/*
+ * Tailwind v4 theme. Maps tokens.css to utilities, and owns the tokens whose
+ * names are Tailwind namespaces (fonts, radius, shadows, easings) so there is one
+ * source for each. @theme emits every variable on :root as well.
+ * The default colour palette is removed on purpose: only system colours exist
+ * (bg-surface-2, text-muted, text-accent, border-line ...).
+ */
+@theme {
+  /* ---------- Colours (raw values in tokens.css) ---------- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+
+  /* ---------- Fonts (next/font sets --font-bricolage etc. on <html>) ---------- */
+  --font-display: var(--font-bricolage), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", monospace;
+
+  /* ---------- Fluid type scale (steps in tokens.css) ---------- */
+  --text-xs: var(--step--1);
+  --text-xs--line-height: 1.5;
+  --text-sm: var(--step--1);
+  --text-sm--line-height: 1.55;
+  --text-base: var(--step-0);
+  --text-base--line-height: 1.6;
+  --text-lg: var(--step-1);
+  --text-lg--line-height: 1.55;
+  --text-xl: var(--step-2);
+  --text-xl--line-height: 1.35;
+  --text-2xl: var(--step-3);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: var(--step-4);
+  --text-3xl--line-height: 1.05;
+  --text-4xl: var(--step-5);
+  --text-4xl--line-height: 1;
+  --text-display: var(--step-display);
+  --text-display--line-height: 0.95;
+
+  /* ---------- Radius: cards 14-20px, pills only for small controls ---------- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* ---------- Shadows: offset + soft blur, never a zero-offset halo ---------- */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.65), 0 8px 20px -8px rgb(0 0 0 / 0.45);
+
+  /* ---------- Easings (GSAP registers the same curves as mh-out / mh-in-out) ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo out - arrivals */
+  --ease-out-soft: cubic-bezier(0.25, 1, 0.5, 1); /* quart out - hovers */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* curtains, crossings */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45); /* exits only */
+}

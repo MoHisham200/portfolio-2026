@@ -1,0 +1,230 @@
+/* Base element styles, browser surfaces, and the few component classes that need real CSS. */
+
+/* Element defaults live in the base layer so Tailwind utilities always win over them. */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--surface-3) var(--bg);
+    scrollbar-width: thin;
+    scrollbar-gutter: stable; /* no layout shift when scroll is locked */
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    font-variation-settings: "opsz" 96;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* ---------- Browser surfaces themed from the palette ---------- */
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-3);
+    border: 3px solid var(--bg);
+    border-radius: 999px;
+  }
+}
+
+/* Skip link: first Tab stop, always above the header */
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: 0.75rem;
+  z-index: calc(var(--z-cursor) + 1);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------- Liquid glass ----------
+ * Layers: tinted translucent fill + backdrop blur/saturate (the "liquid"),
+ * a 1px inner rim that is brighter at the top (light hitting the edge),
+ * and a soft specular that follows the pointer (--mx/--my set by GlassPanel).
+ */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-border),
+    var(--shadow-md);
+}
+.glass::before {
+  /* rim: a gradient border, bright on top, fading down - reads as refraction on the edge */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.22),
+    rgb(255 255 255 / 0.04) 40%,
+    rgb(185 242 107 / 0.08) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+.glass::after {
+  /* specular: follows the pointer, off when the pointer is away */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, -40%),
+    var(--glass-shine),
+    transparent 70%
+  );
+  opacity: var(--shine, 0);
+  transition: opacity var(--dur-base) var(--ease-out-soft);
+  pointer-events: none;
+  z-index: -1;
+}
+.glass--strong {
+  background: var(--glass-bg-strong);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-bg-strong);
+  }
+}
+
+/* ---------- Custom cursor: hide the native one only while ours is live ---------- */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [role="button"] {
+  cursor: none;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select {
+  cursor: text;
+}
+
+/* ---------- Intro loader (first visit per session) ----------
+ * Visible in the server HTML so there is no flash of the page before it.
+ * The inline head script sets data-intro="skip" for repeat visits / reduced motion.
+ * Safety net: if JS never runs, the loader hides itself after 4s.
+ */
+.intro-loader {
+  animation: intro-failsafe 0s linear 4s forwards;
+}
+html[data-intro="skip"] .intro-loader {
+  display: none;
+}
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* ---------- SplitReveal: hidden until split (JS only), failsafe after 3s ---------- */
+html[data-js] [data-split] {
+  visibility: hidden;
+  animation: split-failsafe 0s linear 3s forwards;
+}
+@keyframes split-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+.split-line {
+  /* keeps descenders inside the line mask without changing the line box (no layout shift) */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* ---------- Reduced motion: rest everything, hide nothing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-js] [data-split] {
+    visibility: visible;
+    animation: none;
+  }
+}

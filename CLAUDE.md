@@ -21,6 +21,8 @@ See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `no
 
 - Animation: GSAP + ScrollTrigger, registered globally in `src/lib/gsap.ts` (import `gsap`, `ScrollTrigger`, `useGSAP` from `@/lib/gsap`). Use `useGSAP` in React components and `gsap.matchMedia()` / `prefersReducedMotion()` for reduced-motion handling.
 - Smooth scroll: Lenis via `src/components/providers/SmoothScroll.tsx`, driven by `gsap.ticker` and synced with ScrollTrigger. Disabled when reduced motion is preferred.
+- Design system: tokens in `src/styles/` (tokens.css, theme.css, base.css), decisions in `docs/DESIGN.md`. Primitives in `src/components/ui`. Tailwind's default colour palette is removed - use system colours only.
+- Page transitions: link internally with `TransitionLink` / `Button href` (routes through the curtain). Entrance animations wait for `onPageReady()` from `src/lib/page-events.ts`.
 - Images: `sharp` is installed for Next image optimization.
 - Ask Mohamed before adding any new library.
 - `raw/` holds Mohamed's original photos. NEVER delete or modify it.

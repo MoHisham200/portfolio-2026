@@ -1,0 +1,76 @@
+/*
+ * Design tokens - Mohamed Hisham portfolio.
+ * Every value here is documented (with the reason) in docs/DESIGN.md.
+ * Colours, type steps, spacing, z-index and durations live on :root here.
+ * Fonts, radius, shadows and easings are declared in theme.css (@theme), which
+ * emits them as :root variables too, so var(--radius-md) etc. work everywhere.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Surfaces: near-black, layered (never pure #000) ---------- */
+  --bg: #0b0c0b; /* page ground, same as the favicon tile */
+  --surface-1: #121413; /* raised: footer, menus */
+  --surface-2: #191c1a; /* cards, inputs */
+  --surface-3: #212522; /* hover / pressed surfaces */
+
+  /* ---------- Text (contrast measured on --bg) ---------- */
+  --text: #f2f4f0; /* warm white, logo white - 17.7:1 */
+  --text-muted: #a6aba3; /* secondary copy - 8.4:1 */
+  --text-subtle: #80857e; /* meta, captions-free labels - 5.2:1 (large text only on --surface-3) */
+
+  /* ---------- Lines ---------- */
+  --line: rgb(242 244 240 / 0.08);
+  --line-strong: rgb(242 244 240 / 0.16);
+
+  /* ---------- Accent: light neon lime (logo #B9F26B) - use sparingly ---------- */
+  --accent: #b9f26b; /* 14.9:1 on --bg */
+  --accent-strong: #ccf78f; /* hover step on accent fills */
+  --accent-ink: #0b0c0b; /* text on accent - 14.9:1 */
+  --accent-soft: rgb(185 242 107 / 0.12); /* tints, selection, hover washes */
+  --accent-glow: rgb(185 242 107 / 0.35);
+
+  /* ---------- Liquid glass ---------- */
+  --glass-bg: rgb(20 23 21 / 0.55);
+  --glass-bg-strong: rgb(20 23 21 / 0.78);
+  --glass-border: rgb(242 244 240 / 0.1);
+  --glass-highlight: rgb(255 255 255 / 0.14); /* top rim light */
+  --glass-shine: rgb(255 255 255 / 0.06); /* pointer-following specular */
+  --glass-blur: 18px;
+  --glass-saturate: 1.6;
+
+
+  /* ---------- Fluid type scale: 375px -> 1440px ---------- */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.09vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --step-1: clamp(1.125rem, 1.06rem + 0.28vw, 1.3125rem);
+  --step-2: clamp(1.375rem, 1.24rem + 0.56vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.5rem + 1.06vw, 2.5rem);
+  --step-4: clamp(2.25rem, 1.81rem + 1.88vw, 3.5rem);
+  --step-5: clamp(2.75rem, 1.96rem + 3.38vw, 5rem);
+  --step-display: clamp(3rem, 1.94rem + 4.5vw, 6rem);
+
+  /* ---------- Spacing ---------- */
+  --gutter: clamp(1.25rem, 0.8rem + 1.9vw, 2.5rem); /* page side padding */
+  --section-y: clamp(5rem, 3.6rem + 6vw, 9rem); /* vertical rhythm between sections */
+  --container: 90rem; /* 1440px */
+  --header-h: 4.5rem;
+
+
+
+  /* ---------- Z-index ---------- */
+  --z-bg: -1;
+  --z-base: 1;
+  --z-header: 50;
+  --z-menu: 40; /* under the header bar, so the menu button stays on top */
+  --z-transition: 80;
+  --z-loader: 90;
+  --z-cursor: 100;
+
+  /* ---------- Motion ---------- */
+  --dur-instant: 120ms; /* press feedback */
+  --dur-fast: 200ms; /* hover, colour */
+  --dur-base: 350ms; /* small UI moves */
+  --dur-slow: 650ms; /* panels, menu */
+  --dur-page: 900ms; /* route transition, reveals */
+}
