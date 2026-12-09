@@ -10,6 +10,7 @@ import Footer from "@/components/layout/Footer";
 import Cursor from "@/components/cursor/Cursor";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
+import PersonJsonLd from "@/components/seo/PersonJsonLd";
 
 const display = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: introHeadScript }} />
+        <PersonJsonLd />
       </head>
       <body>
         <a href="#main" className="skip-link">
