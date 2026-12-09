@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -63 3714 875" width="371" height="87" role="img" aria-label="Mohamed Hisham">
+  <title>Mohamed Hisham</title>
+  <g fill="none" stroke="#B9F26B" stroke-width="92" stroke-linecap="square" stroke-linejoin="miter">
+    <path id="mh-bl" d="M328 26 L82 375 L328 724"/>
+    <path id="mh-sl" d="M2956 764 L3182 -14"/>
+    <path id="mh-br" d="M3366 26 L3612 375 L3366 724"/>
+  </g>
+  <g fill="#F2F4F0">
+    <path id="mh-m" d="M1716 0V750H1519V74L1563 79L1273 750H1063L772 81L817 76V750H620V0H940L1209 644H1129L1396 0Z"/>
+    <path id="mh-h" d="M1866 0H2073V750H1866ZM2456 0H2664V750H2456ZM1982 277H2542V461H1982Z"/>
+  </g>
+</svg>
