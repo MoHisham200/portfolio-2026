@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Magnetic from "@/components/ui/Magnetic";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { site } from "@/lib/site";
+import { onIdle } from "@/lib/idle";
 
 /**
  * The site's one closing call to action, at the top of the footer on every page.
@@ -26,18 +27,26 @@ export default function FooterStatement() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const el = text.current;
         if (!el) return;
-        const split = SplitText.create(el, { type: "words" });
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.18 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.1,
-            scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
-          },
-        );
-        return () => split.revert();
+        // Far below the fold: split once the browser is idle, not during hydration.
+        let split: SplitText | null = null;
+        const cancel = onIdle(() => {
+          split = SplitText.create(el, { type: "words" });
+          gsap.fromTo(
+            split.words,
+            // 0.4 keeps the dim words above 3:1 (large-text contrast) on the footer ground
+            { opacity: 0.4 },
+            {
+              opacity: 1,
+              ease: "none",
+              stagger: 0.1,
+              scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+            },
+          );
+        });
+        return () => {
+          cancel();
+          split?.revert();
+        };
       });
       return () => mm.revert();
     },

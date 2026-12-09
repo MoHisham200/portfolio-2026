@@ -2,6 +2,7 @@ import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
+import aboutMain from "../../../public/images/me/about-main.webp";
 import HeroIntro from "@/components/home/HeroIntro";
 
 const facts = [
@@ -22,11 +23,9 @@ export default function AboutHero() {
           <div className="md:col-span-5">
             <Portrait
               hero
-              src="/images/me/about-main.webp"
+              src={aboutMain}
               alt="Mohamed Hisham, standing with his hands behind his back"
-              width={1706}
-              height={2560}
-              sizes="(min-width: 768px) 40vw, 100vw"
+              sizes="(min-width: 1440px) 570px, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
               position="50% 25%"
               className="aspect-[4/5] w-full"
             />

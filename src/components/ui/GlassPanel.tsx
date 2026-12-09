@@ -8,6 +8,8 @@ type GlassPanelProps<T extends ElementType> = {
   strong?: boolean;
   /** Pointer-following specular highlight (default true; fine pointers only). */
   shine?: boolean;
+  /** Live backdrop blur (default true). Turn off for large panels over moving content. */
+  blur?: boolean;
 } & ComponentPropsWithoutRef<T>;
 
 /**
@@ -19,6 +21,7 @@ export default function GlassPanel<T extends ElementType = "div">({
   as,
   strong = false,
   shine = true,
+  blur = true,
   className = "",
   onPointerMove,
   onPointerLeave,
@@ -43,7 +46,7 @@ export default function GlassPanel<T extends ElementType = "div">({
   return (
     <Tag
       ref={ref}
-      className={`glass ${strong ? "glass--strong" : ""} ${className}`}
+      className={`glass ${strong ? "glass--strong" : ""} ${blur ? "" : "glass--flat"} ${className}`}
       onPointerMove={move}
       onPointerLeave={leave}
       {...rest}

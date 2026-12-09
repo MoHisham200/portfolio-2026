@@ -1,15 +1,14 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { onPageReady } from "@/lib/page-events";
 
 type PortraitProps = {
-  src: string;
+  /** A static import, so Next knows the size and generates the blur placeholder. */
+  src: StaticImageData;
   alt: string;
-  width: number;
-  height: number;
   sizes: string;
   /** Above the fold: load eagerly at high priority and reveal when the page is ready. */
   hero?: boolean;
@@ -32,8 +31,6 @@ const ROWS_PER_COL = 1.25;
 export default function Portrait({
   src,
   alt,
-  width,
-  height,
   sizes,
   hero = false,
   position = "50% 30%",
@@ -88,14 +85,16 @@ export default function Portrait({
   );
 
   return (
-    <div ref={root} className={`portrait relative overflow-hidden rounded-xl bg-surface-2 ${className}`}>
-      <div data-photo className="absolute inset-[-5%] will-change-transform">
+    <div
+      ref={root}
+      className={`portrait relative overflow-hidden rounded-xl bg-surface-2 [contain:paint] ${className}`}
+    >
+      <div data-photo className="absolute inset-[-5%]">
         <Image
           src={src}
           alt={alt}
-          width={width}
-          height={height}
           sizes={sizes}
+          placeholder="blur"
           loading={hero ? "eager" : "lazy"}
           fetchPriority={hero ? "high" : "auto"}
           className="portrait__img size-full object-cover"

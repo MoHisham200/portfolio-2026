@@ -14,7 +14,9 @@ import { site } from "@/lib/site";
 const display = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+  // Only the optical-size axis is used ("opsz" 96 on headings); the width axis
+  // would roughly double the file for nothing.
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -24,10 +26,13 @@ const body = Schibsted_Grotesk({
   display: "swap",
 });
 
+// Mono is only used for small meta text, so it is not preloaded: it swaps in
+// when first needed, and its size-adjusted fallback keeps the swap from shifting.
 const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

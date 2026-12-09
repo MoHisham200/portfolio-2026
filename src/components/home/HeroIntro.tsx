@@ -29,13 +29,11 @@ export default function HeroIntro({
         const tween = gsap.from(items, {
           y: 24,
           opacity: 0,
-          filter: "blur(6px)",
           duration: 1.1,
           ease: "mh-out",
           stagger: 0.08,
           delay,
           paused: true,
-          clearProps: "filter",
         });
         const off = onPageReady(() => tween.play());
         return () => off();

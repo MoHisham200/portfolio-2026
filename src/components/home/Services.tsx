@@ -55,6 +55,7 @@ export default function Services() {
             <li key={s.path} className={s.wide ? "md:col-span-7" : "md:col-span-5"}>
               <GlassPanel
                 as="article"
+                blur={false}
                 className="group flex h-full flex-col gap-10 rounded-lg p-6 transition-[transform,box-shadow] duration-500 ease-out-soft md:p-8 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="flex items-center justify-between gap-4">

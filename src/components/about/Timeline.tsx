@@ -50,9 +50,9 @@ export default function Timeline() {
         gsap.utils.toArray<HTMLElement>("[data-marker]").forEach((m) => {
           gsap.fromTo(
             m,
-            { backgroundColor: "#212522" },
+            { opacity: 0 },
             {
-              backgroundColor: "#b9f26b",
+              opacity: 1,
               duration: 0.3,
               scrollTrigger: { trigger: m, start: "top 60%", toggleActions: "play none none reverse" },
             },
@@ -79,11 +79,9 @@ export default function Timeline() {
           />
           {entries.map((e) => (
             <li key={e.role + e.where} className="relative grid gap-3 pb-14 pl-10 last:pb-0 lg:grid-cols-[11rem_1fr] lg:gap-8">
-              <span
-                aria-hidden="true"
-                data-marker
-                className="absolute top-2 left-0 size-[7px] bg-accent"
-              />
+              <span aria-hidden="true" className="absolute top-2 left-0 size-[7px] bg-surface-3">
+                <span data-marker className="absolute inset-0 bg-accent" />
+              </span>
               <p className="font-mono text-xs leading-6 text-subtle">{e.when}</p>
               <div className="flex flex-col gap-2">
                 <h3 className="text-2xl">

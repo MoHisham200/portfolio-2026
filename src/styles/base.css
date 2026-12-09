@@ -160,6 +160,15 @@ html.lenis body {
 .glass--strong {
   background: var(--glass-bg-strong);
 }
+/* Flat glass: rim, tint and specular without the live blur. For large panels over
+ * the animated field, where a backdrop-filter re-renders every frame for almost
+ * no visible difference (the field under it is sparse dots). */
+.glass--flat {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(20 23 21 / 0.72);
+}
+
 /* A receding stack layer (see Stack.tsx) trades live blur for the dense fill. */
 [data-receding] .glass {
   -webkit-backdrop-filter: none;
@@ -225,19 +234,13 @@ html[data-js] [data-split] {
  * a faint lime cast in the highlights ties them to the accent.
  */
 .portrait__img {
-  filter: grayscale(1) contrast(1.08) brightness(1.02);
+  /* monochrome with a faint lime cast, baked into one static filter (no blend layer) */
+  filter: grayscale(1) sepia(0.18) hue-rotate(38deg) contrast(1.08) brightness(1.02);
 }
 .portrait__grade {
   background:
     linear-gradient(180deg, transparent 55%, rgb(11 12 11 / 0.55) 100%),
     radial-gradient(120% 80% at 50% 30%, transparent 40%, rgb(11 12 11 / 0.45) 100%);
-}
-.portrait__grade::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(185 242 107 / 0.1);
-  mix-blend-mode: soft-light;
 }
 /* Pixel tiles only exist for the JS reveal; never without JS or under reduced motion. */
 .portrait__tiles {

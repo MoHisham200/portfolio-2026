@@ -1,5 +1,6 @@
 import Container from "@/components/ui/Container";
 import Portrait from "@/components/media/Portrait";
+import aboutTalk from "../../../public/images/me/about-talk.webp";
 
 export default function Story() {
   return (
@@ -29,11 +30,9 @@ export default function Story() {
         </div>
         <div className="md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-7">
           <Portrait
-            src="/images/me/about-talk.webp"
+            src={aboutTalk}
             alt="Mohamed Hisham next to a screen showing his vibe coding talk at Moharb"
-            width={2000}
-            height={2667}
-            sizes="(min-width: 768px) 45vw, 100vw"
+            sizes="(min-width: 1440px) 680px, (min-width: 768px) 48vw, calc(100vw - 2.5rem)"
             position="60% 40%"
             className="aspect-[4/5] w-full md:sticky md:top-28"
           />

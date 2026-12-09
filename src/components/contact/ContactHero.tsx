@@ -1,6 +1,7 @@
 import Container from "@/components/ui/Container";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
+import contactPhoto from "../../../public/images/me/contact.webp";
 import CairoClock from "@/components/layout/CairoClock";
 import HeroIntro from "@/components/home/HeroIntro";
 
@@ -32,11 +33,9 @@ export default function ContactHero() {
         <div className="hidden md:col-span-4 md:block">
           <Portrait
             hero
-            src="/images/me/contact.webp"
+            src={contactPhoto}
             alt="Mohamed Hisham in a black suit"
-            width={960}
-            height={1280}
-            sizes="30vw"
+            sizes="(min-width: 1440px) 440px, 32vw"
             position="50% 20%"
             cols={5}
             className="aspect-[4/5] w-full"

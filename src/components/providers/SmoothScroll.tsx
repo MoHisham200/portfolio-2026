@@ -39,7 +39,21 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     sync();
     mq.addEventListener("change", sync);
 
+    // Trigger positions depend on layout: measure again once the web fonts have
+    // swapped in and once every image has loaded.
+    let alive = true;
+    const refresh = () => {
+      if (!alive) return;
+      lenis?.resize();
+      ScrollTrigger.refresh();
+    };
+    document.fonts?.ready.then(refresh);
+    if (document.readyState === "complete") requestAnimationFrame(refresh);
+    else window.addEventListener("load", refresh, { once: true });
+
     return () => {
+      alive = false;
+      window.removeEventListener("load", refresh);
       mq.removeEventListener("change", sync);
       stop();
     };

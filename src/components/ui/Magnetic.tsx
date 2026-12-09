@@ -49,7 +49,7 @@ export default function Magnetic({ children, strength = 0.3, className = "" }: M
   );
 
   return (
-    <span ref={root} className={`inline-block will-change-transform ${className}`}>
+    <span ref={root} className={`inline-block ${className}`}>
       {children}
     </span>
   );

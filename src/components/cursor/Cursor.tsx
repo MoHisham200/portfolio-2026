@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/gsap";
+import { onIdle } from "@/lib/idle";
 
 const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
 const TEXT_INPUT = "input, textarea, select, [contenteditable='true']";
@@ -21,10 +22,12 @@ export default function Cursor() {
     const fine = window.matchMedia(FINE_POINTER_QUERY);
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
     const sync = () => setEnabled(fine.matches && !reduced.matches);
-    sync();
+    // Not needed for the first paint: switch on once the browser is idle.
+    const cancelIdle = onIdle(sync);
     fine.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
     return () => {
+      cancelIdle();
       fine.removeEventListener("change", sync);
       reduced.removeEventListener("change", sync);
     };

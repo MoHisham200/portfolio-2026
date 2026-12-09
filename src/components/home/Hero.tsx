@@ -3,6 +3,7 @@ import Container from "@/components/ui/Container";
 import Magnetic from "@/components/ui/Magnetic";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
+import hero from "../../../public/images/me/hero.webp";
 import HeroIntro from "./HeroIntro";
 
 const roles = ["E-commerce & WordPress developer", "Front-end", "Vibe coder"];
@@ -66,11 +67,9 @@ export default function Hero() {
         <div className="relative lg:col-span-5 lg:pl-[8%]">
           <Portrait
             hero
-            src="/images/me/hero.webp"
+            src={hero}
             alt="Mohamed Hisham, smiling, hands in pockets"
-            width={1706}
-            height={2560}
-            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 60vw, 100vw"
+            sizes="(min-width: 1440px) 480px, (min-width: 1024px) 34vw, calc(100vw - 2.5rem)"
             position="50% 22%"
             className="aspect-[5/6] w-full sm:aspect-[16/11] lg:aspect-[3/4]"
           />

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/gsap";
+import { onIdle } from "@/lib/idle";
 
 /**
  * Site-wide living background: a quiet field of square pixels on a grid.
@@ -31,10 +32,15 @@ export default function FieldBackground() {
 
     const fine = window.matchMedia(FINE_POINTER_QUERY).matches;
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
-    const spacing = fine ? 30 : 40;
+    // Low-end devices (few cores or little memory) get the mobile budget: wider grid,
+    // no glyphs, 30fps. Every device caps the canvas resolution at 1.5x.
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowEnd = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    const rich = fine && !lowEnd;
+    const spacing = rich ? 30 : fine ? 34 : 40;
     const radius = fine ? 150 : 120;
     const bend = fine ? 12 : 8;
-    const frameInterval = fine ? 0 : 1000 / 30;
+    const frameInterval = rich ? 0 : 1000 / 30;
     const codeFont = getComputedStyle(document.documentElement)
       .getPropertyValue("--font-jetbrains")
       .trim();
@@ -59,7 +65,7 @@ export default function FieldBackground() {
     let running = false;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, fine ? 2 : 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -134,7 +140,7 @@ export default function FieldBackground() {
           const b = Math.round(WHITE[2] + (ACCENT[2] - WHITE[2]) * Math.min(1, k * 1.6));
           const a = BASE_ALPHA + k * 0.55;
           ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
-          if (fine && k > 0.32) {
+          if (rich && k > 0.32) {
             ctx.fillText(p.glyph, x + 0.75, y + 0.75);
           } else {
             const s = 1.5 + k * 1.5;
@@ -208,18 +214,24 @@ export default function FieldBackground() {
       for (let i = 0; i < 30; i++) draw(0);
     };
 
-    resize();
-    window.addEventListener("resize", onResize);
-    if (reduced) {
-      drawStatic();
-    } else {
-      window.addEventListener("pointermove", onPointer, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
-      document.addEventListener("visibilitychange", onVisibility);
-      start();
-    }
+    // The field is texture, not content: set it up once the browser is idle so it
+    // never competes with hydration and the hero paint, then fade it in.
+    const cancelIdle = onIdle(() => {
+      resize();
+      window.addEventListener("resize", onResize);
+      if (reduced) {
+        drawStatic();
+      } else {
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        document.documentElement.addEventListener("pointerleave", onLeave);
+        document.addEventListener("visibilitychange", onVisibility);
+        start();
+      }
+      canvas.style.opacity = "1";
+    });
 
     return () => {
+      cancelIdle();
       stop();
       cancelAnimationFrame(resizeRaf);
       window.removeEventListener("resize", onResize);
@@ -231,7 +243,10 @@ export default function FieldBackground() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-(--z-bg) overflow-hidden">
-      <canvas ref={canvasRef} className="absolute inset-0 block" />
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 block opacity-0 transition-opacity duration-(--dur-page) ease-out"
+      />
       {/* vignette: keeps the edges and the reading column calm */}
       <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_40%,var(--bg)_100%)]" />
     </div>
