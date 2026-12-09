@@ -137,6 +137,8 @@ async function main() {
         description: src.description || old?.description || info.description,
         brand: { colors: rankColors(candidates, 4), fonts: brand.fonts },
         images,
+        // Filled by scripts/build-work-data.mts.
+        thumbs: old?.thumbs ?? { desktop: "", desktopFull: "", mobile: "" },
       });
       console.log(`  title: ${info.title}\n  h1: ${info.h1}\n  meta: ${info.description}`);
       console.log(`  colors: ${rankColors(candidates, 4).join(" ")}  fonts: ${brand.fonts.join(", ")}`);

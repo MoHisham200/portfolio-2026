@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T22:01:55.771Z",
+  "generatedAt": "2026-12-09T23:42:24.037Z",
   "count": 37,
   "platforms": {
     "salla": [
@@ -15,7 +15,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for aquascaping in Saudi Arabia: aquariums, aquatic plants, substrates, lighting and CO2 systems.",
+        "description": "An aquascaping shop selling tanks, aquatic plants, substrates, lighting and CO2 systems. Set up and customised its Salla storefront, with a catalog organised by tank type.",
         "industry": "Aquascaping & aquariums",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -51,7 +51,20 @@
           "mobile": "/projects/aqua-leaf/mobile.webp",
           "mobileFull": "/projects/aqua-leaf/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:29:52.443Z"
+        "capturedAt": "2026-12-09T20:29:52.443Z",
+        "nameAr": "أكوا ليف",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/aqua-leaf/desktop-800.webp",
+          "desktopFull": "/projects/aqua-leaf/desktop-full-800.webp",
+          "mobile": "/projects/aqua-leaf/mobile-400.webp"
+        },
+        "ogImage": "/projects/aqua-leaf/og.jpg"
       },
       {
         "slug": "coffeeoriginsa",
@@ -65,7 +78,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for Saudi coffee: Harari, Khawlani and specialty beans, coffee tools and bundles.",
+        "description": "A Saudi coffee shop selling Harari, Khawlani and specialty beans with brewing tools. Set up and customised its Salla storefront.",
         "industry": "Coffee",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -99,7 +112,20 @@
           "mobile": "/projects/coffeeoriginsa/mobile.webp",
           "mobileFull": "/projects/coffeeoriginsa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:31:48.141Z"
+        "capturedAt": "2026-12-09T20:31:48.141Z",
+        "nameAr": "أصل القهوة",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/coffeeoriginsa/desktop-800.webp",
+          "desktopFull": "/projects/coffeeoriginsa/desktop-full-800.webp",
+          "mobile": "/projects/coffeeoriginsa/mobile-400.webp"
+        },
+        "ogImage": "/projects/coffeeoriginsa/og.jpg"
       },
       {
         "slug": "raneemboutique",
@@ -113,7 +139,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for women's dresses, evening wear, jalabiyas and children's clothing.",
+        "description": "A women's fashion store for dresses, evening wear, jalabiyas and children's clothing. Set up and customised its Salla storefront.",
         "industry": "Women's fashion",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -148,7 +174,20 @@
           "mobile": "/projects/raneemboutique/mobile.webp",
           "mobileFull": "/projects/raneemboutique/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:27:46.707Z"
+        "capturedAt": "2026-12-09T20:27:46.707Z",
+        "nameAr": "بيت رنيم",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/raneemboutique/desktop-800.webp",
+          "desktopFull": "/projects/raneemboutique/desktop-full-800.webp",
+          "mobile": "/projects/raneemboutique/mobile-400.webp"
+        },
+        "ogImage": "/projects/raneemboutique/og.jpg"
       },
       {
         "slug": "de-online",
@@ -162,7 +201,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for DE, a Saudi hair, skin and body care brand.",
+        "description": "A Saudi hair, skin and body care brand. Set up and customised its Salla storefront, with a calm mobile-first layout.",
         "industry": "Hair & body care",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -195,7 +234,19 @@
           "mobile": "/projects/de-online/mobile.webp",
           "mobileFull": "/projects/de-online/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:02:09.111Z"
+        "capturedAt": "2026-12-09T21:02:09.111Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/de-online/desktop-800.webp",
+          "desktopFull": "/projects/de-online/desktop-full-800.webp",
+          "mobile": "/projects/de-online/mobile-400.webp"
+        },
+        "ogImage": "/projects/de-online/og.jpg"
       },
       {
         "slug": "dbdrih",
@@ -209,7 +260,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for bakhoor, infused mastic and incense gift boxes.",
+        "description": "A maker of bakhoor, infused mastic and incense gift boxes. Set up and customised its Salla storefront.",
         "industry": "Bakhoor & incense",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -242,7 +293,20 @@
           "mobile": "/projects/dbdrih/mobile.webp",
           "mobileFull": "/projects/dbdrih/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:31:16.500Z"
+        "capturedAt": "2026-12-09T20:31:16.500Z",
+        "nameAr": "دخون البدرية",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/dbdrih/desktop-800.webp",
+          "desktopFull": "/projects/dbdrih/desktop-full-800.webp",
+          "mobile": "/projects/dbdrih/mobile-400.webp"
+        },
+        "ogImage": "/projects/dbdrih/og.jpg"
       },
       {
         "slug": "jandulboutique",
@@ -256,7 +320,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for handmade scented candles, diffusers, soaps and gift favours.",
+        "description": "A boutique of handmade scented candles, diffusers, soaps and gift favours. Set up and customised its Salla storefront.",
         "industry": "Candles & home fragrance",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -291,7 +355,20 @@
           "mobile": "/projects/jandulboutique/mobile.webp",
           "mobileFull": "/projects/jandulboutique/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:31:43.206Z"
+        "capturedAt": "2026-12-09T20:31:43.206Z",
+        "nameAr": "جندول بوتيك",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/jandulboutique/desktop-800.webp",
+          "desktopFull": "/projects/jandulboutique/desktop-full-800.webp",
+          "mobile": "/projects/jandulboutique/mobile-400.webp"
+        },
+        "ogImage": "/projects/jandulboutique/og.jpg"
       },
       {
         "slug": "joud-sa",
@@ -305,7 +382,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for headphones, smartwatches, tablets, chargers and phone accessories.",
+        "description": "An electronics shop for headphones, smartwatches, tablets and phone accessories. Set up and customised its Salla storefront, with a catalog built for browsing many categories.",
         "industry": "Electronics & accessories",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -341,7 +418,20 @@
           "mobile": "/projects/joud-sa/mobile.webp",
           "mobileFull": "/projects/joud-sa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:28:05.849Z"
+        "capturedAt": "2026-12-09T20:28:05.849Z",
+        "nameAr": "جود",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/joud-sa/desktop-800.webp",
+          "desktopFull": "/projects/joud-sa/desktop-full-800.webp",
+          "mobile": "/projects/joud-sa/mobile-400.webp"
+        },
+        "ogImage": "/projects/joud-sa/og.jpg"
       },
       {
         "slug": "ladhaa",
@@ -356,7 +446,7 @@
           "salla: salla.sa reference",
           "wordpress: wp-content assets"
         ],
-        "description": "Salla store for a Saudi hot sauce brand made from natural ingredients without preservatives.",
+        "description": "A Saudi hot sauce brand made from natural ingredients. Set up and customised its Salla storefront.",
         "industry": "Food & hot sauce",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -388,7 +478,20 @@
           "mobile": "/projects/ladhaa/mobile.webp",
           "mobileFull": "/projects/ladhaa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:26:44.647Z"
+        "capturedAt": "2026-12-09T20:26:44.647Z",
+        "nameAr": "لذعة",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/ladhaa/desktop-800.webp",
+          "desktopFull": "/projects/ladhaa/desktop-full-800.webp",
+          "mobile": "/projects/ladhaa/mobile-400.webp"
+        },
+        "ogImage": "/projects/ladhaa/og.jpg"
       },
       {
         "slug": "leverage-stores",
@@ -402,7 +505,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for height-increasing shoes for men and women, in formal and casual styles.",
+        "description": "A footwear brand known for height-increasing shoes for men and women. Set up and customised its Salla storefront.",
         "industry": "Footwear",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -435,7 +538,19 @@
           "mobile": "/projects/leverage-stores/mobile.webp",
           "mobileFull": "/projects/leverage-stores/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:25:21.267Z"
+        "capturedAt": "2026-12-09T20:25:21.267Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/leverage-stores/desktop-800.webp",
+          "desktopFull": "/projects/leverage-stores/desktop-full-800.webp",
+          "mobile": "/projects/leverage-stores/mobile-400.webp"
+        },
+        "ogImage": "/projects/leverage-stores/og.jpg"
       },
       {
         "slug": "missgranola",
@@ -449,7 +564,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for a Saudi granola brand: granola, dried fruit and healthy grains for breakfast and snacks.",
+        "description": "A Saudi granola brand selling granola, dried fruit and healthy grains. Set up and customised its Salla storefront in the brand's own warm palette.",
         "industry": "Healthy food",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -483,7 +598,19 @@
           "mobile": "/projects/missgranola/mobile.webp",
           "mobileFull": "/projects/missgranola/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:49:11.893Z"
+        "capturedAt": "2026-12-09T20:49:11.893Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/missgranola/desktop-800.webp",
+          "desktopFull": "/projects/missgranola/desktop-full-800.webp",
+          "mobile": "/projects/missgranola/mobile-400.webp"
+        },
+        "ogImage": "/projects/missgranola/og.jpg"
       },
       {
         "slug": "noviq-sa",
@@ -497,7 +624,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for consumer electronics: headphones, smartwatches, tablets, chargers and cameras.",
+        "description": "A consumer electronics store for headphones, smartwatches, tablets and cameras. Set up and customised its Salla storefront.",
         "industry": "Electronics & accessories",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -532,7 +659,19 @@
           "mobile": "/projects/noviq-sa/mobile.webp",
           "mobileFull": "/projects/noviq-sa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:39:42.330Z"
+        "capturedAt": "2026-12-09T20:39:42.330Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/noviq-sa/desktop-800.webp",
+          "desktopFull": "/projects/noviq-sa/desktop-full-800.webp",
+          "mobile": "/projects/noviq-sa/mobile-400.webp"
+        },
+        "ogImage": "/projects/noviq-sa/og.jpg"
       },
       {
         "slug": "rahiqomnyat",
@@ -546,7 +685,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for natural hair and skin care products.",
+        "description": "A natural hair and skin care brand. Set up and customised its Salla storefront.",
         "industry": "Natural skincare",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -579,7 +718,20 @@
           "mobile": "/projects/rahiqomnyat/mobile.webp",
           "mobileFull": "/projects/rahiqomnyat/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:42:23.314Z"
+        "capturedAt": "2026-12-09T20:42:23.314Z",
+        "nameAr": "رحيق الأمنيات",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/rahiqomnyat/desktop-800.webp",
+          "desktopFull": "/projects/rahiqomnyat/desktop-full-800.webp",
+          "mobile": "/projects/rahiqomnyat/mobile-400.webp"
+        },
+        "ogImage": "/projects/rahiqomnyat/og.jpg"
       },
       {
         "slug": "ramonena-shop",
@@ -593,7 +745,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for gift boxes, corporate gifts, occasion favours and personalised presents.",
+        "description": "A gifting shop for ready gift boxes, corporate gifts and personalised favours. Set up and customised its Salla storefront.",
         "industry": "Gifts & corporate gifting",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -628,7 +780,20 @@
           "mobile": "/projects/ramonena-shop/mobile.webp",
           "mobileFull": "/projects/ramonena-shop/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:44:22.812Z"
+        "capturedAt": "2026-12-09T20:44:22.812Z",
+        "nameAr": "رامونينا",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/ramonena-shop/desktop-800.webp",
+          "desktopFull": "/projects/ramonena-shop/desktop-full-800.webp",
+          "mobile": "/projects/ramonena-shop/mobile-400.webp"
+        },
+        "ogImage": "/projects/ramonena-shop/og.jpg"
       },
       {
         "slug": "rayonboutique",
@@ -642,7 +807,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for medical scrubs, lab coats and uniforms for healthcare professionals, carrying brands like Grey's Anatomy and Skechers.",
+        "description": "A store for medical scrubs, lab coats and uniforms from brands like Grey's Anatomy and Skechers. Set up and customised its Salla storefront, organised by brand.",
         "industry": "Medical scrubs & uniforms",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -678,7 +843,19 @@
           "mobile": "/projects/rayonboutique/mobile.webp",
           "mobileFull": "/projects/rayonboutique/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:40:42.630Z"
+        "capturedAt": "2026-12-09T20:40:42.630Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/rayonboutique/desktop-800.webp",
+          "desktopFull": "/projects/rayonboutique/desktop-full-800.webp",
+          "mobile": "/projects/rayonboutique/mobile-400.webp"
+        },
+        "ogImage": "/projects/rayonboutique/og.jpg"
       },
       {
         "slug": "mujaddid",
@@ -692,7 +869,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for a Saudi brand of premium men's shemaghs and leather wallets, with gift-ready packaging.",
+        "description": "A Saudi brand of premium men's shemaghs and leather wallets. Set up and customised its Salla storefront in the brand's deep green and gold.",
         "industry": "Shemaghs & menswear",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -725,7 +902,20 @@
           "mobile": "/projects/mujaddid/mobile.webp",
           "mobileFull": "/projects/mujaddid/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:41:31.879Z"
+        "capturedAt": "2026-12-09T20:41:31.879Z",
+        "nameAr": "شماغ المجدد",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/mujaddid/desktop-800.webp",
+          "desktopFull": "/projects/mujaddid/desktop-full-800.webp",
+          "mobile": "/projects/mujaddid/mobile-400.webp"
+        },
+        "ogImage": "/projects/mujaddid/og.jpg"
       },
       {
         "slug": "taaboodk-sa",
@@ -739,7 +929,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for oud, musk, bakhoor and oud oils.",
+        "description": "An oud and perfume house selling oud oils, musk and bakhoor. Set up and customised its Salla storefront.",
         "industry": "Oud & perfumes",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -773,7 +963,20 @@
           "mobile": "/projects/taaboodk-sa/mobile.webp",
           "mobileFull": "/projects/taaboodk-sa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:22:41.034Z"
+        "capturedAt": "2026-12-09T20:22:41.034Z",
+        "nameAr": "طاب عودك",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/taaboodk-sa/desktop-800.webp",
+          "desktopFull": "/projects/taaboodk-sa/desktop-full-800.webp",
+          "mobile": "/projects/taaboodk-sa/mobile-400.webp"
+        },
+        "ogImage": "/projects/taaboodk-sa/og.jpg"
       },
       {
         "slug": "talapearll",
@@ -787,7 +990,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for Tala Pearl, a mesotherapy skincare line for skin, hair and lips.",
+        "description": "A mesotherapy skincare line for skin, hair and lips. Set up and customised its Salla storefront.",
         "industry": "Beauty & skincare",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -820,7 +1023,20 @@
           "mobile": "/projects/talapearll/mobile.webp",
           "mobileFull": "/projects/talapearll/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:23:46.174Z"
+        "capturedAt": "2026-12-09T20:23:46.174Z",
+        "nameAr": "لؤلؤة تالا",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/talapearll/desktop-800.webp",
+          "desktopFull": "/projects/talapearll/desktop-full-800.webp",
+          "mobile": "/projects/talapearll/mobile-400.webp"
+        },
+        "ogImage": "/projects/talapearll/og.jpg"
       },
       {
         "slug": "velinaboutiquesa",
@@ -834,7 +1050,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for designer handbags, watches, jewellery and accessories for women.",
+        "description": "A boutique for designer handbags, watches and jewellery for women. Set up and customised its Salla storefront.",
         "industry": "Luxury accessories",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -869,7 +1085,20 @@
           "mobile": "/projects/velinaboutiquesa/mobile.webp",
           "mobileFull": "/projects/velinaboutiquesa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:26:34.745Z"
+        "capturedAt": "2026-12-09T20:26:34.745Z",
+        "nameAr": "فيلينا بوتيك",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/velinaboutiquesa/desktop-800.webp",
+          "desktopFull": "/projects/velinaboutiquesa/desktop-full-800.webp",
+          "mobile": "/projects/velinaboutiquesa/mobile-400.webp"
+        },
+        "ogImage": "/projects/velinaboutiquesa/og.jpg"
       },
       {
         "slug": "vida-football",
@@ -883,7 +1112,7 @@
           "salla: window.salla",
           "salla: salla.sa reference"
         ],
-        "description": "Salla store for football apparel: Saudi and international club shirts, hoodies and jackets.",
+        "description": "A football apparel store for Saudi and international club shirts, hoodies and jackets. Set up and customised its Salla storefront.",
         "industry": "Football apparel",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -917,7 +1146,19 @@
           "mobile": "/projects/vida-football/mobile.webp",
           "mobileFull": "/projects/vida-football/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:26:50.224Z"
+        "capturedAt": "2026-12-09T20:26:50.224Z",
+        "delivered": [
+          "Salla store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/vida-football/desktop-800.webp",
+          "desktopFull": "/projects/vida-football/desktop-full-800.webp",
+          "mobile": "/projects/vida-football/mobile-400.webp"
+        },
+        "ogImage": "/projects/vida-football/og.jpg"
       }
     ],
     "zid": [
@@ -932,7 +1173,7 @@
           "zid: window.zid",
           "zid: zid.store reference"
         ],
-        "description": "Zid store for Lama: bedding sets, mattress toppers, pillows, recliners and beds.",
+        "description": "A bedding brand for bedding sets, mattress toppers, pillows and beds. Set up and customised its Zid storefront.",
         "industry": "Bedding & home",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -967,7 +1208,20 @@
           "mobile": "/projects/lamabed/mobile.webp",
           "mobileFull": "/projects/lamabed/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:28:48.582Z"
+        "capturedAt": "2026-12-09T20:28:48.582Z",
+        "nameAr": "مفارش لاما",
+        "delivered": [
+          "Zid store setup",
+          "Theme customization",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/lamabed/desktop-800.webp",
+          "desktopFull": "/projects/lamabed/desktop-full-800.webp",
+          "mobile": "/projects/lamabed/mobile-400.webp"
+        },
+        "ogImage": "/projects/lamabed/og.jpg"
       }
     ],
     "shopify": [
@@ -982,7 +1236,7 @@
           "shopify: Shopify.theme",
           "shopify: shopify headers"
         ],
-        "description": "Shopify store for educational and Montessori toys that build children's skills through play.",
+        "description": "A shop for educational and Montessori toys that build children's skills. Set up and customised its Shopify storefront for an Arabic RTL audience.",
         "industry": "Educational toys",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1016,13 +1270,26 @@
           "mobile": "/projects/rainbowtoy-store/mobile.webp",
           "mobileFull": "/projects/rainbowtoy-store/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:29:35.178Z"
+        "capturedAt": "2026-12-09T20:29:35.178Z",
+        "nameAr": "رينبو",
+        "delivered": [
+          "Shopify store setup",
+          "Theme customization",
+          "Responsive storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/rainbowtoy-store/desktop-800.webp",
+          "desktopFull": "/projects/rainbowtoy-store/desktop-full-800.webp",
+          "mobile": "/projects/rainbowtoy-store/mobile-400.webp"
+        },
+        "ogImage": "/projects/rainbowtoy-store/og.jpg"
       }
     ],
     "wordpress": [
       {
         "slug": "alansaf",
-        "name": "Al Ensaf Al Adel Law Firm",
+        "name": "Al Ensaf Al Adel",
         "url": "https://alansaf.sa/",
         "platform": "wordpress",
         "platformConfidence": "high",
@@ -1031,7 +1298,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a law firm in Riyadh and the Eastern Province: consultations, claims and contracts.",
+        "description": "A law firm in Riyadh and the Eastern Province. Built its WordPress site, with a page for each practice area and a legal blog.",
         "industry": "Legal services",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1065,11 +1332,84 @@
           "mobile": "/projects/alansaf/mobile.webp",
           "mobileFull": "/projects/alansaf/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:53:50.147Z"
+        "capturedAt": "2026-12-09T21:53:50.147Z",
+        "nameAr": "الإنصاف العادل",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/alansaf/desktop-800.webp",
+          "desktopFull": "/projects/alansaf/desktop-full-800.webp",
+          "mobile": "/projects/alansaf/mobile-400.webp"
+        },
+        "ogImage": "/projects/alansaf/og.jpg"
+      },
+      {
+        "slug": "mam-taqeem",
+        "name": "Al Mubarak Valuation",
+        "url": "https://mam-taqeem.com/",
+        "platform": "wordpress",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "wordpress: wp-content assets",
+          "wordpress: wp-json API",
+          "wordpress: generator WordPress"
+        ],
+        "platformDetail": "WooCommerce",
+        "description": "An accredited real estate valuation firm. Built its WordPress site, with a request-a-valuation flow.",
+        "industry": "Real estate valuation",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Services",
+          "Our work",
+          "Portfolio valuation"
+        ],
+        "meta": {
+          "title": "شركة محمد عبدالله ال مبارك - شركة تقييم عقاري",
+          "description": "شركة تقييم عقاري معتمدة تقدم تقارير دقيقة لتقييم العقارات والأصول وفق أعلى المعايير، لدعم قراراتك الاستثمارية ومنحك ثقة أكبر في اختياراتك باحترافية عالية.",
+          "ogImage": null,
+          "logo": "https://mam-taqeem.com/wp-content/uploads/2026/06/d7bd2c2a2fc8b681fbaaef45ed499f027617ed91.png",
+          "favicon": "https://mam-taqeem.com/wp-content/uploads/2024/11/cropped-05-1-180x180.png"
+        },
+        "brand": {
+          "colors": [
+            "#122f3f",
+            "#2781ae",
+            "#045cb4",
+            "#e5e9ec"
+          ],
+          "fonts": [
+            "thmanyah serif text"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/mam-taqeem/desktop.webp",
+          "desktopFull": "/projects/mam-taqeem/desktop-full.webp",
+          "mobile": "/projects/mam-taqeem/mobile.webp",
+          "mobileFull": "/projects/mam-taqeem/mobile-full.webp"
+        },
+        "capturedAt": "2026-12-09T20:35:44.233Z",
+        "nameAr": "شركة محمد عبدالله آل مبارك",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/mam-taqeem/desktop-800.webp",
+          "desktopFull": "/projects/mam-taqeem/desktop-full-800.webp",
+          "mobile": "/projects/mam-taqeem/mobile-400.webp"
+        },
+        "ogImage": "/projects/mam-taqeem/og.jpg"
       },
       {
         "slug": "ares-comfort",
-        "name": "Ares Comfort",
+        "name": "Ares Al Qimma",
         "url": "https://ares-comfort.com/",
         "platform": "wordpress",
         "platformConfidence": "high",
@@ -1079,7 +1419,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WooCommerce site for a Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors.",
+        "description": "A Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors. Built its WordPress and WooCommerce site, with a product catalog by room.",
         "industry": "Custom furniture",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1116,7 +1456,20 @@
           "mobile": "/projects/ares-comfort/mobile.webp",
           "mobileFull": "/projects/ares-comfort/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:36:58.402Z"
+        "capturedAt": "2026-12-09T20:36:58.402Z",
+        "nameAr": "اريس القمة",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/ares-comfort/desktop-800.webp",
+          "desktopFull": "/projects/ares-comfort/desktop-full-800.webp",
+          "mobile": "/projects/ares-comfort/mobile-400.webp"
+        },
+        "ogImage": "/projects/ares-comfort/og.jpg"
       },
       {
         "slug": "dar-view",
@@ -1130,7 +1483,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WordPress site for a Saudi real estate developer, presenting its residential projects.",
+        "description": "A Saudi real estate developer. Built its WordPress site, presenting each residential project on its own page.",
         "industry": "Real estate development",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1165,7 +1518,19 @@
           "mobile": "/projects/dar-view/mobile.webp",
           "mobileFull": "/projects/dar-view/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:37:33.642Z"
+        "capturedAt": "2026-12-09T20:37:33.642Z",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/dar-view/desktop-800.webp",
+          "desktopFull": "/projects/dar-view/desktop-full-800.webp",
+          "mobile": "/projects/dar-view/mobile-400.webp"
+        },
+        "ogImage": "/projects/dar-view/og.jpg"
       },
       {
         "slug": "devarcha-sa",
@@ -1178,7 +1543,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a construction company: project management, engineering supervision, interior design and finishing.",
+        "description": "A construction and interior design company. Built its WordPress site, with a page for each service.",
         "industry": "Construction & interior design",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1211,7 +1576,19 @@
           "mobile": "/projects/devarcha-sa/mobile.webp",
           "mobileFull": "/projects/devarcha-sa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:37:09.719Z"
+        "capturedAt": "2026-12-09T21:37:09.719Z",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/devarcha-sa/desktop-800.webp",
+          "desktopFull": "/projects/devarcha-sa/desktop-full-800.webp",
+          "mobile": "/projects/devarcha-sa/mobile-400.webp"
+        },
+        "ogImage": "/projects/devarcha-sa/og.jpg"
       },
       {
         "slug": "diaf-ksa",
@@ -1224,7 +1601,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a Jeddah contractor in building, finishing and renovation since 2012.",
+        "description": "A Jeddah contractor for building, finishing and renovation since 2012. Built its WordPress site, with a page for each service and past projects.",
         "industry": "Construction & finishing",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1256,7 +1633,20 @@
           "mobile": "/projects/diaf-ksa/mobile.webp",
           "mobileFull": "/projects/diaf-ksa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:39:39.673Z"
+        "capturedAt": "2026-12-09T21:39:39.673Z",
+        "nameAr": "دياف للمقاولات",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/diaf-ksa/desktop-800.webp",
+          "desktopFull": "/projects/diaf-ksa/desktop-full-800.webp",
+          "mobile": "/projects/diaf-ksa/mobile-400.webp"
+        },
+        "ogImage": "/projects/diaf-ksa/og.jpg"
       },
       {
         "slug": "waqf-eco",
@@ -1269,7 +1659,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a Saudi economic endowment: its initiatives, forum, award and media centre.",
+        "description": "A Saudi economic endowment with a forum, an award and community initiatives. Built its WordPress site, including a media centre.",
         "industry": "Non-profit endowment",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1305,7 +1695,20 @@
           "mobile": "/projects/waqf-eco/mobile.webp",
           "mobileFull": "/projects/waqf-eco/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:56:42.081Z"
+        "capturedAt": "2026-12-09T21:56:42.081Z",
+        "nameAr": "وقف الاقتصاد",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/waqf-eco/desktop-800.webp",
+          "desktopFull": "/projects/waqf-eco/desktop-full-800.webp",
+          "mobile": "/projects/waqf-eco/mobile-400.webp"
+        },
+        "ogImage": "/projects/waqf-eco/og.jpg"
       },
       {
         "slug": "elovyn",
@@ -1319,7 +1722,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WooCommerce store for a UK skincare brand with three-step routines made for menopausal skin.",
+        "description": "A UK skincare brand with three-step routines for menopausal skin. Built its English WordPress and WooCommerce store.",
         "industry": "Skincare",
         "country": "United Kingdom",
         "language": "en-us",
@@ -1354,7 +1757,19 @@
           "mobile": "/projects/elovyn/mobile.webp",
           "mobileFull": "/projects/elovyn/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:38:06.627Z"
+        "capturedAt": "2026-12-09T20:38:06.627Z",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "English storefront"
+        ],
+        "thumbs": {
+          "desktop": "/projects/elovyn/desktop-800.webp",
+          "desktopFull": "/projects/elovyn/desktop-full-800.webp",
+          "mobile": "/projects/elovyn/mobile-400.webp"
+        },
+        "ogImage": "/projects/elovyn/og.jpg"
       },
       {
         "slug": "fanualrufuf",
@@ -1368,7 +1783,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WooCommerce site for a shop-fitting company: shelving and fit-outs for stores, pharmacies and supermarkets.",
+        "description": "A shop-fitting company for stores, pharmacies and supermarkets. Built its WordPress and WooCommerce site, with a catalog of shelving systems.",
         "industry": "Shop fitting & shelving",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1402,7 +1817,20 @@
           "mobile": "/projects/fanualrufuf/mobile.webp",
           "mobileFull": "/projects/fanualrufuf/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:23:55.474Z"
+        "capturedAt": "2026-12-09T21:23:55.474Z",
+        "nameAr": "فن الرفوف",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/fanualrufuf/desktop-800.webp",
+          "desktopFull": "/projects/fanualrufuf/desktop-full-800.webp",
+          "mobile": "/projects/fanualrufuf/mobile-400.webp"
+        },
+        "ogImage": "/projects/fanualrufuf/og.jpg"
       },
       {
         "slug": "if-office-consult",
@@ -1415,7 +1843,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for an engineering consultancy: building permits, design, supervision and surveying.",
+        "description": "An engineering consultancy for building permits, design, supervision and surveying. Built its WordPress site, with a page for each service.",
         "industry": "Engineering consultancy",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1448,7 +1876,19 @@
           "mobile": "/projects/if-office-consult/mobile.webp",
           "mobileFull": "/projects/if-office-consult/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:41:42.687Z"
+        "capturedAt": "2026-12-09T21:41:42.687Z",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/if-office-consult/desktop-800.webp",
+          "desktopFull": "/projects/if-office-consult/desktop-full-800.webp",
+          "mobile": "/projects/if-office-consult/mobile-400.webp"
+        },
+        "ogImage": "/projects/if-office-consult/og.jpg"
       },
       {
         "slug": "closets-sa",
@@ -1462,7 +1902,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WooCommerce site for made-to-measure wardrobes, dressing rooms, libraries and wall cladding.",
+        "description": "A maker of made-to-measure wardrobes, dressing rooms and libraries. Built its WordPress and WooCommerce site, with a portfolio of past work.",
         "industry": "Custom furniture",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1499,7 +1939,20 @@
           "mobile": "/projects/closets-sa/mobile.webp",
           "mobileFull": "/projects/closets-sa/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T22:01:53.437Z"
+        "capturedAt": "2026-12-09T22:01:53.437Z",
+        "nameAr": "خزائن",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/closets-sa/desktop-800.webp",
+          "desktopFull": "/projects/closets-sa/desktop-full-800.webp",
+          "mobile": "/projects/closets-sa/mobile-400.webp"
+        },
+        "ogImage": "/projects/closets-sa/og.jpg"
       },
       {
         "slug": "kidsland-school",
@@ -1512,7 +1965,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a Montessori school in Riyadh, built around enrolment.",
+        "description": "A Montessori school in Riyadh. Built its WordPress site around enrolment, with articles for parents.",
         "industry": "Education",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1544,54 +1997,19 @@
           "mobile": "/projects/kidsland-school/mobile.webp",
           "mobileFull": "/projects/kidsland-school/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:45:28.296Z"
-      },
-      {
-        "slug": "mam-taqeem",
-        "name": "Mam Taqeem",
-        "url": "https://mam-taqeem.com/",
-        "platform": "wordpress",
-        "platformConfidence": "high",
-        "platformSignals": [
-          "wordpress: wp-content assets",
-          "wordpress: wp-json API",
-          "wordpress: generator WordPress"
+        "capturedAt": "2026-12-09T21:45:28.296Z",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
         ],
-        "platformDetail": "WooCommerce",
-        "description": "WordPress site for an accredited real estate valuation firm, with a request-a-valuation flow.",
-        "industry": "Real estate valuation",
-        "country": "Saudi Arabia",
-        "language": "ar",
-        "categories": [
-          "Services",
-          "Our work",
-          "Portfolio valuation"
-        ],
-        "meta": {
-          "title": "شركة محمد عبدالله ال مبارك - شركة تقييم عقاري",
-          "description": "شركة تقييم عقاري معتمدة تقدم تقارير دقيقة لتقييم العقارات والأصول وفق أعلى المعايير، لدعم قراراتك الاستثمارية ومنحك ثقة أكبر في اختياراتك باحترافية عالية.",
-          "ogImage": null,
-          "logo": "https://mam-taqeem.com/wp-content/uploads/2026/06/d7bd2c2a2fc8b681fbaaef45ed499f027617ed91.png",
-          "favicon": "https://mam-taqeem.com/wp-content/uploads/2024/11/cropped-05-1-180x180.png"
+        "thumbs": {
+          "desktop": "/projects/kidsland-school/desktop-800.webp",
+          "desktopFull": "/projects/kidsland-school/desktop-full-800.webp",
+          "mobile": "/projects/kidsland-school/mobile-400.webp"
         },
-        "brand": {
-          "colors": [
-            "#122f3f",
-            "#2781ae",
-            "#045cb4",
-            "#e5e9ec"
-          ],
-          "fonts": [
-            "thmanyah serif text"
-          ]
-        },
-        "images": {
-          "desktop": "/projects/mam-taqeem/desktop.webp",
-          "desktopFull": "/projects/mam-taqeem/desktop-full.webp",
-          "mobile": "/projects/mam-taqeem/mobile.webp",
-          "mobileFull": "/projects/mam-taqeem/mobile-full.webp"
-        },
-        "capturedAt": "2026-12-09T20:35:44.233Z"
+        "ogImage": "/projects/kidsland-school/og.jpg"
       },
       {
         "slug": "romancflower",
@@ -1605,7 +2023,7 @@
           "wordpress: generator WordPress"
         ],
         "platformDetail": "WooCommerce",
-        "description": "WooCommerce store for flowers and gifts in Saudi Arabia: bouquets, baskets, vases and balloons.",
+        "description": "A flower and gift shop for bouquets, baskets and balloons. Built its WordPress and WooCommerce store.",
         "industry": "Flowers & gifts",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1642,7 +2060,19 @@
           "mobile": "/projects/romancflower/mobile.webp",
           "mobileFull": "/projects/romancflower/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T20:35:17.700Z"
+        "capturedAt": "2026-12-09T20:35:17.700Z",
+        "delivered": [
+          "WordPress & WooCommerce build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/romancflower/desktop-800.webp",
+          "desktopFull": "/projects/romancflower/desktop-full-800.webp",
+          "mobile": "/projects/romancflower/mobile-400.webp"
+        },
+        "ogImage": "/projects/romancflower/og.jpg"
       },
       {
         "slug": "smoucars",
@@ -1655,7 +2085,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for an authorised Changan dealer in Jazan and Asir, showing the model range.",
+        "description": "An authorised Changan dealer in Jazan and Asir. Built its WordPress site, with a page for each model.",
         "industry": "Automotive dealer",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1690,7 +2120,20 @@
           "mobile": "/projects/smoucars/mobile.webp",
           "mobileFull": "/projects/smoucars/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:43:57.101Z"
+        "capturedAt": "2026-12-09T21:43:57.101Z",
+        "nameAr": "سمو للسيارات",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/smoucars/desktop-800.webp",
+          "desktopFull": "/projects/smoucars/desktop-full-800.webp",
+          "mobile": "/projects/smoucars/mobile-400.webp"
+        },
+        "ogImage": "/projects/smoucars/og.jpg"
       },
       {
         "slug": "tajhizat-souq",
@@ -1703,7 +2146,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a Jeddah buyer of used restaurant, bakery and household equipment.",
+        "description": "A Jeddah company that buys and sells used restaurant, bakery and household equipment. Built its WordPress site.",
         "industry": "Used equipment trading",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1736,7 +2179,20 @@
           "mobile": "/projects/tajhizat-souq/mobile.webp",
           "mobileFull": "/projects/tajhizat-souq/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T21:50:45.187Z"
+        "capturedAt": "2026-12-09T21:50:45.187Z",
+        "nameAr": "تجهيزات سوق",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/tajhizat-souq/desktop-800.webp",
+          "desktopFull": "/projects/tajhizat-souq/desktop-full-800.webp",
+          "mobile": "/projects/tajhizat-souq/mobile-400.webp"
+        },
+        "ogImage": "/projects/tajhizat-souq/og.jpg"
       },
       {
         "slug": "tasaruealafiq",
@@ -1749,7 +2205,7 @@
           "wordpress: wp-json API",
           "wordpress: generator WordPress"
         ],
-        "description": "WordPress site for a logistics and transport company operating across Saudi Arabia.",
+        "description": "A logistics and transport company operating across Saudi Arabia. Built its WordPress site, including a careers page.",
         "industry": "Logistics & transport",
         "country": "Saudi Arabia",
         "language": "ar",
@@ -1781,7 +2237,20 @@
           "mobile": "/projects/tasaruealafiq/mobile.webp",
           "mobileFull": "/projects/tasaruealafiq/mobile-full.webp"
         },
-        "capturedAt": "2026-12-09T22:00:12.481Z"
+        "capturedAt": "2026-12-09T22:00:12.481Z",
+        "nameAr": "تسارع الأفق",
+        "delivered": [
+          "WordPress site build",
+          "Custom page design",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/tasaruealafiq/desktop-800.webp",
+          "desktopFull": "/projects/tasaruealafiq/desktop-full-800.webp",
+          "mobile": "/projects/tasaruealafiq/mobile-400.webp"
+        },
+        "ogImage": "/projects/tasaruealafiq/og.jpg"
       }
     ],
     "easyorder": [],

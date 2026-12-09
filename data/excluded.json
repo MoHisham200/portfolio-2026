@@ -1,12 +1,12 @@
 [
   {
-    "url": "http://skyline-e.com/",
-    "reason": "network",
-    "detail": "https times out (ERR_HTTP2_PROTOCOL_ERROR); http returns an empty response to browsers (ERR_EMPTY_RESPONSE), though the WordPress HTML is served to curl. Retry later."
-  },
-  {
     "url": "http://lamataldaar.com/",
     "reason": "parked",
     "detail": "https fails (SSL protocol error); http serves the registrar's \"Your domain is expired\" page"
+  },
+  {
+    "url": "https://skyline-e.com/",
+    "reason": "network",
+    "detail": "Retried 2026-12-10: curl gets HTTP 200, but every browser request fails (ERR_HTTP2_PROTOCOL_ERROR, and ERR_EMPTY_RESPONSE with HTTP/2 disabled). Likely a firewall blocking browsers. Retry later."
   }
 ]

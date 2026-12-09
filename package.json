@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "scrape:projects": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scrape-projects.mts",
-    "capture:showcase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-showcase.mts"
+    "scrape:projects": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scrape-projects.mts && npm run -s build:work",
+    "build:work": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-work-data.mts",
+    "capture:showcase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-showcase.mts && npm run -s build:work"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

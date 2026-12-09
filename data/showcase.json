@@ -22,6 +22,11 @@
       "desktopFull": "/showcase/radwa-portfolio/desktop-full.webp",
       "mobile": "/showcase/radwa-portfolio/mobile.webp",
       "mobileFull": "/showcase/radwa-portfolio/mobile-full.webp"
+    },
+    "thumbs": {
+      "desktop": "/showcase/radwa-portfolio/desktop-800.webp",
+      "desktopFull": "/showcase/radwa-portfolio/desktop-full-800.webp",
+      "mobile": "/showcase/radwa-portfolio/mobile-400.webp"
     }
   },
   {
@@ -47,6 +52,11 @@
       "desktopFull": "/showcase/nabil-portfolio/desktop-full.webp",
       "mobile": "/showcase/nabil-portfolio/mobile.webp",
       "mobileFull": "/showcase/nabil-portfolio/mobile-full.webp"
+    },
+    "thumbs": {
+      "desktop": "/showcase/nabil-portfolio/desktop-800.webp",
+      "desktopFull": "/showcase/nabil-portfolio/desktop-full-800.webp",
+      "mobile": "/showcase/nabil-portfolio/mobile-400.webp"
     }
   }
 ]

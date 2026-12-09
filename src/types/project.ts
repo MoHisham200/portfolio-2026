@@ -25,9 +25,25 @@ export interface ProjectImages {
   mobileFull: string;
 }
 
+/** 800px-wide (desktop) / 400px-wide (mobile) versions for listings. */
+export interface ProjectThumbs {
+  desktop: string;
+  /** Full page at 800px wide, height capped for the hover scroll. */
+  desktopFull: string;
+  mobile: string;
+}
+
 export interface Project {
   slug: string;
+  /** Display name in English (transliteration when the brand is Arabic). */
   name: string;
+  /** The brand's own Arabic name, when it has one. */
+  nameAr?: string;
+  /** What was delivered on this project, short phrases. */
+  delivered: string[];
+  thumbs: ProjectThumbs;
+  /** 1200x630 JPEG for Open Graph, cut from the desktop screenshot. */
+  ogImage: string;
   url: string;
   platform: Platform;
   platformConfidence: Confidence;
@@ -88,6 +104,7 @@ export interface ShowcaseItem {
   description: string;
   brand: { colors: string[]; fonts: string[] };
   images: ProjectImages;
+  thumbs: ProjectThumbs;
 }
 
 export interface ServiceEntry {

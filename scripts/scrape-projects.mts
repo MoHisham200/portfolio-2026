@@ -418,6 +418,10 @@ async function scrapeOne(browser: Browser, url: string, attempt: number): Promis
       meta: { title: c.title, description: c.description, ogImage: c.ogImage, logo: c.logo, favicon: c.favicon },
       brand: { colors: rankColors(candidates, 4), fonts: brand.fonts },
       images,
+      // Filled by scripts/build-work-data.mts (runs after the scrape).
+      delivered: [],
+      thumbs: { desktop: "", desktopFull: "", mobile: "" },
+      ogImage: "",
       capturedAt: new Date().toISOString(),
     };
     project.description = draftDescription({ ...project, detail: plat.detail, lang });
@@ -447,7 +451,7 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
   return out;
 }
 
-type Overrides = Record<string, Partial<Pick<Project, "name" | "description" | "industry" | "country" | "language" | "platform" | "categories">>>;
+type Overrides = Record<string, Partial<Pick<Project, "name" | "nameAr" | "description" | "delivered" | "industry" | "country" | "language" | "platform" | "categories">>>;
 
 async function main() {
   const filter = process.argv[2];
@@ -460,7 +464,11 @@ async function main() {
     await readFile(path.join(DATA, "project-overrides.json"), "utf8").catch(() => "{}"),
   );
 
-  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  const browser = await chromium.launch({
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
+    // Some hosts break HTTP/2 for browsers (ERR_HTTP2_PROTOCOL_ERROR): PW_DISABLE_HTTP2=1.
+    args: process.env.PW_DISABLE_HTTP2 ? ["--disable-http2"] : [],
+  });
   let results = await pool(links, CONCURRENCY, (u) => scrapeOne(browser, u, 1));
 
   const retry = results.map((r, i) => (r.kind === "excluded" && r.retry ? i : -1)).filter((i) => i >= 0);
