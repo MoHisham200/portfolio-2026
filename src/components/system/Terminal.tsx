@@ -37,7 +37,11 @@ const INTROS: Record<Props["variant"], (path: string) => { kind: Line["kind"]; t
  */
 export default function Terminal({ variant, label }: Props) {
   const { navigate } = usePageTransition();
-  const [lines, setLines] = useState<Line[]>([]);
+  // The intro is rendered on the server with a blank path (same line count), then
+  // the real path is filled in on mount, so the terminal never changes height.
+  const [lines, setLines] = useState<Line[]>(() =>
+    INTROS[variant]("/").map((l, i) => ({ ...l, id: -1 - i })),
+  );
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState(-1);
@@ -50,7 +54,7 @@ export default function Terminal({ variant, label }: Props) {
   // The real path is only known in the browser (the page is prerendered once).
   useEffect(() => {
     const path = window.location.pathname;
-    const first = INTROS[variant](path).map((l) => ({ ...l, id: nextId.current++ }));
+    const first = INTROS[variant](path).map((l, i) => ({ ...l, id: -1 - i }));
     const t = window.setTimeout(() => setLines(first), 0);
     return () => window.clearTimeout(t);
   }, [variant]);

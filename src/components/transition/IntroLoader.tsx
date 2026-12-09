@@ -11,8 +11,9 @@ export const INTRO_KEY = "mh-intro-seen";
 /**
  * Inline head script: runs before first paint. Skips the intro for repeat visits in
  * this session and for reduced motion (CSS hides .intro-loader on data-intro="skip").
+ * Also marks data-fonts once the web fonts are ready (used by .await-fonts).
  */
-export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";if(sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="skip"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
+export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});if(sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="skip"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
 
 /** First-visit intro: the animated logo draws itself, a line fills, the panel lifts away. */
 export default function IntroLoader() {

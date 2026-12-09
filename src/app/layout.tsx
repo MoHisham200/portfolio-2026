@@ -27,13 +27,12 @@ const body = Schibsted_Grotesk({
   display: "swap",
 });
 
-// Mono is only used for small meta text, so it is not preloaded: it swaps in
-// when first needed, and its size-adjusted fallback keeps the swap from shifting.
+// Mono stays preloaded: chips, buttons and the 404 terminal wrap differently in
+// the fallback, and a late swap measurably shifted them (CLS up to 0.1 at 375px).
 const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -222,6 +222,12 @@ html[data-js] [data-split] {
     visibility: visible;
   }
 }
+/* Wait for web fonts before showing (404 / error only: Next sends no font preload
+ * hints on those responses, so a late swap would move visible text). Failsafe 1.5s. */
+html[data-js]:not([data-fonts]) .await-fonts {
+  visibility: hidden;
+  animation: split-failsafe 0s linear 1.5s forwards;
+}
 .split-line {
   /* keeps descenders inside the line mask without changing the line box (no layout shift) */
   padding-bottom: 0.08em;
