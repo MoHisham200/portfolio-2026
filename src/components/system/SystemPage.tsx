@@ -18,7 +18,7 @@ export default function SystemPage({
 }) {
   return (
     <section className="relative flex min-h-svh items-center pt-32 pb-(--section-y)">
-      <Container className="await-fonts grid items-center gap-12 lg:grid-cols-12 lg:gap-6">
+      <Container className="await-fonts grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-6">
         {/* Same entrance as the page heroes: the headline reveal, then the rest
             settles in, which also keeps the web-font swap from moving visible text. */}
         <div className="flex flex-col gap-8 lg:col-span-6">

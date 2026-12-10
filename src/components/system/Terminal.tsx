@@ -176,7 +176,7 @@ export default function Terminal({ variant, label }: Props) {
         ref={log}
         role="log"
         aria-live="polite"
-        className="flex max-h-[min(22rem,45svh)] flex-col gap-1.5 overflow-y-auto px-4 pt-4 font-mono text-sm leading-relaxed sm:px-5"
+        className="flex max-h-[min(22rem,45svh)] flex-col gap-1.5 overflow-y-auto px-4 pt-4 font-mono text-sm leading-relaxed wrap-anywhere sm:px-5"
         data-lenis-prevent
       >
         {lines.map((l) => (
