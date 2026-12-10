@@ -111,5 +111,5 @@ export interface ServiceEntry {
   id: string;
   title: string;
   summary: string;
-  offerings: string[];
+  offerings: { title: string; body: string }[];
 }

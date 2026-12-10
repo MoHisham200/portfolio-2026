@@ -170,7 +170,7 @@ export function contrast(a: string, b: string): number {
  * (the one that reads as "the brand"), `deep` its darkest, `ink` the text colour
  * that passes on the accent.
  */
-export function brandTint(p: Project): { accent: string; second: string; deep: string; ink: string } {
+export function brandTint(p: Pick<Project, "brand">): { accent: string; second: string; deep: string; ink: string } {
   const colors = p.brand.colors.length ? p.brand.colors : ["#b9f26b"];
   // Colours are ranked by importance; take the first that reads as a colour
   // (not a grey, not near-white) rather than the most saturated, which is often

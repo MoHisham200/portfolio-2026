@@ -4,12 +4,30 @@
     "title": "Custom code & vibe coding",
     "summary": "Websites and web apps built from scratch when a store platform is not the right fit, from a single landing page to a full platform.",
     "offerings": [
-      "Standalone platforms",
-      "Service websites",
-      "Custom online stores",
-      "Dashboards",
-      "Landing pages",
-      "Personal portfolios for any profession"
+      {
+        "title": "Standalone platforms",
+        "body": "Web apps with accounts, data and an admin, for a business that a store builder cannot model."
+      },
+      {
+        "title": "Service websites",
+        "body": "Sites for clinics, firms and agencies that explain the service and take the booking or the enquiry."
+      },
+      {
+        "title": "Custom online stores",
+        "body": "A store with its own catalogue logic and checkout, for products the platforms handle badly."
+      },
+      {
+        "title": "Dashboards",
+        "body": "Internal screens that turn orders, stock or leads into numbers a team checks every morning."
+      },
+      {
+        "title": "Landing pages",
+        "body": "One page for one launch or campaign: fast on a phone, quick to change, built to convert."
+      },
+      {
+        "title": "Portfolios for any profession",
+        "body": "A site that shows your work and gets you contacted, like the two above."
+      }
     ]
   }
 ]
