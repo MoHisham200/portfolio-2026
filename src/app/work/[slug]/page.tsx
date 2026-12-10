@@ -147,7 +147,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             <div>
               <dt className="font-mono text-xs text-subtle">Live site</dt>
               <dd className="mt-2">
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-draw">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-draw wrap-anywhere">
                   {host}
                 </a>
               </dd>
