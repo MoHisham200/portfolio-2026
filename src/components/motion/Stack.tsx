@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useMotion } from "@/lib/motion";
 
 /**
  * Scroll layering. A <Stack> holds one <StackUnder> followed by one or more
@@ -26,25 +26,36 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
   const root = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
+  // Stick by the bottom edge when taller than the viewport. Layout, not motion:
+  // runs at mount, without waiting for the motion runtime.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const setTop = () => {
+      el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
+    };
+    setTop();
+    const ro = new ResizeObserver(setTop);
+    ro.observe(el);
+    window.addEventListener("resize", setTop);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", setTop);
+    };
+  }, []);
+
+  useMotion(
+    ({ gsap }) => {
       const el = root.current;
       const content = inner.current;
       if (!el || !content) return;
-
-      // Stick by the bottom edge when taller than the viewport.
-      const setTop = () => {
-        el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
-      };
-      setTop();
-      const ro = new ResizeObserver(setTop);
-      ro.observe(el);
-      window.addEventListener("resize", setTop);
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const next = el.nextElementSibling as HTMLElement | null;
         if (!next) return;
+        // Already part-way covered when the runtime arrives: ease into place, don't snap.
+        const midway = next.getBoundingClientRect().top < window.innerHeight;
         gsap.fromTo(
           content,
           { scale: 1, opacity: 1 },
@@ -54,9 +65,11 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
             ease: "none",
             scrollTrigger: {
               trigger: next,
-              start: "top bottom",
+              // clamp: when the next layer already shows on the first screen (short pages,
+              // phones), the under-layer starts undimmed at the top instead of part-faded.
+              start: "clamp(top bottom)",
               end: "top top",
-              scrub: true,
+              scrub: midway ? 0.6 : true,
               // While receding, glass inside drops its live blur (see base.css): a
               // backdrop-filter under a scaling layer is re-rendered every frame.
               onUpdate: (self) => el.toggleAttribute("data-receding", self.progress > 0.01),
@@ -67,13 +80,12 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
       });
 
       return () => {
-        ro.disconnect();
         el.removeAttribute("data-receding");
-        window.removeEventListener("resize", setTop);
         mm.revert();
       };
     },
-    { scope: root, dependencies: [depth] },
+    [depth],
+    root,
   );
 
   return (

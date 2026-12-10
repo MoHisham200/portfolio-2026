@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Container from "@/components/ui/Container";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { inView, useMotion } from "@/lib/motion";
 
 const counters = [
   { value: 5, suffix: "+", label: "Years building stores and sites" },
@@ -13,13 +13,15 @@ const markets = ["KSA", "Egypt", "Gulf"];
 
 /**
  * Three facts in one row. Numbers count up once when the row comes into view
- * (tabular figures, fixed width, so nothing shifts). Reduced motion: final values.
+ * (tabular figures, fixed width, so nothing shifts). Already on screen when the
+ * motion runtime arrives: left at the final values. Reduced motion: final values.
  */
 export default function Stats() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap }) => {
+      if (inView(root.current)) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const nums = gsap.utils.toArray<HTMLElement>("[data-count]", root.current);
@@ -51,7 +53,8 @@ export default function Stats() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    [],
+    root,
   );
 
   return (

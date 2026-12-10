@@ -196,7 +196,8 @@ html.has-cursor select {
 
 /* ---------- Intro loader (first visit per session) ----------
  * Visible in the server HTML so there is no flash of the page before it.
- * The inline head script sets data-intro="skip" for repeat visits / reduced motion.
+ * The inline head script sets data-intro="skip" for repeat visits, reduced motion and
+ * lite devices (touch / small screens / Save-Data / slow connections).
  * Safety net: if JS never runs, the loader hides itself after 4s.
  */
 .intro-loader {
@@ -205,6 +206,10 @@ html.has-cursor select {
 html[data-intro="skip"] .intro-loader {
   display: none;
 }
+/* The logo draws itself in as soon as the motion runtime arrives: start it blank. */
+html[data-intro="play"] .intro-loader :is(.mh-l, .mh-bl, .mh-br, .mh-sl) {
+  opacity: 0;
+}
 @keyframes intro-failsafe {
   to {
     visibility: hidden;
@@ -212,8 +217,11 @@ html[data-intro="skip"] .intro-loader {
   }
 }
 
-/* ---------- SplitReveal: hidden until split (JS only), failsafe after 3s ---------- */
-html[data-js] [data-split] {
+/* ---------- SplitReveal ----------
+ * Hidden only while the intro covers the page (it is revealed as the intro lifts).
+ * Everywhere else headline text is visible from the first paint; animation code
+ * loads later and never hides what is already on screen. Failsafe after 3s. */
+html[data-intro="play"] [data-split] {
   visibility: hidden;
   animation: split-failsafe 0s linear 3s forwards;
 }
@@ -247,19 +255,6 @@ html[data-js]:not([data-fonts]) .await-fonts {
   background:
     linear-gradient(180deg, transparent 55%, rgb(11 12 11 / 0.55) 100%),
     radial-gradient(120% 80% at 50% 30%, transparent 40%, rgb(11 12 11 / 0.45) 100%);
-}
-/* Pixel tiles only exist for the JS reveal; never without JS or under reduced motion. */
-.portrait__tiles {
-  display: none;
-}
-html[data-js] .portrait__tiles {
-  display: grid;
-  animation: tiles-failsafe 0s linear 3.5s forwards;
-}
-@keyframes tiles-failsafe {
-  to {
-    visibility: hidden;
-  }
 }
 
 /* ---------- Marquee (platform strip) ---------- */
@@ -406,12 +401,9 @@ textarea.field {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  html[data-js] [data-split] {
+  html[data-intro] [data-split] {
     visibility: visible;
     animation: none;
-  }
-  html[data-js] .portrait__tiles {
-    display: none;
   }
   .marquee__toggle {
     display: none;

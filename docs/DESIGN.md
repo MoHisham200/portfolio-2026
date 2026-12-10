@@ -111,7 +111,9 @@ Principles:
 - **Crossings ease in and out.** A curtain that crosses the whole screen needs both ends soft.
 - **Matching curves.** GSAP registers the same curves (`CustomEase`), so CSS and JS motion feel like one system.
 - **One authored moment per screen.** On a hero that is the headline's masked line reveal. Sections do not all fade in.
-- **Smooth scroll.** Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
+- **Deferred runtime.** GSAP and Lenis are not in the first-load bundle (`src/lib/motion.ts`; use `useMotion`, never import `@/lib/gsap` statically). They load after the first paint: at once when the intro plays, otherwise when idle after `load` or on the first interaction.
+- **Never hide what is showing.** Because the runtime arrives late, an entrance runs only if the page is still covered (intro or curtain) or the element is still below the fold. Otherwise it stays as rendered.
+- **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
 - **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A curtain navigation always starts at the top.
 - **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The one exception is the cursor ring's colour, which is a tiny element.
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
@@ -194,7 +196,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 - **Intro loader:**
   - Plays on the first visit in a browser session: the logo draws itself, a lime line fills, and the panel lifts away.
   - It is in the server HTML, so the page never flashes underneath it.
-  - An inline head script skips it on repeat visits and under reduced motion.
+  - An inline head script skips it on repeat visits, under reduced motion and on lite devices (`html[data-lite]`: coarse pointer, under 768px, Save-Data or a 2G/3G connection). Lite devices also get no Lenis.
   - A CSS failsafe hides it after 4s if JavaScript never runs.
 - **Cursor:**
   - A lime ring trails a dot.
@@ -235,13 +237,16 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 
 ## 13. Performance rules
 
-- **First paint first:** the background loop, the custom cursor and below-the-fold text splits (the footer statement) start on `requestIdleCallback` (`src/lib/idle.ts`). The canvas fades in when it starts.
+- **First paint first:**
+  - The motion runtime is a lazy chunk (see Motion). The mobile menu is a lazy component.
+  - The background canvas context is created after `load`, when idle (`onSettled`): creating it earlier stalled the first paint on the GPU process.
+- **Known ceiling:** simulated mobile Lighthouse Performance sits below 90. With JavaScript blocked the same pages score 91 to 97, so the gap is mostly the React/Next runtime, plus about 0.8s of simulated LCP from the three web fonts.
 - **Background budget:**
   - The canvas is capped at 1.5× device pixel ratio.
   - Touch screens and low-end devices (4 or fewer cores, or 4GB or less of memory) get a wider grid, no glyphs and 30fps.
 - **Fonts:**
   - Bricolage ships only the `opsz` axis.
-  - Mono is not preloaded, because it is only used for small text.
+  - Mono is preloaded too: a late swap shifted chips and the 404 terminal.
   - All fonts are self-hosted with `display: swap` and size-adjusted fallbacks.
 - **Measure, don't guess:** scroll smoothness is measured as frames over 33ms while wheel-scrolling a production build in throttled headless Chrome. Lighthouse runs three times and the median is reported. The machine is shared, so single runs are noisy.
 

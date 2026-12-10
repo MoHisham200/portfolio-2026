@@ -19,6 +19,16 @@ export function isPageReady() {
   return introFinished() && !covering;
 }
 
+/**
+ * True while the intro or the route curtain hides the page. Entrance animations are
+ * set up ONLY in this state: the motion runtime loads after the first paint, so an
+ * entrance set up on a page that is already showing would hide visible content and
+ * play it in again (a flash). Uncovered, the content simply stays as rendered.
+ */
+export function isCovered() {
+  return !isPageReady();
+}
+
 function emit() {
   if (!isPageReady()) return;
   listeners.forEach((fn) => fn());

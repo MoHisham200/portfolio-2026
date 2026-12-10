@@ -1,61 +1,71 @@
 ﻿"use client";
 
 import { useEffect, type ReactNode } from "react";
-import Lenis from "lenis";
-import { gsap, ScrollTrigger, REDUCED_MOTION_QUERY } from "@/lib/gsap";
+import type Lenis from "lenis";
+import { REDUCED_MOTION_QUERY, isLite, onMotion } from "@/lib/motion";
 import { setLenis } from "@/lib/lenis";
 
 /**
  * Global Lenis smooth scroll, driven by gsap.ticker and synced with ScrollTrigger.
- * Disabled entirely when the user prefers reduced motion (native scroll is used).
+ * Loaded after the motion runtime, and only where it does something: never on lite
+ * devices (touch scrolling is native anyway; small screens, Save-Data, slow links)
+ * and never under reduced motion. Until it arrives the page scrolls natively.
  * Route changes are handled by <TransitionProvider> (scroll reset + ScrollTrigger.refresh).
  */
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     const mq = window.matchMedia(REDUCED_MOTION_QUERY);
-    let lenis: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
-
-    const start = () => {
-      if (lenis) return;
-      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, autoRaf: false });
-      lenis.on("scroll", ScrollTrigger.update);
-      tick = (time: number) => lenis?.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-      setLenis(lenis);
-    };
-
-    const stop = () => {
-      if (tick) gsap.ticker.remove(tick);
-      lenis?.destroy();
-      lenis = null;
-      tick = null;
-      setLenis(null);
-      gsap.ticker.lagSmoothing(500, 33);
-    };
-
-    const sync = () => (mq.matches ? stop() : start());
-    sync();
-    mq.addEventListener("change", sync);
-
-    // Trigger positions depend on layout: measure again once the web fonts have
-    // swapped in and once every image has loaded.
     let alive = true;
-    const refresh = () => {
-      if (!alive) return;
-      lenis?.resize();
-      ScrollTrigger.refresh();
-    };
-    document.fonts?.ready.then(refresh);
-    if (document.readyState === "complete") requestAnimationFrame(refresh);
-    else window.addEventListener("load", refresh, { once: true });
+    let lenis: Lenis | null = null;
+    let stopLenis = () => {};
+    let cleanup = () => {};
+
+    const cancelMotion = onMotion(({ gsap, ScrollTrigger }) => {
+      const start = async () => {
+        if (lenis || isLite()) return;
+        const { default: LenisCtor } = await import("lenis");
+        if (!alive || lenis || mq.matches) return;
+        const instance = new LenisCtor({ lerp: 0.1, smoothWheel: true, autoRaf: false });
+        const tick = (time: number) => instance.raf(time * 1000);
+        instance.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        lenis = instance;
+        setLenis(instance);
+        stopLenis = () => {
+          gsap.ticker.remove(tick);
+          instance.destroy();
+          lenis = null;
+          setLenis(null);
+          gsap.ticker.lagSmoothing(500, 33);
+          stopLenis = () => {};
+        };
+      };
+      const sync = () => (mq.matches ? stopLenis() : start());
+      sync();
+      mq.addEventListener("change", sync);
+
+      // Trigger positions depend on layout: measure again if the web fonts or the
+      // images were still loading when the runtime arrived.
+      const refresh = () => {
+        if (!alive) return;
+        lenis?.resize();
+        ScrollTrigger.refresh();
+      };
+      if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(refresh);
+      if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
+
+      cleanup = () => {
+        mq.removeEventListener("change", sync);
+        window.removeEventListener("load", refresh);
+      };
+    });
 
     return () => {
       alive = false;
-      window.removeEventListener("load", refresh);
-      mq.removeEventListener("change", sync);
-      stop();
+      cancelMotion();
+      cleanup();
+      stopLenis();
     };
   }, []);
 

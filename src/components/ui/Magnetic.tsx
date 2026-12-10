@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP, FINE_POINTER_QUERY } from "@/lib/gsap";
+import { FINE_POINTER_QUERY, useMotion } from "@/lib/motion";
 
 type MagneticProps = {
   children: ReactNode;
@@ -17,8 +17,8 @@ type MagneticProps = {
 export default function Magnetic({ children, strength = 0.3, className = "" }: MagneticProps) {
   const root = useRef<HTMLSpanElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap }) => {
       const mm = gsap.matchMedia();
       mm.add(`${FINE_POINTER_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
         const el = root.current;
@@ -45,7 +45,8 @@ export default function Magnetic({ children, strength = 0.3, className = "" }: M
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [strength] },
+    [strength],
+    root,
   );
 
   return (

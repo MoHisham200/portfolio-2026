@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Container from "@/components/ui/Container";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { inView, useMotion } from "@/lib/motion";
 
 // Oldest first: the lime rule draws down through the years and ends on "Present".
 const entries = [
@@ -29,13 +29,15 @@ const entries = [
 
 /**
  * Experience. A rule runs down the left; its lime fill draws with the scroll and
- * each entry's marker lights as the fill reaches it. Reduced motion: drawn in full.
+ * each entry's marker lights as the fill reaches it. Already on screen when the
+ * motion runtime arrives, or reduced motion: drawn in full.
  */
 export default function Timeline() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap }) => {
+      if (inView(root.current?.querySelector("[data-rail]") ?? null)) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
@@ -61,7 +63,8 @@ export default function Timeline() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    [],
+    root,
   );
 
   return (

@@ -2,8 +2,8 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { onPageReady } from "@/lib/page-events";
+import { inView, useMotion } from "@/lib/motion";
+import { isCovered, onPageReady } from "@/lib/page-events";
 
 type PortraitProps = {
   /** A static import, so Next knows the size and generates the blur placeholder. */
@@ -26,6 +26,9 @@ const ROWS_PER_COL = 1.25;
  * tint in the highlights), revealed through a grid of square pixels that clear in a
  * random order: the same square pixel as the background field. On scroll the
  * picture drifts inside its frame (slow parallax), the frame itself never moves.
+ * The tiles only appear when the reveal can be seen from the start: the hero while
+ * the intro / route curtain covers the page, any other portrait while still below
+ * the fold. A portrait already on screen when the motion runtime arrives stays as is.
  * Reduced motion: no tiles, no drift; the picture is simply there.
  */
 export default function Portrait({
@@ -40,38 +43,50 @@ export default function Portrait({
   const root = useRef<HTMLDivElement>(null);
   const rows = Math.round(cols * ROWS_PER_COL);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap, ScrollTrigger }) => {
       const el = root.current;
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tiles = el.querySelectorAll<HTMLElement>("[data-tile]");
+        const grid = el.querySelector<HTMLElement>("[data-tiles]");
         const img = el.querySelector<HTMLElement>("[data-photo]");
+        const onScreen = inView(el);
         let unsubscribe = () => {};
 
-        const reveal = gsap.timeline({ paused: true });
-        reveal
-          .to(tiles, {
-            opacity: 0,
-            duration: 0.5,
-            ease: "mh-out",
-            stagger: { grid: [rows, cols], from: "random", amount: 0.9 },
-          })
-          .from(img, { scale: 1.18, duration: 1.8, ease: "mh-out" }, 0)
-          .set(tiles, { display: "none" });
-
-        if (hero) {
-          unsubscribe = onPageReady(() => reveal.play());
-        } else {
-          ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => reveal.play() });
+        if (hero ? isCovered() : !onScreen) {
+          gsap.set(grid, { display: "grid" });
+          const reveal = gsap.timeline({ paused: true });
+          reveal
+            .to(tiles, {
+              opacity: 0,
+              duration: 0.5,
+              ease: "mh-out",
+              stagger: { grid: [rows, cols], from: "random", amount: 0.9 },
+            })
+            .from(img, { scale: 1.18, duration: 1.8, ease: "mh-out" }, 0)
+            .set(grid, { display: "none" });
+          if (hero) unsubscribe = onPageReady(() => reveal.play());
+          else ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => reveal.play() });
         }
 
+        // Drift across the pass (8% of travel). Set up while on screen, it is anchored
+        // at the picture's current place (0), so nothing jumps when the runtime arrives.
+        let from = -4;
+        let to = 4;
+        if (onScreen) {
+          const r = el.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+          from = -4 * p;
+          to = 4 * (1 - p);
+        }
         gsap.fromTo(
           img,
-          { yPercent: -4 },
+          { yPercent: from },
           {
-            yPercent: 4,
+            yPercent: to,
             ease: "none",
             scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
           },
@@ -81,7 +96,8 @@ export default function Portrait({
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [hero, rows, cols] },
+    [hero, rows, cols],
+    root,
   );
 
   return (
@@ -105,7 +121,8 @@ export default function Portrait({
       <div aria-hidden="true" className="portrait__grade pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
-        className="portrait__tiles pointer-events-none absolute inset-0 grid"
+        data-tiles
+        className="pointer-events-none absolute inset-0 hidden"
         style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}
       >
         {Array.from({ length: cols * rows }, (_, i) => (

@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import Container from "@/components/ui/Container";
 import CairoClock from "./CairoClock";
-import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { loadMotion, onMotion, prefersReducedMotion } from "@/lib/motion";
 import { lockScroll } from "@/lib/lenis";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { isActivePath, nav, site, socials } from "@/lib/site";
@@ -23,57 +23,82 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  * staggered link rise; closes on Esc, on a link, or on the menu button.
  * While open: focus is trapped in [menu button + menu], the page behind is inert,
  * and on close focus goes back to the menu button.
+ * Before the motion runtime has arrived it simply opens and closes, unanimated.
  */
 export default function MobileMenu({ open, onClose, toggleRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { navigate } = usePageTransition();
   const tl = useRef<gsap.core.Timeline | null>(null);
+  const isOpen = useRef(false);
 
-  // Build the timeline once.
+  // Build the timeline once the motion runtime is there.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ctx = gsap.context(() => {
-      tl.current = gsap
-        .timeline({ paused: true })
-        .set(el, { visibility: "visible" })
-        .fromTo(
-          el,
-          { clipPath: "inset(0% 0% 100% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "mh-in-out" },
-        )
-        .fromTo(
-          "[data-menu-link]",
-          { yPercent: 110 },
-          { yPercent: 0, duration: 0.8, stagger: 0.07, ease: "mh-out" },
-          0.25,
-        )
-        .fromTo(
-          "[data-menu-meta]",
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: "mh-out" },
-          0.45,
-        );
-      tl.current.eventCallback("onReverseComplete", () => {
-        gsap.set(el, { visibility: "hidden" });
-      });
-    }, el);
-    return () => ctx.revert();
+    let ctx: { revert: () => void } | null = null;
+    const cancel = onMotion(({ gsap }) => {
+      ctx = gsap.context(() => {
+        tl.current = gsap
+          .timeline({ paused: true })
+          .set(el, { visibility: "visible" })
+          .fromTo(
+            el,
+            { clipPath: "inset(0% 0% 100% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "mh-in-out" },
+          )
+          .fromTo(
+            "[data-menu-link]",
+            { yPercent: 110 },
+            { yPercent: 0, duration: 0.8, stagger: 0.07, ease: "mh-out" },
+            0.25,
+          )
+          .fromTo(
+            "[data-menu-meta]",
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: "mh-out" },
+            0.45,
+          );
+        tl.current.eventCallback("onReverseComplete", () => {
+          gsap.set(el, { visibility: "hidden" });
+        });
+        // Opened before the runtime arrived: pick up from the open state.
+        if (isOpen.current) tl.current.progress(1).pause();
+      }, el);
+    });
+    return () => {
+      cancel();
+      ctx?.revert();
+      tl.current = null;
+    };
   }, []);
 
   useEffect(() => {
+    isOpen.current = open;
     const t = tl.current;
-    if (!t) return;
+    const el = root.current;
     if (open) {
       lockScroll(true);
-      if (prefersReducedMotion()) t.progress(1).pause();
+      if (!t) {
+        if (el) {
+          el.style.visibility = "visible";
+          el.style.clipPath = "inset(0% 0% 0% 0%)";
+        }
+        loadMotion();
+      } else if (prefersReducedMotion()) t.progress(1).pause();
       else t.timeScale(1).play();
-      const first = root.current?.querySelector<HTMLElement>("a");
-      first?.focus({ preventScroll: true });
+      // The timeline only turns the menu visible on its first tick, and a hidden
+      // link cannot take focus: show it now.
+      if (el) el.style.visibility = "visible";
+      el?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
     } else {
       lockScroll(false);
-      if (prefersReducedMotion()) t.progress(0).pause();
+      if (!t) {
+        if (el) {
+          el.style.visibility = "";
+          el.style.clipPath = "inset(0% 0% 100% 0%)";
+        }
+      } else if (prefersReducedMotion()) t.progress(0).pause();
       else t.timeScale(1.6).reverse();
     }
   }, [open]);

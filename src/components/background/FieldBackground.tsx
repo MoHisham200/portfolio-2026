@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/gsap";
-import { onIdle } from "@/lib/idle";
+import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
+import { onSettled } from "@/lib/idle";
 
 /**
  * Site-wide living background: a quiet field of square pixels on a grid.
@@ -27,8 +27,11 @@ export default function FieldBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d", { alpha: true });
-    if (!canvas || !ctx) return;
+    if (!canvas) return;
+    // Created in the deferred start below, not at mount: the first GPU-backed canvas
+    // context makes the renderer wait on the GPU process (about a second on a weak or
+    // software GPU), which must never land before the first paint.
+    let ctx!: CanvasRenderingContext2D;
 
     const fine = window.matchMedia(FINE_POINTER_QUERY).matches;
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
@@ -214,9 +217,12 @@ export default function FieldBackground() {
       for (let i = 0; i < 30; i++) draw(0);
     };
 
-    // The field is texture, not content: set it up once the browser is idle so it
-    // never competes with hydration and the hero paint, then fade it in.
-    const cancelIdle = onIdle(() => {
+    // The field is texture, not content: set it up once the page has loaded and the
+    // browser is idle, so it never competes with hydration and the first paint.
+    const cancelIdle = onSettled(() => {
+      const context = canvas.getContext("2d", { alpha: true });
+      if (!context) return;
+      ctx = context;
       resize();
       window.addEventListener("resize", onResize);
       if (reduced) {

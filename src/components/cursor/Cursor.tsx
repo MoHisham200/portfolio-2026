@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap, FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/gsap";
-import { onIdle } from "@/lib/idle";
+import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY, getMotion, onMotion } from "@/lib/motion";
 
 const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
 const TEXT_INPUT = "input, textarea, select, [contenteditable='true']";
@@ -21,9 +20,15 @@ export default function Cursor() {
   useEffect(() => {
     const fine = window.matchMedia(FINE_POINTER_QUERY);
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
-    const sync = () => setEnabled(fine.matches && !reduced.matches);
-    // Not needed for the first paint: switch on once the browser is idle.
-    const cancelIdle = onIdle(sync);
+    const update = () => setEnabled(fine.matches && !reduced.matches);
+    // Not needed for the first paint: switch on once the motion runtime has arrived
+    // (only fine pointers ever ask for it from here).
+    let cancelIdle = () => {};
+    const sync = () => {
+      cancelIdle();
+      cancelIdle = fine.matches && !reduced.matches ? onMotion(update) : (update(), () => {});
+    };
+    sync();
     fine.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
     return () => {
@@ -34,7 +39,8 @@ export default function Cursor() {
   }, []);
 
   useEffect(() => {
-    if (!enabled || !ring.current || !dot.current) return;
+    const gsap = getMotion()?.gsap;
+    if (!enabled || !gsap || !ring.current || !dot.current) return;
     const html = document.documentElement;
     html.classList.add("has-cursor");
 

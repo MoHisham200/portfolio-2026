@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { getMotion, loadMotion, prefersReducedMotion } from "@/lib/motion";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
 
@@ -23,7 +23,7 @@ export const usePageTransition = () => useContext(TransitionContext);
  * Route transitions: a calm curtain rises over the page (with the destination
  * path printed in mono), the route changes underneath, then the curtain lifts off
  * the top while the new page settles up into place.
- * Reduced motion: plain instant navigation.
+ * Reduced motion, or before the motion runtime has arrived: plain instant navigation.
  */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -70,10 +70,13 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       }
       if (busy.current) return;
 
-      if (prefersReducedMotion() || !curtain.current) {
+      const motion = getMotion();
+      if (prefersReducedMotion() || !curtain.current || !motion) {
+        if (!motion) loadMotion();
         router.push(href);
         return;
       }
+      const { gsap } = motion;
 
       busy.current = true;
       pending.current = true;
@@ -113,16 +116,19 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       // return to where this page was left (top if never visited).
       const target = popping.current ? (positions.current.get(pathname) ?? 0) : 0;
       const raf = requestAnimationFrame(() => {
+        const st = getMotion()?.ScrollTrigger;
         lenis?.resize();
-        ScrollTrigger.refresh();
+        st?.refresh();
         scrollToTarget(target, true);
-        ScrollTrigger.update();
+        st?.update();
         popping.current = false;
       });
       return () => cancelAnimationFrame(raf);
     }
     pending.current = false;
     scrollToTarget(0, true);
+    // A curtain only rises once the runtime is loaded, so it is here.
+    const { gsap, ScrollTrigger } = getMotion()!;
 
     const page = document.querySelector<HTMLElement>("[data-page]");
     let raf = requestAnimationFrame(() => {

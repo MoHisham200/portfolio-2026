@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { onPageReady } from "@/lib/page-events";
+import { useMotion } from "@/lib/motion";
+import { isCovered, onPageReady } from "@/lib/page-events";
 
 /**
  * Supporting hero lines ([data-hero-item]) settle in right behind the headline
  * reveal: a short rise from an already-legible state, never from nothing.
- * Reduced motion: shown as they are.
+ * Only while the page is covered (intro / route curtain); otherwise they stay as
+ * rendered. Reduced motion: shown as they are.
  */
 export default function HeroIntro({
   children,
@@ -20,8 +21,9 @@ export default function HeroIntro({
 }) {
   const root = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap }) => {
+      if (!isCovered()) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const items = root.current?.querySelectorAll<HTMLElement>("[data-hero-item]");
@@ -40,7 +42,8 @@ export default function HeroIntro({
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [delay] },
+    [delay],
+    root,
   );
 
   return (

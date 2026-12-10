@@ -4,15 +4,15 @@ import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Magnetic from "@/components/ui/Magnetic";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { inView, useMotion } from "@/lib/motion";
 import { site } from "@/lib/site";
-import { onIdle } from "@/lib/idle";
 
 /**
  * The site's one closing call to action, at the top of the footer on every page.
  * Its words light from dim to full as you scroll into it (scrubbed, read at your
  * own pace). Hidden on /contact, where the whole page is already the action.
- * Reduced motion: shown at full strength.
+ * On screen already when the motion runtime arrives, or reduced motion: shown at
+ * full strength (never dimmed under the reader).
  */
 export default function FooterStatement() {
   const pathname = usePathname();
@@ -20,37 +20,30 @@ export default function FooterStatement() {
   const text = useRef<HTMLHeadingElement>(null);
   const hidden = pathname === "/contact";
 
-  useGSAP(
-    () => {
-      if (hidden) return;
+  useMotion(
+    ({ gsap, SplitText }) => {
+      const el = text.current;
+      if (hidden || !el || inView(el)) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const el = text.current;
-        if (!el) return;
-        // Far below the fold: split once the browser is idle, not during hydration.
-        let split: SplitText | null = null;
-        const cancel = onIdle(() => {
-          split = SplitText.create(el, { type: "words" });
-          gsap.fromTo(
-            split.words,
-            // 0.4 keeps the dim words above 3:1 (large-text contrast) on the footer ground
-            { opacity: 0.4 },
-            {
-              opacity: 1,
-              ease: "none",
-              stagger: 0.1,
-              scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
-            },
-          );
-        });
-        return () => {
-          cancel();
-          split?.revert();
-        };
+        const split = SplitText.create(el, { type: "words" });
+        gsap.fromTo(
+          split.words,
+          // 0.4 keeps the dim words above 3:1 (large-text contrast) on the footer ground
+          { opacity: 0.4 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.1,
+            scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+          },
+        );
+        return () => split.revert();
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [hidden], revertOnUpdate: true },
+    [hidden],
+    root,
   );
 
   if (hidden) return null;

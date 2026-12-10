@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import Container from "@/components/ui/Container";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useMotion } from "@/lib/motion";
+import { isCovered } from "@/lib/page-events";
 
 const steps = [
   {
@@ -35,17 +36,20 @@ const steps = [
  * Process. Desktop with motion: the section pins (sticky) and the four steps slide
  * past horizontally, scrubbed to the scroll, with a lime progress rule.
  * Mobile and reduced motion: the steps stack as cards that layer over each other.
+ * The switch changes the section's height, so it is only made while the section is
+ * still below the screen (or the page is covered): never a shift under the reader.
  */
 export default function Process() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLOListElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap }) => {
       const el = root.current;
       const list = track.current;
       if (!el || !list) return;
+      if (!isCovered() && el.getBoundingClientRect().top < window.innerHeight) return;
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const distance = () => Math.max(0, list.scrollWidth - window.innerWidth);
@@ -77,7 +81,8 @@ export default function Process() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    [],
+    root,
   );
 
   return (

@@ -1,14 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import Magnetic from "@/components/ui/Magnetic";
 import TransitionLink from "@/components/transition/TransitionLink";
-import MobileMenu from "./MobileMenu";
 import { isActivePath, nav } from "@/lib/site";
+import { onIdle } from "@/lib/idle";
+
+// Not part of the first load: mounted once the browser is idle on small screens,
+// or on the first tap of the menu button.
+const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
 
 /**
  * Glass header bar. Slides away while scrolling down, comes back on any scroll up,
@@ -18,6 +23,7 @@ export default function Header() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
   // When the intro loader plays, the header logo draws itself right after it.
   const [logoDelay] = useState(() =>
     typeof document !== "undefined" && document.documentElement.dataset.intro === "play" ? 1.9 : 0.15,
@@ -43,6 +49,11 @@ export default function Header() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
     };
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 768px)").matches) return;
+    return onIdle(() => setMenuMounted(true), 4000);
   }, []);
 
   const isHidden = hidden && !menuOpen;
@@ -113,7 +124,10 @@ export default function Header() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-menu"
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
-                onClick={() => setMenuOpen((o) => !o)}
+                onClick={() => {
+                  setMenuMounted(true);
+                  setMenuOpen((o) => !o);
+                }}
               >
                 <span
                   aria-hidden="true"
@@ -132,7 +146,7 @@ export default function Header() {
           </div>
         </Container>
       </header>
-      <MobileMenu open={menuOpen} onClose={closeMenu} toggleRef={toggleRef} />
+      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} toggleRef={toggleRef} />}
     </>
   );
 }

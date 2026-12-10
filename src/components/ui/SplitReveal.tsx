@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { onPageReady } from "@/lib/page-events";
+import { inView, useMotion } from "@/lib/motion";
+import { isCovered, onPageReady } from "@/lib/page-events";
 
 type SplitRevealProps = {
   as?: ElementType;
@@ -18,7 +18,12 @@ type SplitRevealProps = {
 
 /**
  * Masked line/word reveal with GSAP SplitText. Re-splits on resize and font load
- * (autoSplit). Waits for the intro loader / page transition before playing.
+ * (autoSplit). Never hides text that is already showing: the motion runtime loads
+ * after the first paint, so
+ * - trigger "load" plays only when the page is covered (the intro or the route
+ *   curtain), right as the cover lifts;
+ * - trigger "scroll" plays only for text that is still below the fold.
+ * In every other case the text simply stays as rendered.
  * Reduced motion: the text is simply shown, never hidden.
  * For one authored moment per screen (heroes, statements) - not every heading.
  */
@@ -32,10 +37,12 @@ export default function SplitReveal({
 }: SplitRevealProps) {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    ({ gsap, SplitText }) => {
       const el = root.current;
       if (!el) return;
+      const play = trigger === "load" ? isCovered() : !inView(el);
+      if (!play) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         let unsubscribe = () => {};
@@ -73,7 +80,8 @@ export default function SplitReveal({
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [by, delay, trigger] },
+    [by, delay, trigger],
+    root,
   );
 
   return (
