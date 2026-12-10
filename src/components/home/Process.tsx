@@ -86,7 +86,7 @@ export default function Process() {
   );
 
   return (
-    <section ref={root} aria-labelledby="process-title" className="group/process relative">
+    <section ref={root} data-scene="wave" aria-labelledby="process-title" className="group/process">
       <div className="lg:group-data-horizontal/process:sticky lg:group-data-horizontal/process:top-0 lg:group-data-horizontal/process:flex lg:group-data-horizontal/process:h-svh lg:group-data-horizontal/process:flex-col lg:group-data-horizontal/process:justify-center lg:group-data-horizontal/process:overflow-hidden">
         <Container className="pt-(--section-y) lg:group-data-horizontal/process:pt-24">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

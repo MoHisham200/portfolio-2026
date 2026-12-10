@@ -72,7 +72,11 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
               scrub: midway ? 0.6 : true,
               // While receding, glass inside drops its live blur (see base.css): a
               // backdrop-filter under a scaling layer is re-rendered every frame.
-              onUpdate: (self) => el.toggleAttribute("data-receding", self.progress > 0.01),
+              onUpdate: (self) => {
+                el.toggleAttribute("data-receding", self.progress > 0.01);
+                // Backgrounds stop drawing once the layer is all but covered.
+                el.toggleAttribute("data-covered", self.progress > 0.97);
+              },
               onLeaveBack: () => el.removeAttribute("data-receding"),
             },
           },
@@ -81,6 +85,7 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
 
       return () => {
         el.removeAttribute("data-receding");
+        el.removeAttribute("data-covered");
         mm.revert();
       };
     },

@@ -15,13 +15,14 @@ A dark, calm, code-flavoured studio site for one developer. The work (Work page)
 | Token | Value | Use | Contrast on `--bg` |
 |---|---|---|---|
 | `--bg` | `#0B0C0B` | Page ground. Same as the favicon tile. | — |
-| `--surface-1` | `#121413` | Footer, menus, transition curtain | — |
+| `--surface-1` | `#121413` | Footer, command palette, covering sheets | — |
 | `--surface-2` | `#191C1A` | Cards, inputs, ghost-button hover | — |
 | `--surface-3` | `#212522` | Pressed/hover surfaces, scrollbar thumb | — |
 | `--text` | `#F2F4F0` | Body and headings (the logo's white) | 17.7:1 |
 | `--text-muted` | `#A6ABA3` | Secondary copy, inactive nav | 8.4:1 |
 | `--text-subtle` | `#80857E` | Meta labels, copyright | 5.2:1 |
 | `--line` / `--line-strong` | white at 8% / 16% | Dividers, outlines | — |
+| `--field-line` | white at 38% | Form field edges (3:1 as a control boundary) | — |
 | `--accent` | `#B9F26B` | The logo's lime: primary button, active state, cursor, focus ring | 14.9:1 |
 | `--accent-ink` | `#0B0C0B` | Text on lime | 14.9:1 |
 | `--accent-soft` | lime at 12% | Selected chips, hover washes | — |
@@ -34,7 +35,7 @@ Why:
 - **Warm white.** `#F2F4F0` is the logo's white. It is softer than `#FFF` for long reading, and still passes AAA.
 - **Greys tinted green.** They are mixed toward the ground's hue, so they never look like flat default grey.
 - **Contrast.** Every text colour passes WCAG AA (4.5:1) on every surface. Muted text passes AAA on all of them. Subtle text is used at 4.5:1 or better, and only on `--bg`/`--surface-1`, or as large text on `--surface-3`.
-- **Accent budget.** The lime appears at most once or twice per screen: the primary action, the active nav dot, the cursor, focus rings, and the lit glyphs in the background. It is never used for large fills or body text.
+- **Accent budget.** The lime appears at most once or twice per screen: the primary action, the active nav rule, the cursor, focus rings, and the lit glyphs in the background. It is never used for large fills or body text.
 - **Other colours.** Other accents are allowed only inside a project's own brand block on the Work page.
 - **Errors are amber, not red.** Red is not part of the identity, so `--danger` is a warm amber. It is used only for validation and failure messages, never decoration.
 - **Tailwind palette removed.** `theme.css` removes Tailwind's default colours (`--color-*: initial`), so only system colours can be used.
@@ -45,7 +46,7 @@ Why:
 |---|---|---|
 | Display | **Bricolage Grotesque** (variable, `opsz` + `wdth`) | A grotesque with ink traps and real character at large sizes. It matches the logo's heavy geometric letters without being a geometric default. The optical-size axis tightens it into a dense, punchy headline voice at display size (`opsz 96`). |
 | Body | **Schibsted Grotesk** | A sturdy editorial sans built for long reading on screens. It has more personality than Inter or DM Sans, but stays neutral next to a loud display face. |
-| Code / data | **JetBrains Mono** | The typeface developers actually use in their editors. It is used only for real code-ish details: platform chips, the route path in the page transition, the local time, meta labels and the glyph field. It is never used as a costume for body text. |
+| Code / data | **JetBrains Mono** | The typeface developers actually use in their editors. It is used only for real code-ish details: platform chips, the header breadcrumb, the cursor labels, the local time, meta labels and the background scenes. It is never used as a costume for body text. |
 
 All three are self-hosted through `next/font/google`. That means no request to Google at runtime and size-adjusted fallbacks, so there is no layout shift. The faces skipped on purpose are the defaults that read as "AI template": Inter, Poppins, Montserrat, Space Grotesk, Syne, DM Sans and Instrument Sans.
 
@@ -73,7 +74,7 @@ Rules:
 - **Section rhythm:** `--section-y` runs from 80 to 144px. Spacing is tight inside a group and generous between groups.
 - **Radius:**
   - `sm` 8px for chips and focus.
-  - `md` 14px and `lg` 20px for cards and panels. The header bar uses 16px.
+  - `md` 14px and `lg` 20px for cards and panels. The compact header pill is fully round.
   - `xl` 28px for large media.
   - Full pills only for small controls (buttons, chips).
 - **Shadows:** these always have a vertical offset plus a soft blur (`sm` / `md` / `lg`). A shadow is never a zero-offset coloured halo. Elevation is declared once: a glass panel gets its depth from the rim and blur, not from a border plus a big shadow.
@@ -85,7 +86,6 @@ Rules:
   | Base | 1 |
   | Mobile menu | 40 |
   | Header | 50 |
-  | Transition curtain | 80 |
   | Intro loader | 90 |
   | Cursor | 100 |
 
@@ -102,28 +102,28 @@ Rules:
 | `--dur-page` | 900ms | Route transition, reveals |
 | `--ease-out` / GSAP `mh-out` | `cubic-bezier(.16,1,.3,1)` | Arrivals (expo out) |
 | `--ease-out-soft` | `cubic-bezier(.25,1,.5,1)` | Hovers |
-| `--ease-in-out` / GSAP `mh-in-out` | `cubic-bezier(.65,0,.35,1)` | Curtains, things crossing the screen |
+| `--ease-in-out` / GSAP `mh-in-out` | `cubic-bezier(.65,0,.35,1)` | Pages and sheets crossing the screen |
 | `--ease-in` | `cubic-bezier(.55,0,1,.45)` | Exits only |
 
 Principles:
 
 - **Arrivals ease out.** Movement starts fast and settles slowly, which feels calm and immediate.
-- **Crossings ease in and out.** A curtain that crosses the whole screen needs both ends soft.
+- **Crossings ease in and out.** A sheet that crosses the whole screen needs both ends soft.
 - **Matching curves.** GSAP registers the same curves (`CustomEase`), so CSS and JS motion feel like one system.
 - **One authored moment per screen.** On a hero that is the headline's masked line reveal. Sections do not all fade in.
 - **Deferred runtime.** GSAP and Lenis are not in the first-load bundle (`src/lib/motion.ts`; use `useMotion`, never import `@/lib/gsap` statically). They load after the first paint: at once when the intro plays, otherwise when idle after `load` or on the first interaction.
-- **Never hide what is showing.** Because the runtime arrives late, an entrance runs only if the page is still covered (intro or curtain) or the element is still below the fold. Otherwise it stays as rendered.
+- **Never hide what is showing.** Because the runtime arrives late, an entrance runs only if the page is still covered (intro or page transition) or the element is still below the fold. Otherwise it stays as rendered.
 - **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
-- **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A curtain navigation always starts at the top.
-- **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The one exception is the cursor ring's colour, which is a tiny element.
+- **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
+- **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), and the brand-icon glow (`filter`).
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
-- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the process track, the timeline rule, the footer words and the portrait drift.
+- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the process track, the timeline rule, the footer words and the wave scene.
 - **Reduced motion:**
   - No Lenis, so scrolling is native.
-  - No intro, no custom cursor and no magnetic pull.
+  - No intro, no custom cursor, no magnetic pull, tilt, zoom or scramble.
   - Navigation is instant.
   - Text reveals are skipped and the text is shown.
-  - The background is drawn once and stays static.
+  - Each background scene is drawn once and stays still.
   - CSS transitions collapse to about 0ms.
 
   Nothing is ever left hidden.
@@ -134,76 +134,115 @@ Principles:
 
 1. **Fill:** a translucent tinted fill (`--glass-bg`, 55%) with `backdrop-filter: blur(18px) saturate(1.6)`. The saturate boost makes what passes under the glass look denser and wetter, not just blurred.
 2. **Rim (`::before`):** a 1px gradient border, bright at the top (white 22%) fading to a faint lime at the bottom. It reads as light bending through the edge of the glass, not as a flat outline.
-3. **Specular (`::after`):** a soft radial highlight that follows the pointer (`--mx`/`--my`, set by `GlassPanel`). It only shows on hover and only for mouse users.
+3. **Specular (`::after`):** a soft radial highlight. It follows the pointer on cards that carry `data-tilt` (see Hover).
 
-A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the header bar, glass buttons, small pills, and the Service panels on Home. It is never decoration on static blocks.
+A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, small pills, and the Service panels on Home. It is never decoration on static blocks.
 
-**Live blur only on small chrome.** `backdrop-filter` over the animated field is re-rendered every frame, and its cost grows with the area it covers. Large panels use `.glass--flat` (`GlassPanel blur={false}`): the same rim, tint and specular, with no live blur. Measured on Home: live blur on the four Service panels alone cost 117 of 298 frames in the first scroll segment, against 22 without it. A smaller radius did not help (86). The field under a panel is sparse dots, so the visible difference is close to nothing. A layer that is receding in a stack (`[data-receding]`) also drops its blur.
+**Live blur only on small chrome.** `backdrop-filter` over an animated background is re-rendered every frame, and its cost grows with the area it covers. Large panels use `.glass--flat` (`GlassPanel blur={false}`): the same rim, tint and specular, with no live blur. Measured on Home: live blur on the four Service panels alone cost 117 of 298 frames in the first scroll segment, against 22 without it. A smaller radius did not help (86). The scene under a panel is sparse dots, so the visible difference is close to nothing. A layer that is receding in a stack (`[data-receding]`) also drops its blur.
 
-## 7. Interactive background
+## 7. Background scenes
 
-`FieldBackground` is a 2D canvas: a grid of small square pixels, like a code editor's whitespace dots.
+One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for a scene with `data-scene`; `data-pointer` lets it react to the mouse.
 
-- **Near the cursor:** pixels within about 150px bend away from it and turn into lime code glyphs (`{ } < > / ; = …`). The light trails off softly because each point eases its own light value.
-- **When the cursor rests (after 2.5s) and on touch screens:** a dim light drifts slowly across the field, so the page never feels dead.
-- **On scroll:** the field drifts upward at 0.15× scroll speed, which adds depth. Scroll speed sends a soft sine wave through it.
-- **Vignette:** a radial vignette in `--bg` keeps the edges and the reading column quiet.
-- **Performance:**
-  - One pass per frame, about 1,500 points at 1440×900.
-  - Calm dots are batched into a single path, so only the lit ones are drawn one by one.
-  - Device pixel ratio is capped at 1.5.
-  - Set up on idle and faded in, so it never competes with the first paint.
-  - Paused while the tab is hidden.
-- **Mobile and low-end:** wider grid (40px on touch, 34px on a low-end mouse device), smaller light radius on touch, no glyphs, and a 30fps cap.
-- **Reduced motion:** one static frame with a fixed soft light. No animation loop and no motion listeners.
+| Scene | Where | Motion |
+|---|---|---|
+| `field` | Home hero, Work hero, Contact hero, system pages | Pixels that turn into code near a light |
+| `grid-calm` | Reading sections | The grid drifting very slowly |
+| `rain` | Behind the Work index | A few slow columns of glyphs, quieter in the middle |
+| `wave` | Hand-overs (Stats, Process, footer statement) | Moves only with scroll |
+| `blueprint` | About | Still construction lines with the real measurements of the screen |
 
-Why not blobs or shaders: the brief bans generic glowing blobs. A field of code glyphs comes from the owner's own world (he writes code), so it earns its place as a texture.
+- **Pointer reaction only in the Home hero and the Contact hero** (and the Home "code" section when it exists). Everywhere else the background does not follow the mouse.
+- **Why a canvas per section, not one fixed canvas:** the layers that slide over each other are opaque, so a single canvas behind the page would be hidden by them. Each section that is on screen gets a screen-sized sticky canvas; sections off screen have none.
+- **Cross-fade:** the section covering most of the screen is at full strength, the others at 0.4, with soft top and bottom edges.
+- **Budget:** one rAF loop. Still and scroll-only scenes redraw only when something changes. Covered stack layers are skipped. Device pixel ratio capped at 1.5. Touch and low-end devices get wider grids, no glyphs in the field and 30fps. Started on idle.
+- **Reduced motion:** one still frame per section.
+
+Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas stays within the CPU cost of the old background. Code glyphs come from the owner's own world.
 
 ## 8. Primitives (`src/components/ui`)
 
 | Component | Notes |
 |---|---|
 | `Container` | 1440px max width with fluid gutters. Polymorphic `as`. |
-| `Section` | Vertical rhythm (`--section-y`), optional full screen height, contained by default. Sections will carry solid grounds so later ones can layer over earlier ones on scroll. |
-| `Button` | `primary` (lime fill, one per screen), `ghost` (1px inset outline) and `glass` (liquid glass). Sizes `sm`/`md`/`lg`, at least 40 to 56px tall. On hover the colour steps and the optional arrow moves forward. On press it scales to 0.97. Internal links go through the page transition, `http` links open in a new tab, and `mailto:` stays as it is. |
-| `GlassPanel` | Liquid-glass surface with a pointer-following specular. `strong` gives a denser fill; `blur={false}` drops the live blur for large panels (see section 6). |
+| `Button` | `primary` (lime fill, one per screen) and `ghost` (1px inset outline). Sizes `sm`/`md`/`lg`, at least 40 to 56px tall. Hover is defined in Hover. Internal links go through the page transition, `http` links open in a new tab, and `mailto:` stays as it is. |
+| `GlassPanel` | Liquid-glass surface (server component). `strong` gives a denser fill; `blur={false}` drops the live blur for large panels (see section 6). |
+| `CopyEmail` / `Toaster` | One way to copy the address, with a short confirmation toast (`src/lib/toast.ts`). |
+
 | `Tag` | Mono chip, neutral or accent (accent marks the one selected chip). |
-| `Magnetic` | Pulls its child toward the pointer (`strength` 0 to 1). Fine pointers only, off under reduced motion. |
 | `SplitReveal` | GSAP SplitText masked reveal by line or word. Re-splits on resize and font load. Waits for the intro and transition (`onPageReady`). Triggered on load or on scroll. Includes a failsafe so text is never left hidden. |
 
 ## 9. Layout chrome
 
-- **Header:**
-  - A glass bar inside the container, with the animated logo, Home/Work/About/Contact and a "Let's talk" button.
-  - The active page shows a lime square dot (the same pixel as the background field) and white text.
-  - Hovering a link previews its path (`~/work`) in a small mono tag under the bar, after a 150ms delay. It shows at once on keyboard focus.
-  - The bar slides away when you scroll down and comes back on any scroll up, near the top, on keyboard focus, and while the menu is open.
-- **Mobile menu:**
-  - Full screen, opened with a top-down curtain wipe. Large display links rise in a stagger.
-  - Email, socials and the Cairo clock follow underneath.
-  - Closes on Esc, on a link, or on resize to desktop.
-  - Uses `inert` and `aria-hidden` when closed, `aria-expanded` on the button, and locks scroll.
-  - While open, Tab loops through the menu button and the menu only, and `main` and the footer are inert. On close, focus returns to the menu button.
-- **Footer:**
-  - The site's single closing call to action: a statement whose words light from dim (0.4, still 3:1) to full as you scroll in, with Start a project and WhatsApp. Home no longer has its own closing section, because two calls to action back to back read as one too many. The statement is hidden on /contact, where the page itself is the action.
-  - Then email, links (WhatsApp, LinkedIn, GitHub, Facebook, Instagram), live Cairo time, back to top and copyright.
-  - Text links use a drawn arrow. There are no brand-icon look-alikes.
-- **Page transition:**
-  - A `--surface-1` curtain rises from the bottom (`mh-in-out`, 0.7s) while the page drifts up and dims.
-  - The destination path is printed in mono (`~/work`).
-  - The route changes under the curtain, then the curtain lifts off the top as the new page settles up into place.
-  - Back/forward and reduced motion skip the curtain.
-- **Intro loader:**
-  - Plays on the first visit in a browser session: the logo draws itself, a lime line fills, and the panel lifts away.
-  - It is in the server HTML, so the page never flashes underneath it.
-  - An inline head script skips it on repeat visits, under reduced motion and on lite devices (`html[data-lite]`: coarse pointer, under 768px, Save-Data or a 2G/3G connection). Lite devices also get no Lenis.
-  - A CSS failsafe hides it after 4s if JavaScript never runs.
-- **Cursor:**
-  - A lime ring trails a dot.
-  - Over links and buttons the ring opens up with a soft lime wash. Over text fields it gives way to the native caret.
-  - Mouse and trackpad only.
-- **Links:** text links use `.link-draw`, a 1px underline that grows from the left on hover and focus. Buttons press to 0.97, cards lift 2 to 4px, and work rows press to 0.995. Primary CTAs are magnetic.
-- **Browser surfaces:** themed from the palette. That covers text selection (lime on ink), the focus ring (lime, 3px offset), the caret, the scrollbar, the underline offset and the skip link.
+### Header
+
+- **At the top:** a full-width bar on a fade of the page ground, no live blur. Logo and a mono breadcrumb (`~/work/talapearll`) on the left; the four pages in the centre; search with its shortcut, availability and "Start a project" on the right.
+- **Past 120px:** a floating glass pill. `backdrop-filter` is used only here, on a small area.
+- **Active page:** a lime rule that slides to the current link (measured, then moved with a transform).
+- **Scrolling:** it steps away on a fast scroll down (over 0.9px/ms) and returns on any scroll up, near the top, or on keyboard focus.
+- **Availability:** a still dot with its words, from 1360px wide. A dot alone says nothing, so below that width both are left out.
+- **Mobile menu:** full screen with large staggered links and their paths, "Start a project", "Find a project", social marks, email and the Cairo clock. No blur. The burger folds into a cross. Focus is trapped, `main` and the footer are inert, Esc closes and focus returns to the button.
+
+### Command palette
+
+Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal `<dialog>` with a combobox over a list: pages, copy email, open WhatsApp, and every project by name or platform. Arrows move, Enter opens, Esc closes, Tab stays inside. It has no open animation because it is a keyboard tool.
+
+### Footer
+
+- **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /contact, where the page is already the action.
+- **Columns:** Pages; Work by platform with brand marks and real counts (each opens that tab on Work); Contact (copy email, social marks); Cairo time and the reply window.
+- **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
+- **Last line:** copyright, "built with Next.js · GSAP · Lenis" with a link to the source, and back to top.
+
+### Page transitions
+
+The View Transitions API around `router.push` (`TransitionProvider.tsx`, `styles/transitions.css`). The header and cursor are named separately, so they stay put.
+
+| Kind | When | What moves |
+|---|---|---|
+| `lift` | Page to page | The old page recedes, the next slides over it |
+| `back` | Going up a level | The reverse |
+| `morph` | Work card to project | The card's image grows into the project hero |
+| `swipe` | Project to next project | Sideways, from the sticky "Next project" block |
+| anchor | Same page | Lenis scroll, then a short lime wash where you land |
+
+- **Why the browser API, not GSAP Flip or React `<ViewTransition>`:** the old page is held as a picture while Next renders, so nothing is duplicated in the DOM, and the picture is the size of the screen.
+- **Never animated:** back/forward (it restores the scroll position), reduced motion, and browsers without the API.
+- **Failsafe:** a route that takes over 3s skips the animation.
+
+### Intro loader
+
+Plays on the first visit in a browser session: the logo draws itself, a lime line fills, and the panel lifts away. It is in the server HTML, so the page never flashes underneath it. An inline head script skips it on repeat visits, under reduced motion and on lite devices (`html[data-lite]`). A CSS failsafe hides it after 4s if JavaScript never runs.
+
+### Cursor
+
+A lime caret, the logo's own language. It blinks at rest and stretches with speed, wraps `[ ]` around small targets, turns into an I-beam over prose and prints a mono label from `data-cursor` (`view case`, `open ↗`, `copy`, `next case`). Mouse and trackpad only, off under reduced motion. Over form fields and dialogs the native cursor and caret stay.
+
+### Browser surfaces
+
+Themed from the palette: text selection (lime on ink), the focus ring (lime, 3px offset), the caret, the scrollbar, the underline offset and the skip link.
+
+## Hover
+
+Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer). A component only carries an attribute or class.
+
+| Thing | Mark | On hover |
+|---|---|---|
+| Text links | `.link-draw`, `data-scramble` | Underline draws from the left; header labels resolve out of code characters |
+| Buttons | `data-btn` | Magnetic (up to 7px), a fill wipes in from the pointer's side, press scales to 0.97 |
+| Cards | `data-tilt` | Tilt up to 4°, less on wide cards; a specular and a border light follow the pointer |
+| Images | `.zoom` | Zoom 1.03, the caption rises |
+| Icons | `.brand-icon` | The brand's own colour with a soft glow |
+
+- Every hover has a `:focus-visible` twin.
+- Hover rules sit behind `(hover: hover) and (pointer: fine)`: nothing moves on touch, and captions are simply visible there.
+- Reduced motion keeps colour, underline and light, and drops movement.
+
+## Icons
+
+- **Brand marks:** `components/icons/BrandIcon.tsx`, from `simple-icons`. Single colour, muted by default.
+- **Zid, EasyOrder, Rekaz, LinkedIn:** not in `simple-icons`, so their paths live in `brand-marks.ts`. The platform files taken from their own sites are in `public/brand/platforms/` with single-colour versions.
+- **Interface icons:** `components/icons/ui.tsx`: one 16px grid, 1.5px stroke. No emoji.
 
 ## 10. Scroll layering (`Stack`)
 
@@ -213,7 +252,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 - **Under-layer:** `position: sticky`. When it is taller than the screen, its `top` is set to `100svh - height`, so it sticks by its bottom edge. A ResizeObserver keeps that value in sync.
 - **While it is covered:** the under-layer scales to 0.94 and fades to 0.15, scrubbed from the moment the next sheet's top enters the viewport until it reaches the top.
 - **Over-layer:** an opaque ground (`surface-1` or `bg`), a rounded top edge (20 to 40px) and a soft shadow cast upward.
-- **Why sticky and not a GSAP pin:** sticky is native. It stays smooth under Lenis, needs no pin-spacer, and survives the page transition's transform on `<main>`. GSAP only scrubs the recede.
+- **Why sticky and not a GSAP pin:** sticky is native. It stays smooth under Lenis and needs no pin-spacer. GSAP only scrubs the recede.
 - **Reduced motion:** the layering stays (it is just scrolling), but nothing scales or fades.
 - **Process (Home):** desktop with motion is its own sticky track. The section's height becomes `100vh + track overflow`, and the steps translate on x with a lime progress rule. On mobile and under reduced motion, the steps are sticky cards that stack with a 1.25rem offset.
 
@@ -221,11 +260,11 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 
 `src/components/media/Portrait.tsx`. Every photo of Mohamed goes through it.
 
-- **Grade:** the source photos sit on saturated red, which is not part of the identity. One static filter, `grayscale(1) sepia(.18) hue-rotate(38deg) contrast(1.08) brightness(1.02)`, gives monochrome with a faint lime cast. Then a bottom gradient and a vignette into `--bg`. There is no blend-mode layer: `soft-light` over a scaling image cost frames.
-- **Reveal:** a grid of `--bg` squares (6 columns; rows follow the aspect ratio) clears in a random order. These are the same square pixels as the background field. At the same time the photo settles from 1.18 scale. Hero portraits wait for `onPageReady()`; others play at 80% viewport.
-- **Drift:** the photo moves ±4% inside a fixed frame, scrubbed. The frame itself never moves.
-- **Images:** static imports, so Next knows the size and generates a blur placeholder. `sizes` matches the real column width. Only a page's hero portrait is `loading="eager"` with `fetchPriority="high"`.
-- **Safety:** the tiles exist only with JavaScript (`html[data-js]`) and hide themselves after 3.5s. Under reduced motion they are never shown.
+- **Colour:** natural. `npm run photos` (`scripts/photos.mts`) makes the four files from `raw/`; the only grade pulls the hard red studio spill back to a deep wine. No black and white.
+- **Reveal:** a sheet lifting into place, the same movement as a page. Hero portraits wait for `onPageReady()`; others play at 80% of the viewport.
+- **Hover:** zoom 1.03 and a caption. Keyboard focusable.
+- **Images:** static imports with a blur placeholder, quality 90, `sizes` matching the real column. Only a page's hero portrait loads eagerly at high priority.
+- **Size limit:** the contact photo's source is small, so it is capped at 288px wide.
 
 ## 12. Forms
 
@@ -239,11 +278,10 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 
 - **First paint first:**
   - The motion runtime is a lazy chunk (see Motion). The mobile menu is a lazy component.
-  - The background canvas context is created after `load`, when idle (`onSettled`): creating it earlier stalled the first paint on the GPU process.
+  - Background canvases are created after `load`, when idle (`onSettled`): creating it earlier stalled the first paint on the GPU process.
 - **Known ceiling:** simulated mobile Lighthouse Performance sits below 90. With JavaScript blocked the same pages score 91 to 97, so the gap is mostly the React/Next runtime, plus about 0.8s of simulated LCP from the three web fonts.
-- **Background budget:**
-  - The canvas is capped at 1.5× device pixel ratio.
-  - Touch screens and low-end devices (4 or fewer cores, or 4GB or less of memory) get a wider grid, no glyphs and 30fps.
+- **Background budget:** see Background scenes.
+
 - **Fonts:**
   - Bricolage ships only the `opsz` axis.
   - Mono is preloaded too: a late swap shifted chips and the 404 terminal.
@@ -256,7 +294,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs. A field of code 
 - **The terminal:** it prints what happened (`cd: no such page: /path`) and understands `ls`, `cd`/`open <page>` (Tab completes), `whoami`, `contact`, `help`, `clear`, and history with ↑↓.
 - **Nothing needs typing:** page names in its output are buttons.
 - **Accessibility:** the log is a polite live region.
-- **Loading UI:** there is none, because every route is prerendered and the curtain covers navigation.
+- **Loading UI:** there is none, because every route is prerendered and the page transition holds the old page until the new one is ready.
 - **Scroll progress line:** left out on purpose. It would be a third lime element on most screens, against the accent budget. The long sections already show their own progress.
 
 ## 15. Checks
@@ -266,7 +304,7 @@ These were run at 375, 768 and 1440 on a production build:
 - No console errors.
 - Layout shift (CLS) is 0.
 - No horizontal overflow.
-- The header hides on scroll.
+- The header compacts, and hides on a fast scroll down.
 - Route transitions and the mobile menu navigation work.
 - The same pass was repeated with `prefers-reduced-motion: reduce`.
 
@@ -275,7 +313,7 @@ These were run at 375, 768 and 1440 on a production build:
 - **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards get the slim `CardData` from `src/lib/work-card.ts`. Order and Home picks are `ORDER` and `FEATURED`.
 - **Filters:** only platforms with at least one project. WooCommerce is its own tab inside WordPress. The tab is mirrored in `?platform=`.
 - **Filter motion:** GSAP Flip with `absolute: false, scale: true`, so only transforms change and CLS stays 0.
-- **Cards:** the project's colours appear only as a wash and a rim (`--brand`, `--brand-2`); the site accent stays lime. The accent is the first chromatic brand colour, not the most saturated one. Hover: parallax, the full page scrolls, a "View" label follows the pointer. No tilt. Touch shows everything without hover.
+- **Cards:** the project's colours appear only as a wash and the border light (`--brand`, `--brand-2`, `--rim`); the site accent stays lime. The accent is the first chromatic brand colour, not the most saturated one. Hover: tilt and light (see Hover), the full page scrolls. Touch shows everything without hover.
 - **Detail pages:** static for every project, each with its own OG image. The device stage is scrubbed by scroll; under reduced motion the frames scroll by hand. `instant = false` because instant-navigation validation rejects reading URL params there.
 - **Home:** six featured projects in the same card system, in a 7/5, 5/7, 6/6 rhythm.
 - **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.

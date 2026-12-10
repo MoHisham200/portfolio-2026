@@ -3,21 +3,20 @@
 import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
-import Magnetic from "@/components/ui/Magnetic";
+import Container from "@/components/ui/Container";
 import { inView, useMotion } from "@/lib/motion";
 import { site } from "@/lib/site";
 
 /**
- * The site's one closing call to action, at the top of the footer on every page.
- * Its words light from dim to full as you scroll into it (scrubbed, read at your
- * own pace). Hidden on /contact, where the whole page is already the action.
- * On screen already when the motion runtime arrives, or reduced motion: shown at
- * full strength (never dimmed under the reader).
+ * The closing statement: where the last section hands over to the footer. It sits
+ * on the wave scene, and its words light up as you scroll into it. Not on
+ * /contact, where the whole page is already the action. On screen already when
+ * the motion runtime arrives, or reduced motion: shown at full strength.
  */
 export default function FooterStatement() {
   const pathname = usePathname();
-  const root = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLHeadingElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const hidden = pathname === "/contact";
 
   useMotion(
@@ -29,7 +28,7 @@ export default function FooterStatement() {
         const split = SplitText.create(el, { type: "words" });
         gsap.fromTo(
           split.words,
-          // 0.4 keeps the dim words above 3:1 (large-text contrast) on the footer ground
+          // 0.4 keeps the dim words above 3:1 (large-text contrast) on the page ground
           { opacity: 0.4 },
           {
             opacity: 1,
@@ -42,30 +41,27 @@ export default function FooterStatement() {
       });
       return () => mm.revert();
     },
-    [hidden],
+    [hidden, pathname],
     root,
   );
 
   if (hidden) return null;
 
   return (
-    <div
-      ref={root}
-      className="flex flex-col gap-10 border-b border-line pb-16 lg:flex-row lg:items-end lg:justify-between"
-    >
-      <h2 ref={text} className="max-w-[18ch] text-[clamp(2.5rem,1.6rem+3.8vw,5rem)] leading-[1]">
-        Have a store to launch, a site to fix or an idea to build? Tell me about it.
-      </h2>
-      <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-        <Magnetic>
+    <div ref={root} data-scene="wave">
+      <Container className="flex flex-col items-start gap-10 py-(--section-y)">
+        <h2 ref={text} className="max-w-[16ch] text-[clamp(2.75rem,1.4rem+5.4vw,6.5rem)] leading-[0.98] tracking-[-0.03em]">
+          Have a store to launch or a site to fix?
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
           <Button href="/contact" size="lg" arrow>
             Start a project
           </Button>
-        </Magnetic>
-        <Button href={site.whatsapp} variant="ghost" size="lg">
-          WhatsApp me
-        </Button>
-      </div>
+          <Button href={site.whatsapp} variant="ghost" size="lg">
+            WhatsApp me
+          </Button>
+        </div>
+      </Container>
     </div>
   );
 }

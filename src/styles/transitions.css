@@ -1,0 +1,137 @@
+/*
+ * Route transitions. TransitionProvider sets html[data-vt] to the kind while a
+ * view transition runs. The header and the cursor are named separately so they
+ * stay put while the page moves under them.
+ */
+::view-transition {
+  background: var(--bg);
+  pointer-events: none;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-group(site-cursor) {
+  animation: none;
+  z-index: 20;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-cursor) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-cursor) {
+  animation: none;
+}
+
+/* ---------- lift (and morph): the old page recedes, the next slides over it ---------- */
+html[data-vt]::view-transition-old(root) {
+  transform-origin: 50% 0;
+  animation: vt-recede 0.72s var(--ease-in-out) both;
+}
+html[data-vt]::view-transition-new(root) {
+  animation: vt-lift 0.78s var(--ease-in-out) both;
+  box-shadow:
+    0 -1px 0 var(--line-strong),
+    0 -2rem 5rem -1rem rgb(0 0 0 / 0.8);
+}
+@keyframes vt-recede {
+  to {
+    transform: translateY(-3%) scale(0.92);
+    opacity: 0.3;
+  }
+}
+@keyframes vt-lift {
+  from {
+    transform: translateY(100%);
+    border-radius: 2rem 2rem 0 0;
+  }
+  80% {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+  to {
+    transform: none;
+    border-radius: 0;
+  }
+}
+
+/* ---------- back: the current sheet drops away, the earlier page comes forward ---------- */
+html[data-vt="back"]::view-transition-old(root) {
+  z-index: 2;
+  animation: vt-drop 0.68s var(--ease-in-out) both;
+}
+html[data-vt="back"]::view-transition-new(root) {
+  transform-origin: 50% 0;
+  box-shadow: none;
+  animation: vt-forward 0.72s var(--ease-in-out) both;
+}
+@keyframes vt-drop {
+  to {
+    transform: translateY(100%);
+    border-radius: 2rem 2rem 0 0;
+  }
+}
+@keyframes vt-forward {
+  from {
+    transform: translateY(-3%) scale(0.92);
+    opacity: 0.3;
+  }
+}
+
+/* ---------- morph: the card image grows into the project hero ---------- */
+html[data-vt="morph"] [data-shared-source],
+html[data-vt="morph"] [data-shared-target] {
+  view-transition-name: project-media;
+}
+::view-transition-group(project-media) {
+  animation-duration: 0.82s;
+  animation-timing-function: var(--ease-in-out);
+  z-index: 5;
+}
+::view-transition-old(project-media),
+::view-transition-new(project-media) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* ---------- swipe: next case ---------- */
+html[data-vt="swipe"]::view-transition-old(root) {
+  animation: vt-swipe-out 0.7s var(--ease-in-out) both;
+}
+html[data-vt="swipe"]::view-transition-new(root) {
+  box-shadow: -2rem 0 5rem -1rem rgb(0 0 0 / 0.8);
+  animation: vt-swipe-in 0.7s var(--ease-in-out) both;
+}
+@keyframes vt-swipe-out {
+  to {
+    transform: translateX(-28%);
+    opacity: 0.3;
+  }
+}
+@keyframes vt-swipe-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- In-page anchors: a short highlight where you land ---------- */
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+[data-flash] {
+  animation: flash 1.5s var(--ease-out);
+}
+[data-flash]:focus {
+  outline: none;
+}
+@keyframes flash {
+  0%,
+  35% {
+    background-color: var(--accent-soft);
+  }
+}

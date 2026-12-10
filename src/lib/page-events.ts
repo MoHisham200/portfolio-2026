@@ -1,6 +1,6 @@
 /**
  * Page readiness: the page is "ready" when the intro loader is gone and no
- * route-transition curtain is covering the screen. Entrance animations
+ * page transition is covering the screen. Entrance animations
  * (hero SplitText reveals) wait for this so they are never played unseen.
  */
 let introDone = false;
@@ -20,7 +20,7 @@ export function isPageReady() {
 }
 
 /**
- * True while the intro or the route curtain hides the page. Entrance animations are
+ * True while the intro or a page transition hides the page. Entrance animations are
  * set up ONLY in this state: the motion runtime loads after the first paint, so an
  * entrance set up on a page that is already showing would hide visible content and
  * play it in again (a flash). Uncovered, the content simply stays as rendered.

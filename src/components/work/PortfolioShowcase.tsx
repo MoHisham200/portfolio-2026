@@ -11,7 +11,7 @@ import { brandTint, hostOf, showcase } from "@/lib/work";
  */
 export default function PortfolioShowcase() {
   return (
-    <section aria-labelledby="portfolios-title" className="border-t border-line py-(--section-y)">
+    <section data-scene="grid-calm" aria-labelledby="portfolios-title" className="border-t border-line py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -36,7 +36,7 @@ export default function PortfolioShowcase() {
                 className="work-card grid items-center gap-8 md:grid-cols-12 md:gap-10"
                 style={{ "--brand": tint.accent, "--brand-2": tint.second } as CSSProperties}
               >
-                <div className={`work-card__media aspect-[16/11] md:col-span-7 ${flip ? "md:order-2" : ""}`}>
+                <div data-tilt className={`work-card__media zoom aspect-[16/11] md:col-span-7 ${flip ? "md:order-2" : ""}`}>
                   <div className="device-browser z-[1]" style={{ left: "6%", top: "11%", width: "76%" }}>
                     <div className="device-browser__bar" aria-hidden="true">
                       <i />

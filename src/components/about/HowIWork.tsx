@@ -21,7 +21,7 @@ const principles = [
 
 export default function HowIWork() {
   return (
-    <section aria-labelledby="how-title" className="py-(--section-y)">
+    <section id="how" data-scene="blueprint" aria-labelledby="how-title" className="py-(--section-y)">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-6">
         <h2 id="how-title" className="max-w-[10ch] text-4xl lg:col-span-4">
           How I work.

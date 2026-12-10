@@ -12,7 +12,7 @@ const entry = services.find((s) => s.id === "custom-code-vibe-coding");
 export default function CustomCode() {
   if (!entry) return null;
   return (
-    <section aria-labelledby="custom-title" className="py-(--section-y)">
+    <section data-scene="grid-calm" aria-labelledby="custom-title" className="py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -30,7 +30,8 @@ export default function CustomCode() {
               <GlassPanel
                 as="article"
                 blur={false}
-                className="group flex h-full flex-col gap-8 rounded-lg p-6 transition-[transform,box-shadow] duration-500 ease-out-soft hover:-translate-y-1 hover:shadow-lg md:p-7"
+                data-tilt
+                className="group flex h-full flex-col gap-8 rounded-lg p-6 md:p-7"
               >
                 <span className="font-mono text-xs text-subtle transition-colors duration-200 group-hover:text-accent">
                   {String(i + 1).padStart(2, "0")}

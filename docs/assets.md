@@ -17,15 +17,17 @@ Short names below: `WA <time>` = `WhatsApp Image 2026-12-09 at <time>.jpeg`.
 
 ## Output files (`public/images/me/`)
 
+Built by `npm run photos` (`scripts/cutout.mts`, then `scripts/photos.mts`; crops in `scripts/lib/photo-shots.mts`). Full colour, WebP q92, served by Next at quality 90.
+
 | File | Dimensions | Notes |
 |---|---|---|
-| hero.webp | 1706x2560 | WebP q82 |
-| about-main.webp | 1706x2560 | WebP q82 |
-| about-talk.webp | 2000x2667 | WebP q82 |
-| contact.webp | 960x1280 | WebP q82 |
-| og.jpg | 1200x630 | Crop of the hero portrait. JPG instead of WebP because some social crawlers do not read WebP |
+| hero.webp | 1262x1690 | Cropped to thigh; red curtain graded to deep wine |
+| about-main.webp | 1297x1638 | Same treatment |
+| about-talk.webp | 1400x1867 | Uncropped; only the saturated reds are pulled back |
+| contact.webp | 576x717 | Low-resolution source: shown small, never upscaled |
+| og.jpg | 1200x630 | Crop of the hero portrait. JPG because some social crawlers do not read WebP |
 
 ## Notes
 
-- The studio portraits have a strong red curtain background that clashes with the black + white + lime identity. Plan to treat them in the design phase (dark overlay, grading, or masking) rather than altering the files now.
+- The sources are WhatsApp copies, already compressed. The original camera files would be a visible improvement.
 - Logos: none in `raw/` (the Moharb Corporation logo appears only inside other images).

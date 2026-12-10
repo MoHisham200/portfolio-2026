@@ -18,7 +18,7 @@ const RHYTHM: { span: string; size: CardSize }[] = [
 export default function FeaturedWork() {
   const cards = featuredProjects.map(toCard);
   return (
-    <section aria-labelledby="work-title" className="py-(--section-y)">
+    <section data-scene="grid-calm" aria-labelledby="work-title" className="py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>

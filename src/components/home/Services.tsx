@@ -1,6 +1,7 @@
 import Container from "@/components/ui/Container";
 import GlassPanel from "@/components/ui/GlassPanel";
 import Tag from "@/components/ui/Tag";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 
 const services = [
   {
@@ -33,12 +34,12 @@ const services = [
 
 /**
  * Services as liquid-glass panels over the live background (the field shows
- * through, which is what earns the glass). Hover: the panel lifts, its shadow
- * deepens and the specular follows the pointer.
+ * through, which is what earns the glass). Hover: the card tilts toward the
+ * pointer with its light on the glass and the rim.
  */
 export default function Services() {
   return (
-    <section aria-labelledby="services-title" className="py-(--section-y)">
+    <section data-scene="grid-calm" aria-labelledby="services-title" className="py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 id="services-title" className="max-w-[16ch] text-4xl">
@@ -56,7 +57,8 @@ export default function Services() {
               <GlassPanel
                 as="article"
                 blur={false}
-                className="group flex h-full flex-col gap-10 rounded-lg p-6 transition-[transform,box-shadow] duration-500 ease-out-soft md:p-8 hover:-translate-y-1 hover:shadow-lg"
+                data-tilt
+                className="group flex h-full flex-col gap-10 rounded-lg p-6 md:p-8"
               >
                 <div className="flex items-center justify-between gap-4">
                   <span className="font-mono text-xs text-subtle transition-colors duration-200 group-hover:text-accent">
@@ -71,11 +73,17 @@ export default function Services() {
                   <h3 className="max-w-[20ch] text-2xl">{s.title}</h3>
                   <p className="max-w-[52ch] text-muted">{s.body}</p>
                   <ul className="mt-2 flex flex-wrap gap-2" aria-label="Platforms">
-                    {s.tags.map((t) => (
-                      <li key={t}>
-                        <Tag>{t}</Tag>
-                      </li>
-                    ))}
+                    {s.tags.map((t) => {
+                      const brand = brandFor(t);
+                      return (
+                        <li key={t}>
+                          <Tag className="gap-2">
+                            {brand && <BrandIcon name={brand} className="size-3.5" />}
+                            {t}
+                          </Tag>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </GlassPanel>

@@ -1,13 +1,14 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import TransitionLink from "@/components/transition/TransitionLink";
+import { ArrowRight } from "@/components/icons/ui";
 
-type Variant = "primary" | "ghost" | "glass";
+type Variant = "primary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 type Common = {
   variant?: Variant;
   size?: Size;
-  /** Show the trailing arrow (steps forward on hover). */
+  /** Show the trailing arrow (steps forward on hover). External links get none. */
   arrow?: boolean;
   className?: string;
   children: ReactNode;
@@ -23,8 +24,7 @@ type ButtonAsButton = Common & { href?: undefined } & Omit<
   >;
 
 const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap " +
-  "transition-[background-color,color,box-shadow,transform] duration-200 ease-out-soft active:scale-[0.97] active:duration-100 " +
+  "group/btn inline-flex select-none items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap " +
   "disabled:pointer-events-none disabled:opacity-40";
 
 const sizes: Record<Size, string> = {
@@ -34,34 +34,19 @@ const sizes: Record<Size, string> = {
 };
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink hover:bg-accent-strong shadow-sm",
-  ghost: "text-text shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--text-subtle)]",
-  glass: "glass text-text hover:[--shine:1]",
+  // --wipe: the colour that floods in from the pointer (styles/hover.css).
+  primary: "bg-accent text-accent-ink shadow-sm [--wipe:var(--text)]",
+  ghost: "text-text shadow-[inset_0_0_0_1px_var(--line-strong)] [--wipe:var(--surface-3)] hover:shadow-[inset_0_0_0_1px_var(--text-subtle)]",
 };
 
-function Arrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="size-4 transition-transform duration-300 ease-out group-hover/btn:translate-x-0.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="square" />
-    </svg>
-  );
-}
-
-/** Primary (lime fill, one per screen), ghost (outline), glass (liquid-glass surface). */
+/** Primary (lime fill, one per screen) or ghost (outline). */
 export default function Button(props: ButtonAsLink | ButtonAsButton) {
   const { variant = "primary", size = "md", arrow = false, className = "", children, ...rest } = props;
   const cls = `${base} ${sizes[size]} ${variants[variant]} ${className}`;
   const content = (
     <>
       <span>{children}</span>
-      {arrow && <Arrow />}
+      {arrow && <ArrowRight className="size-4 transition-transform duration-300 ease-out group-hover/btn:translate-x-0.5" />}
     </>
   );
 
@@ -72,6 +57,7 @@ export default function Button(props: ButtonAsLink | ButtonAsButton) {
       const newTab = /^https?:/.test(href);
       return (
         <a
+          data-btn
           href={href}
           className={cls}
           {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -82,7 +68,7 @@ export default function Button(props: ButtonAsLink | ButtonAsButton) {
       );
     }
     return (
-      <TransitionLink href={href} className={cls} {...anchorProps}>
+      <TransitionLink data-btn href={href} className={cls} {...anchorProps}>
         {content}
       </TransitionLink>
     );
@@ -90,7 +76,7 @@ export default function Button(props: ButtonAsLink | ButtonAsButton) {
 
   const { type = "button", ...buttonProps } = rest as Omit<ButtonAsButton, keyof Common>;
   return (
-    <button type={type} className={cls} {...buttonProps}>
+    <button data-btn type={type} className={cls} {...buttonProps}>
       {content}
     </button>
   );

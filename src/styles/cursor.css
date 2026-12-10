@@ -1,0 +1,91 @@
+/* The caret cursor (components/cursor/Cursor.tsx). The native one is hidden only
+ * once ours has a position, and never over form fields or dialogs. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+html.has-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text;
+}
+html.has-cursor select,
+html.has-cursor dialog,
+html.has-cursor dialog * {
+  cursor: auto;
+}
+
+.cur {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  view-transition-name: site-cursor;
+}
+.cur > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity var(--dur-instant) linear;
+}
+.cur[data-visible="true"]:not([data-mode="native"]) > .cur-caret {
+  opacity: 1;
+}
+.cur-caret {
+  width: 10px;
+  height: 20px;
+}
+.cur-caret > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+}
+.cur[data-idle="true"][data-mode="idle"] .cur-caret > i {
+  animation: cur-blink 1.05s steps(1) infinite;
+}
+@keyframes cur-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cur-ibeam {
+  width: 10px;
+  height: 24px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top / 10px 2px,
+    linear-gradient(var(--accent), var(--accent)) center / 2px 100%,
+    linear-gradient(var(--accent), var(--accent)) bottom / 10px 2px;
+  background-repeat: no-repeat;
+}
+.cur[data-visible="true"][data-mode="text"] > .cur-ibeam {
+  opacity: 1;
+}
+.cur[data-visible="true"][data-mode="text"] > .cur-caret {
+  opacity: 0;
+}
+.cur-bracket {
+  width: 8px;
+  border: 2px solid var(--accent);
+}
+.cur-bracket--l {
+  border-right: 0;
+}
+.cur-bracket--r {
+  border-left: 0;
+}
+.cur[data-visible="true"][data-bracket="true"] > .cur-bracket {
+  opacity: 1;
+}
+.cur-label {
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cur[data-visible="true"] > .cur-label:not(:empty) {
+  opacity: 1;
+}

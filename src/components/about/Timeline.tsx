@@ -68,7 +68,7 @@ export default function Timeline() {
   );
 
   return (
-    <section ref={root} aria-labelledby="xp-title" className="py-(--section-y)">
+    <section ref={root} id="experience" data-scene="blueprint" aria-labelledby="xp-title" className="py-(--section-y)">
       <Container className="grid gap-12 md:grid-cols-12 md:gap-6">
         <h2 id="xp-title" className="max-w-[12ch] text-4xl md:col-span-4 md:self-start lg:sticky lg:top-28">
           Where I&apos;ve worked.

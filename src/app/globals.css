@@ -1,5 +1,10 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/theme.css";
 @import "../styles/base.css";
 @import "../styles/work.css";
+@import "../styles/header.css";
+@import "../styles/scenes.css";
+@import "../styles/cursor.css";
+@import "../styles/transitions.css";
+@import "../styles/hover.css";

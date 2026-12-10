@@ -1,0 +1,165 @@
+/*
+ * The hover system (docs/DESIGN.md, "Hover"). Pointer positions come from
+ * HoverSystem.tsx. Hover rules sit behind (hover: hover) and (pointer: fine), so
+ * nothing reacts on touch; every one of them has a :focus-visible twin.
+ */
+
+/* ---------- Links: drawn underline (label scramble is in HoverSystem) ---------- */
+.link-draw {
+  background: linear-gradient(var(--link-line, currentColor), var(--link-line, currentColor)) 0 100% / 0% 1px
+    no-repeat;
+  transition:
+    background-size var(--dur-base) var(--ease-out),
+    color var(--dur-fast) var(--ease-out-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .link-draw,
+  .link-draw:hover {
+    background-size: 100% 1px;
+  }
+}
+.group:focus-visible .link-draw,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ---------- Buttons: magnetic + fill wipe from the pointer's side ---------- */
+[data-btn] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    translate 0.5s var(--ease-out),
+    scale var(--dur-instant) var(--ease-out-soft),
+    color var(--dur-fast) var(--ease-out-soft),
+    box-shadow var(--dur-fast) var(--ease-out-soft);
+}
+[data-btn]:active {
+  scale: 0.97;
+}
+[data-btn]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wipe, var(--surface-3));
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 100%));
+  transition: clip-path 0.55s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-btn]:hover::before {
+    clip-path: circle(150% at var(--mx, 50%) var(--my, 100%));
+  }
+}
+[data-btn]:focus-visible::before {
+  clip-path: circle(150% at 50% 100%);
+}
+
+/* ---------- Cards: tilt, moving specular, border light ---------- */
+[data-tilt] {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-out);
+}
+[data-tilt]::before,
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out-soft);
+  z-index: 5;
+}
+/* border light: a 1px ring, lit only near the pointer */
+[data-tilt]::before {
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 0px),
+    color-mix(in oklab, var(--rim, var(--accent)) 90%, transparent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* specular on the glass */
+[data-tilt]::after {
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0px), var(--glass-shine), transparent 65%);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt]:hover::before,
+  [data-tilt]:hover::after {
+    opacity: 1;
+  }
+}
+[data-tilt]:focus-visible::before,
+[data-tilt]:focus-within::before,
+a:focus-visible [data-tilt]::before {
+  opacity: 1;
+}
+
+/* ---------- Images: zoom + caption ---------- */
+.zoom img {
+  transition: transform 0.9s var(--ease-out);
+}
+.zoom__caption {
+  transition:
+    opacity var(--dur-base) var(--ease-out-soft),
+    transform var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .zoom__caption {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  .zoom:hover img,
+  .group:hover .zoom img {
+    transform: scale(1.03);
+  }
+  .zoom:hover .zoom__caption {
+    opacity: 1;
+    transform: none;
+  }
+}
+.zoom:focus-visible img,
+.group:focus-visible .zoom img {
+  transform: scale(1.03);
+}
+.zoom:focus-visible .zoom__caption {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Icons: the brand's colour, with a soft glow ---------- */
+.brand-icon {
+  color: var(--text-muted);
+  transition:
+    color var(--dur-base) var(--ease-out-soft),
+    filter var(--dur-base) var(--ease-out-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand-icon:hover,
+  .group:hover .brand-icon {
+    color: var(--brand-color);
+    filter: drop-shadow(0 0 0.5rem color-mix(in oklab, var(--brand-color) 55%, transparent));
+  }
+}
+.group:focus-visible .brand-icon {
+  color: var(--brand-color);
+  filter: drop-shadow(0 0 0.5rem color-mix(in oklab, var(--brand-color) 55%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none;
+  }
+  .zoom img,
+  .group:hover .zoom img,
+  .zoom:hover img {
+    transform: none;
+  }
+}

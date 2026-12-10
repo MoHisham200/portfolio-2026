@@ -12,7 +12,7 @@ type Props = { counters: Counter[]; markets: string; lead: string };
 
 /**
  * Work hero: the headline is the screen's one authored moment; the counters
- * count up as the cover (intro or route curtain) lifts. When the page is
+ * count up as the cover (intro or page transition) lifts. When the page is
  * already showing, the numbers stay as rendered (no flash), and under reduced
  * motion they are simply the final values. Fixed-width tabular figures: no shift.
  */
@@ -52,7 +52,7 @@ export default function WorkHero({ counters, markets, lead }: Props) {
   );
 
   return (
-    <section ref={root} className="relative flex min-h-svh items-end pt-32 pb-[clamp(3rem,8vh,6rem)]">
+    <section ref={root} data-scene="field" className="flex min-h-svh items-end pt-32 pb-[clamp(3rem,8vh,6rem)]">
       <Container>
         <SplitReveal as="h1" className="max-w-[13ch] text-display">
           Stores and sites, live and selling.

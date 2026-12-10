@@ -1,134 +1,173 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY, getMotion, onMotion } from "@/lib/motion";
+import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
+import { onSettled } from "@/lib/idle";
 
-const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
-const TEXT_INPUT = "input, textarea, select, [contenteditable='true']";
+const TARGET = "a[href], button, summary, label, [data-cursor]";
+const NATIVE = "input, textarea, select, [contenteditable='true'], dialog";
+const PROSE = "p, h1, h2, h3, h4, li, dd, dt, figcaption, blockquote";
+/** Taller targets (cards) get the label only: brackets that size read as noise. */
+const MAX_BRACKET = 96;
+
+function labelFor(el: Element | null): string {
+  if (!el) return "";
+  const own = el.closest<HTMLElement>("[data-cursor]")?.dataset.cursor;
+  if (own) return own;
+  const link = el.closest("a[href]");
+  return link?.getAttribute("target") === "_blank" ? "open ↗" : "";
+}
 
 /**
- * Custom cursor: a small dot that tracks the pointer 1:1 and a lime ring that
- * trails it. Over links/buttons the ring opens up and takes a soft lime wash;
- * over text fields our cursor steps aside for the native caret.
- * Mouse/trackpad only; never on touch; off under reduced motion.
+ * The caret: the logo's own language. A lime block that blinks when it rests and
+ * stretches with speed, wraps [ ] around what can be clicked, turns into an I-beam
+ * over prose and prints a short label from `data-cursor`.
+ * Mouse and trackpad only; off under reduced motion. Over form fields and dialogs
+ * it steps aside and the native cursor and caret stay.
  */
 export default function Cursor() {
   const [enabled, setEnabled] = useState(false);
-  // /lab shows the cursor candidates, so the site cursor stays out of the way there.
-  const inLab = usePathname() === "/lab";
-  const ring = useRef<HTMLDivElement>(null);
-  const dot = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fine = window.matchMedia(FINE_POINTER_QUERY);
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
-    const update = () => setEnabled(fine.matches && !reduced.matches);
-    // Not needed for the first paint: switch on once the motion runtime has arrived
-    // (only fine pointers ever ask for it from here).
-    let cancelIdle = () => {};
-    const sync = () => {
-      cancelIdle();
-      cancelIdle = fine.matches && !reduced.matches ? onMotion(update) : (update(), () => {});
-    };
-    sync();
+    const sync = () => setEnabled(fine.matches && !reduced.matches);
+    const cancel = onSettled(sync);
     fine.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
     return () => {
-      cancelIdle();
+      cancel();
       fine.removeEventListener("change", sync);
       reduced.removeEventListener("change", sync);
     };
   }, []);
 
   useEffect(() => {
-    const gsap = getMotion()?.gsap;
-    if (inLab || !enabled || !gsap || !ring.current || !dot.current) return;
+    const box = root.current;
+    if (!enabled || !box) return;
+    const part = (name: string) => box.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
+    const caret = part("caret");
+    const ibeam = part("ibeam");
+    const left = part("left");
+    const right = part("right");
+    const label = part("label");
     const html = document.documentElement;
-    html.classList.add("has-cursor");
 
-    const r = ring.current;
-    const d = dot.current;
-    gsap.set([r, d], { xPercent: -50, yPercent: -50, opacity: 0 });
-    const ringX = gsap.quickTo(r, "x", { duration: 0.45, ease: "mh-out" });
-    const ringY = gsap.quickTo(r, "y", { duration: 0.45, ease: "mh-out" });
-    const dotX = gsap.quickTo(d, "x", { duration: 0.08, ease: "none" });
-    const dotY = gsap.quickTo(d, "y", { duration: 0.08, ease: "none" });
-    let visible = false;
-    let mode: "idle" | "link" | "text" = "idle";
+    let mx = -100;
+    let my = -100;
+    let px = -100;
+    let py = -100;
+    let vx = 0;
+    let vy = 0;
+    let lastMove = 0;
+    let target: Element | null = null;
+    let mode = "idle";
+    let arrive = 0;
+    let raf = 0;
 
-    const setMode = (next: typeof mode) => {
-      if (next === mode) return;
-      mode = next;
-      gsap.to(r, {
-        scale: next === "link" ? 1.7 : next === "text" ? 0.4 : 1,
-        backgroundColor: next === "link" ? "rgba(185,242,107,0.10)" : "rgba(185,242,107,0)",
-        borderColor: next === "link" ? "rgba(185,242,107,0.9)" : "rgba(185,242,107,0.45)",
-        opacity: next === "text" ? 0 : 1,
-        duration: 0.35,
-        ease: "mh-out",
-      });
-      gsap.to(d, { opacity: next === "idle" ? 1 : 0, duration: 0.2 });
+    const place = (el: HTMLElement, x: number, y: number, extra = "") => {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) ${extra}`;
+    };
+
+    const read = (el: Element | null) => {
+      const native = el?.closest(NATIVE);
+      const next = native ? null : (el?.closest(TARGET) ?? null);
+      mode = native ? "native" : next ? "target" : el?.closest(PROSE) ? "text" : "idle";
+      const text = native ? "" : labelFor(el);
+      if (label.textContent !== text) label.textContent = text;
+      if (next !== target) {
+        target = next;
+        arrive = 0;
+      }
     };
 
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      if (!visible) {
-        visible = true;
-        gsap.set([r, d], { x: e.clientX, y: e.clientY });
-        gsap.to(r, { opacity: mode === "text" ? 0 : 1, duration: 0.3 });
-        gsap.to(d, { opacity: mode === "idle" ? 1 : 0, duration: 0.3 });
+      if (mx < 0) {
+        px = e.clientX;
+        py = e.clientY;
       }
-      ringX(e.clientX);
-      ringY(e.clientY);
-      dotX(e.clientX);
-      dotY(e.clientY);
+      mx = e.clientX;
+      my = e.clientY;
+      lastMove = performance.now();
+      html.classList.add("has-cursor");
+      box.dataset.visible = "true";
+      read(e.target as Element);
     };
-    const over = (e: PointerEvent) => {
-      const t = e.target as Element | null;
-      if (!t?.closest) return;
-      if (t.closest(TEXT_INPUT)) setMode("text");
-      else if (t.closest(INTERACTIVE)) setMode("link");
-      else setMode("idle");
+    // The page moves under a resting pointer: look again at what is there.
+    const rescan = () => {
+      if (mx >= 0) read(document.elementFromPoint(mx, my));
     };
-    const down = () => gsap.to(r, { scale: mode === "link" ? 1.45 : 0.8, duration: 0.15 });
-    const up = () => gsap.to(r, { scale: mode === "link" ? 1.7 : 1, duration: 0.35, ease: "mh-out" });
-    const leave = () => {
-      visible = false;
-      gsap.to([r, d], { opacity: 0, duration: 0.25 });
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") box.dataset.visible = "false";
+    };
+    const down = () => (box.dataset.down = "true");
+    const up = () => {
+      box.dataset.down = "false";
+      window.setTimeout(rescan, 60);
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      vx += (mx - px - vx) * 0.25;
+      vy += (my - py - vy) * 0.25;
+      px = mx;
+      py = my;
+      arrive += (1 - arrive) * 0.28;
+
+      if (target && !target.isConnected) rescan();
+      const r = target?.getBoundingClientRect();
+      const bracket = !!r && r.height <= MAX_BRACKET && r.width > 0;
+      box.dataset.mode = mode;
+      box.dataset.bracket = String(bracket);
+      box.dataset.idle = String(now - lastMove > 450);
+
+      const sx = 1 + Math.min(Math.abs(vx) / 22, 2);
+      const sy = 1 + Math.min(Math.abs(vy) / 45, 0.7);
+      place(caret, mx - 5, my - 10, target ? "scale(0.45)" : `scale(${sx}, ${sy})`);
+      place(ibeam, mx - 5, my - 12);
+      if (r && bracket) {
+        const spread = (1 - arrive) * 10;
+        left.style.height = right.style.height = `${r.height + 10}px`;
+        place(left, r.left - 11 - spread, r.top - 5);
+        place(right, r.right + 3 + spread, r.top - 5);
+      }
+      if (label.textContent) {
+        const x = mx + 14 + label.offsetWidth > window.innerWidth - 4 ? mx - 14 - label.offsetWidth : mx + 14;
+        place(label, x, my + 16);
+      }
     };
 
     window.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerover", over, { passive: true });
+    window.addEventListener("scroll", rescan, { passive: true });
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
-    document.documentElement.addEventListener("pointerleave", leave);
+    html.addEventListener("pointerleave", leave);
+    raf = requestAnimationFrame(frame);
 
     return () => {
+      cancelAnimationFrame(raf);
       html.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerover", over);
+      window.removeEventListener("scroll", rescan);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      gsap.killTweensOf([r, d]);
+      html.removeEventListener("pointerleave", leave);
     };
-  }, [enabled, inLab]);
+  }, [enabled]);
 
-  if (!enabled || inLab) return null;
+  if (!enabled) return null;
 
   return (
-    <>
-      <div
-        ref={ring}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-(--z-cursor) size-9 rounded-full border border-accent/45"
-      />
-      <div
-        ref={dot}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-(--z-cursor) size-1.5 rounded-full bg-accent"
-      />
-    </>
+    <div ref={root} aria-hidden="true" className="cur" data-visible="false" data-mode="idle">
+      <i data-part="caret" className="cur-caret">
+        <i />
+      </i>
+      <i data-part="ibeam" className="cur-ibeam" />
+      <i data-part="left" className="cur-bracket cur-bracket--l" />
+      <i data-part="right" className="cur-bracket cur-bracket--r" />
+      <span data-part="label" className="cur-label" />
+    </div>
   );
 }

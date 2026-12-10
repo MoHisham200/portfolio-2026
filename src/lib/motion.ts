@@ -89,7 +89,7 @@ export function scheduleMotion() {
 
 /**
  * Run `cb` with the runtime: synchronously when it is already loaded (so a page
- * mounted under the route curtain is set up before its first paint), otherwise
+ * mounted during a page transition is set up before its first paint), otherwise
  * once it arrives. Returns a cancel function.
  */
 export function onMotion(cb: (m: Motion) => void): () => void {

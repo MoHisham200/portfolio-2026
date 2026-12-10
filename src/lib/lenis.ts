@@ -17,6 +17,12 @@ export function getLenis(): Lenis | null {
 /** Scroll to a position/element with Lenis when available, natively otherwise. */
 export function scrollToTarget(target: number | string | HTMLElement, immediate = false) {
   if (instance) {
+    // A jump has to end any glide still running, or it drags the page back. Lenis
+    // ignores a jump to where it thinks it already is, so reset it first.
+    if (immediate && !instance.isStopped) {
+      instance.stop();
+      instance.start();
+    }
     instance.scrollTo(target, { immediate, force: true });
     return;
   }

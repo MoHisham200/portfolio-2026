@@ -4,7 +4,10 @@ import "./globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import TransitionProvider from "@/components/transition/TransitionProvider";
 import IntroLoader, { introHeadScript } from "@/components/transition/IntroLoader";
-import FieldBackground from "@/components/background/FieldBackground";
+import SceneEngine from "@/components/background/SceneEngine";
+import HoverSystem from "@/components/providers/HoverSystem";
+import Toaster from "@/components/ui/Toaster";
+import { platformLabel, projects } from "@/lib/work";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Cursor from "@/components/cursor/Cursor";
@@ -52,6 +55,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// What the command palette searches: names and a few facts, nothing else.
+const paletteProjects = projects.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  ...(p.nameAr ? { nameAr: p.nameAr } : {}),
+  platform: platformLabel(p),
+  industry: p.industry,
+  country: p.country,
+}));
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -67,16 +80,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <FieldBackground />
         <SmoothScroll>
           <TransitionProvider>
-            <Header />
+            <Header projects={paletteProjects} />
             <main id="main" tabIndex={-1} data-page className="relative outline-none">
               {children}
             </main>
             <Footer />
           </TransitionProvider>
         </SmoothScroll>
+        <SceneEngine />
+        <HoverSystem />
+        <Toaster />
         <IntroLoader />
         <Cursor />
       </body>

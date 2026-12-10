@@ -1,0 +1,171 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
+import { onSettled } from "@/lib/idle";
+import { newState, scenes, type SceneName, type SceneState } from "./scenes";
+
+/*
+ * One engine for every background. A section asks for a scene with
+ * data-scene="field | grid-calm | rain | wave | blueprint", and for pointer
+ * reaction with data-pointer. The engine gives each section that is on screen a
+ * screen-sized canvas that sticks inside it, picks the one covering most of the
+ * view as active and cross-fades the others down.
+ *
+ * - One rAF loop for all of them; nothing off screen is drawn or even allocated.
+ * - Mobile and low-end: wider grids, 30fps, canvas capped at 1.5x.
+ * - Reduced motion: one still frame per section.
+ */
+
+type Layer = {
+  section: HTMLElement;
+  scene: SceneName;
+  host: HTMLDivElement | null;
+  canvas: HTMLCanvasElement | null;
+  state: SceneState;
+  visible: number;
+  drawnAt: number;
+};
+
+export default function SceneEngine() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const fine = window.matchMedia(FINE_POINTER_QUERY).matches;
+    const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const rich = fine && (nav.hardwareConcurrency ?? 8) > 4 && (nav.deviceMemory ?? 8) > 4;
+    const interval = rich ? 0 : 1000 / 30;
+
+    const layers = new Map<HTMLElement, Layer>();
+    const pointer = { x: 0, y: 0, moved: -Infinity };
+    let font = "12px ui-monospace, monospace";
+    let active: Layer | null = null;
+    let raf = 0;
+    let last = 0;
+    let observer: IntersectionObserver | null = null;
+
+    const mount = (layer: Layer) => {
+      if (layer.host) return;
+      const host = document.createElement("div");
+      host.className = "scene";
+      host.setAttribute("aria-hidden", "true");
+      const canvas = document.createElement("canvas");
+      host.append(canvas);
+      layer.section.append(host);
+      layer.host = host;
+      layer.canvas = canvas;
+      layer.drawnAt = -1;
+    };
+    const unmount = (layer: Layer) => {
+      layer.host?.remove();
+      layer.host = layer.canvas = null;
+    };
+
+    const paint = (layer: Layer, now: number) => {
+      const { canvas, section } = layer;
+      if (!canvas) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const resized = canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr);
+      const rect = canvas.getBoundingClientRect();
+      const scroll = window.innerHeight - section.getBoundingClientRect().top;
+      const spec = scenes[layer.scene];
+
+      // Still scenes redraw only when their box (or, for the wave, the scroll) changes.
+      const stamp = spec.scrollOnly ? Math.round(scroll) : 0;
+      if (!resized && (reduced || !spec.animates || spec.scrollOnly) && layer.drawnAt === stamp) return;
+      layer.drawnAt = stamp;
+
+      if (resized) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d")!;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const reacts = fine && !reduced && "pointer" in section.dataset && now - pointer.moved < 2500;
+      const x = pointer.x - rect.left;
+      const y = pointer.y - rect.top;
+      spec.paint({
+        ctx,
+        w,
+        h,
+        t: reduced ? 0 : now / 1000,
+        scroll: reduced ? 0 : scroll,
+        rich,
+        font,
+        pointer: reacts && x >= 0 && x <= w && y >= 0 && y <= h ? { x, y } : null,
+        state: layer.state,
+      });
+    };
+
+    const pick = () => {
+      let best: Layer | null = null;
+      for (const l of layers.values()) if (l.visible > (best?.visible ?? 0)) best = l;
+      active = best;
+      for (const l of layers.values()) if (l.host) l.host.dataset.active = String(l === active);
+    };
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (interval && now - last < interval) return;
+      last = now;
+      for (const layer of layers.values()) {
+        if (!layer.host) continue;
+        // A stacked layer that is almost fully covered is not worth a frame.
+        if (layer.section.closest("[data-covered]")) continue;
+        paint(layer, now);
+      }
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.moved = performance.now();
+    };
+
+    const cancel = onSettled(() => {
+      const code = getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains").trim();
+      if (code) font = `500 12px ${code}, ui-monospace, monospace`;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const layer = layers.get(entry.target as HTMLElement);
+            if (!layer) continue;
+            layer.visible = entry.isIntersecting ? entry.intersectionRect.height : 0;
+            if (entry.isIntersecting) mount(layer);
+            else unmount(layer);
+          }
+          pick();
+        },
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+      );
+
+      for (const section of document.querySelectorAll<HTMLElement>("[data-scene]")) {
+        const scene = section.dataset.scene as SceneName;
+        if (!scenes[scene]) continue;
+        layers.set(section, { section, scene, host: null, canvas: null, state: newState(), visible: 0, drawnAt: -1 });
+        observer.observe(section);
+      }
+      window.addEventListener("pointermove", onPointer, { passive: true });
+      raf = requestAnimationFrame(frame);
+    });
+
+    return () => {
+      cancel();
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      for (const layer of layers.values()) unmount(layer);
+    };
+  }, [pathname]);
+
+  return null;
+}

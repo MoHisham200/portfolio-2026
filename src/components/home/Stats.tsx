@@ -58,7 +58,7 @@ export default function Stats() {
   );
 
   return (
-    <section ref={root} aria-label="In numbers" className="py-(--section-y)">
+    <section ref={root} data-scene="wave" aria-label="In numbers" className="py-(--section-y)">
       <Container>
         <h2 className="max-w-[24ch] text-4xl">
           Stores for brands in Saudi Arabia, Egypt and across the Gulf.

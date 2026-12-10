@@ -4,6 +4,10 @@ import { useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import Container from "@/components/ui/Container";
 import CairoClock from "./CairoClock";
+import Button from "@/components/ui/Button";
+import CopyEmail from "@/components/ui/CopyEmail";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
+import { Copy, Search } from "@/components/icons/ui";
 import { loadMotion, onMotion, prefersReducedMotion } from "@/lib/motion";
 import { lockScroll } from "@/lib/lenis";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
@@ -12,6 +16,8 @@ import { isActivePath, nav, site, socials } from "@/lib/site";
 type Props = {
   open: boolean;
   onClose: () => void;
+  /** Opens the command palette (closing this first). */
+  onSearch: () => void;
   /** The header's menu button: part of the focus loop, and where focus returns on close. */
   toggleRef: RefObject<HTMLButtonElement | null>;
 };
@@ -19,13 +25,13 @@ type Props = {
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Full-screen mobile menu under the header bar. Opens with a curtain wipe and
- * staggered link rise; closes on Esc, on a link, or on the menu button.
+ * Full-screen mobile menu under the header bar. Opens with a wipe and a staggered
+ * rise of the links; closes on Esc, on a link, or on the menu button.
  * While open: focus is trapped in [menu button + menu], the page behind is inert,
  * and on close focus goes back to the menu button.
  * Before the motion runtime has arrived it simply opens and closes, unanimated.
  */
-export default function MobileMenu({ open, onClose, toggleRef }: Props) {
+export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { navigate } = usePageTransition();
@@ -157,7 +163,7 @@ export default function MobileMenu({ open, onClose, toggleRef }: Props) {
 
   const go = (href: string) => {
     onClose();
-    // Let the menu start closing before the page curtain rises.
+    // Let the menu start closing before the next page slides in.
     window.setTimeout(() => navigate(href), 180);
   };
 
@@ -170,7 +176,7 @@ export default function MobileMenu({ open, onClose, toggleRef }: Props) {
       aria-label="Menu"
       aria-hidden={!open}
       inert={!open}
-      className="invisible fixed inset-0 z-(--z-menu) flex flex-col bg-bg/97 pt-28 pb-8 backdrop-blur-xl md:hidden"
+      className="invisible fixed inset-0 z-(--z-menu) flex flex-col bg-bg pt-24 pb-8 md:hidden"
       style={{ clipPath: "inset(0% 0% 100% 0%)" }}
       data-lenis-prevent
     >
@@ -189,15 +195,14 @@ export default function MobileMenu({ open, onClose, toggleRef }: Props) {
                       e.preventDefault();
                       go(item.href);
                     }}
-                    className={`flex items-center gap-4 py-1 font-display text-4xl font-bold tracking-[-0.02em] ${
+                    className={`flex items-baseline justify-between gap-4 border-b border-line py-3 font-display text-5xl font-bold tracking-[-0.025em] ${
                       active ? "text-text" : "text-muted"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`size-2.5 bg-accent ${active ? "opacity-100" : "opacity-0"}`}
-                    />
                     {item.label}
+                    <span aria-hidden="true" className={`font-mono text-xs font-normal tracking-normal ${active ? "text-accent" : "text-subtle"}`}>
+                      {item.href === "/" ? "~" : `~${item.href}`}
+                    </span>
                   </a>
                 </li>
               );
@@ -205,30 +210,42 @@ export default function MobileMenu({ open, onClose, toggleRef }: Props) {
           </ul>
         </nav>
 
-        <div className="flex flex-col gap-6 border-t border-line pt-6">
-          <a
-            data-menu-meta
-            href={`mailto:${site.email}`}
-            className="min-h-11 break-all font-mono text-base text-text"
-          >
-            {site.email}
-          </a>
-          <ul data-menu-meta className="flex flex-wrap gap-x-5 gap-y-1">
+        <div className="flex flex-col gap-5">
+          <div data-menu-meta className="flex flex-wrap gap-3">
+            <Button
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                go("/contact");
+              }}
+            >
+              Start a project
+            </Button>
+            <Button variant="ghost" onClick={onSearch}>
+              <Search className="mr-2 inline size-4" />
+              Find a project
+            </Button>
+          </div>
+          <ul data-menu-meta className="flex gap-1">
             {socials.map((s) => (
               <li key={s.label}>
                 <a
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-11 items-center text-sm text-muted active:text-text"
+                  className="group flex size-11 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--line-strong)]"
                 >
-                  <span className="link-draw">{s.label}</span>
+                  <BrandIcon name={brandFor(s.label)!} label={s.label} />
                 </a>
               </li>
             ))}
           </ul>
+          <CopyEmail className="flex min-h-11 items-center gap-3 text-left font-mono text-base break-all text-text">
+            {site.email}
+            <Copy className="size-4 text-subtle" />
+          </CopyEmail>
           <p data-menu-meta className="text-sm text-subtle">
-            Cairo <CairoClock className="text-muted" />
+            Cairo <CairoClock className="text-muted" />, replies within 24h
           </p>
         </div>
       </Container>

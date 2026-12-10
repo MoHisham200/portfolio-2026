@@ -1,22 +1,19 @@
 /*
- * Builds the three photo candidates for /lab from the originals in raw/ (read only).
- * Run scripts/cutout.mts first.
+ * Builds the site's photographs from the originals in raw/ (read only): full
+ * colour, the red studio curtain graded to a deep wine. Run scripts/cutout.mts
+ * first (the matte tells person from background).
  *
- *   node scripts/lab-photos.mts
- *
- *   <id>-natural.webp  full colour, red studio curtain graded to deep wine
- *   <id>-cutout.webp   transparent background, lime rim light on the right edge
- *   <id>-frame.webp    the crop as shot, no grade
+ *   npm run photos
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { shots, rawPath, type Shot } from "./lib/photo-shots.mts";
 
-const OUT = "public/lab";
+const OUT = "public/images/me";
+const NAME: Record<Shot["id"], string> = { hero: "hero", about: "about-main", talk: "about-talk", contact: "contact" };
 const MAX_W = 1400;
 const GROUND = [11, 12, 11];
 const WINE = [66, 14, 24];
-const LIME = [185, 242, 107];
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const smooth = (a: number, b: number, v: number) => {
@@ -52,9 +49,9 @@ const alphaOf = async (shot: Shot, w: number, h: number) => {
   return Buffer.from(matte.map((a) => Math.round(255 * smooth(0.32, 0.88, a / 255))));
 };
 
-const save = async (name: string, pixels: Buffer, w: number, h: number, channels: 3 | 4) => {
-  const img = sharp(pixels, { raw: { width: w, height: h, channels } }).sharpen({ sigma: 0.7, m1: 0.4, m2: 1.4 });
-  await writeFile(`${OUT}/${name}.webp`, await img.webp({ quality: 92, alphaQuality: 100, effort: 6 }).toBuffer());
+const save = async (name: string, pixels: Buffer, w: number, h: number) => {
+  const img = sharp(pixels, { raw: { width: w, height: h, channels: 3 } }).sharpen({ sigma: 0.7, m1: 0.4, m2: 1.4 });
+  await writeFile(`${OUT}/${name}.webp`, await img.webp({ quality: 92, effort: 6 }).toBuffer());
   console.log(`${name}.webp ${w}×${h}`);
 };
 
@@ -64,15 +61,11 @@ const despill = (r: number, g: number) => (r > g * 1.75 ? g * 1.75 + (r - g * 1.
 const lift = (v: number) => 255 * Math.pow(v / 255, 0.9);
 
 await mkdir(OUT, { recursive: true });
-const dims: Record<string, { w: number; h: number }> = {};
 
 for (const shot of shots) {
   const { data, info } = await rgb(rawPath(shot), shot);
   const { width: w, height: h } = info;
-  dims[shot.id] = { w, h };
   const alpha = await alphaOf(shot, w, h);
-
-  await save(`${shot.id}-frame`, data, w, h, 3);
 
   // Natural colour
   const natural = Buffer.from(data);
@@ -99,26 +92,5 @@ for (const shot of shots) {
       for (let k = 0; k < 3; k++) natural[i + k] = clamp(out[k] + (GROUND[k] - out[k]) * floor);
     }
   }
-  await save(`${shot.id}-natural`, natural, w, h, 3);
-
-  // Cut-out with a rim light: where the person is, but a few pixels to the right they are not.
-  const soft = await sharp(alpha, { raw: { width: w, height: h, channels: 1 } }).blur(Math.max(1, w / 360)).toColourspace("b-w").raw().toBuffer();
-  const shift = Math.round(w / 230);
-  const cut = Buffer.alloc(w * h * 4);
-  for (let y = 0; y < h; y++) {
-    const floor = smooth(0.82, 1, y / h);
-    for (let x = 0; x < w; x++) {
-      const p = y * w + x;
-      const i = p * 3;
-      const a = alpha[p] / 255;
-      const outside = 1 - soft[y * w + Math.min(w - 1, x + shift)] / 255;
-      const rim = a * outside * 0.55;
-      const fg = [lift(despill(data[i], data[i + 1])), lift(data[i + 1]), lift(data[i + 2])];
-      for (let k = 0; k < 3; k++) cut[p * 4 + k] = clamp(255 - (255 - fg[k]) * (1 - (LIME[k] / 255) * rim));
-      cut[p * 4 + 3] = clamp(alpha[p] * (1 - floor));
-    }
-  }
-  await save(`${shot.id}-cutout`, cut, w, h, 4);
+  await save(NAME[shot.id], natural, w, h);
 }
-
-await writeFile(`${OUT}/photos.json`, JSON.stringify(dims, null, 2) + "\n");

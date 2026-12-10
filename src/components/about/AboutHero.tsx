@@ -1,5 +1,4 @@
 import Button from "@/components/ui/Button";
-import Magnetic from "@/components/ui/Magnetic";
 import Container from "@/components/ui/Container";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
@@ -12,20 +11,39 @@ const facts = [
   { k: "Now", v: "WordPress Developer at Moharb" },
 ];
 
+const sections = [
+  { id: "story", label: "Story" },
+  { id: "experience", label: "Experience" },
+  { id: "toolkit", label: "Toolkit" },
+  { id: "how", label: "How I work" },
+];
+
 export default function AboutHero() {
   return (
-    <section className="relative pt-32 pb-(--section-y) md:pt-40">
+    <section data-scene="blueprint" className="pt-32 pb-(--section-y) md:pt-40">
       <Container>
         <SplitReveal as="h1" className="max-w-[15ch] text-display">
           Developer by degree. Store builder by trade.
         </SplitReveal>
+        <nav aria-label="On this page" className="mt-6">
+          <ul className="flex flex-wrap gap-x-5 text-sm text-muted">
+            {sections.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="flex min-h-10 items-center hover:text-text">
+                  <span className="link-draw">{s.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-6">
+        <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:gap-6">
           <div className="md:col-span-5">
             <Portrait
               hero
               src={aboutMain}
               alt="Mohamed Hisham, standing with his hands behind his back"
+              caption="WordPress Developer at Moharb"
               sizes="(min-width: 1440px) 570px, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
               position="50% 25%"
               className="aspect-[4/5] w-full"
@@ -45,11 +63,9 @@ export default function AboutHero() {
               ))}
             </dl>
             <div data-hero-item>
-              <Magnetic>
-                <Button href="/contact" arrow>
-                  Work with me
-                </Button>
-              </Magnetic>
+              <Button href="/contact" arrow>
+                Work with me
+              </Button>
             </div>
           </HeroIntro>
         </div>

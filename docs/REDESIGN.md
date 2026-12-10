@@ -157,12 +157,8 @@ Touch screens get the resting state of each scene; reduced motion gets one still
 - **Header:** drop the pill. A full-width editor-style bar: logo, the four pages as file tabs (the open one is marked), current path, one action. On phones, a bottom bar in thumb reach that opens a command palette.
 - **Footer:** a `git log` of the way out: contact lines you can copy, social marks, Cairo time, a one-row pixel field. The big closing statement stays on Home only.
 
-## 8. Picks pending (`/lab`)
+## 8. Picks (R2)
 
-Cursor, page transition and photo treatment, three live candidates each, at `/lab` on the dev server only.
+Built: **Cursor A (Caret)**, **Transition C (Layer lift)**, **Photos A (Natural colour)**. The pick line was left empty and the choice delegated ("what suits the theme"). The `/lab` page and its candidates are deleted.
 
-- **Cursor:** A Caret recommended. It is the logo's own language and stays legible; B is striking but noisy on a client-facing portfolio; C is the most common.
-- **Transition:** C Layer lift recommended. It matches the layering you referenced and carries a project card into its page. A is the most "developer" but a build log wears thin on the tenth view.
-- **Photos:** A Natural colour recommended. It is the only one that works on all four photos. B looks strong on the studio shots but loses the talk screen and softens hair; C adds a window frame that competes with the face.
-
-After the picks: build the chosen ones into the site, delete `src/app/lab`, `src/components/lab`, `public/lab` and the `inLab` check in `Cursor.tsx`.
+Where R2's brief differs from sections 6 and 7 above, the brief won: the header is a bar that becomes a glass pill, and the footer keeps its closing statement on every page but Contact. `docs/DESIGN.md` describes what is built.

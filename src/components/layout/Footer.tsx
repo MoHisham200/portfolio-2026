@@ -1,87 +1,112 @@
 import Container from "@/components/ui/Container";
+import CopyEmail from "@/components/ui/CopyEmail";
+import TransitionLink from "@/components/transition/TransitionLink";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
+import { Copy, External } from "@/components/icons/ui";
 import BackToTop from "./BackToTop";
 import CairoClock from "./CairoClock";
 import FooterStatement from "./FooterStatement";
+import Wordmark from "./Wordmark";
 import Year from "./Year";
-import { site, socials } from "@/lib/site";
+import { nav, site, socials } from "@/lib/site";
+import { filters } from "@/lib/work";
 
-function ExternalArrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="size-3.5 opacity-50 transition-[transform,opacity] duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <path d="M5 11l6-6M6 5h5v5" strokeLinecap="square" />
-    </svg>
-  );
+const REPO = "https://github.com/MoHisham200/portfolio-2026";
+const platforms = filters.filter((f) => f.id !== "all");
+const rowClass = "group flex min-h-10 items-center gap-3 text-muted transition-colors duration-200 hover:text-text";
+
+function Heading({ children }: { children: string }) {
+  return <h3 className="mb-3 font-sans text-sm font-semibold tracking-normal text-text">{children}</h3>;
 }
 
 export default function Footer() {
-  const whatsapp = socials.find((s) => s.label === "WhatsApp")!;
-  const elsewhere = socials.filter((s) => s.label !== "WhatsApp");
-
   return (
-    <footer className="relative border-t border-line bg-surface-1">
-      <Container className="pt-(--section-y) pb-8">
-        <FooterStatement />
+    <footer className="relative">
+      <FooterStatement />
 
-        {/* Details */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col gap-3">
-            <h3 className="font-mono text-xs font-normal tracking-normal text-subtle">Email</h3>
-            <a
-              href={`mailto:${site.email}`}
-              className="group inline-flex min-h-11 items-center gap-2 break-all text-lg text-text"
-            >
-              <span className="link-draw [--link-line:var(--accent)]">{site.email}</span>
-            </a>
+      <div className="rounded-t-[clamp(1.25rem,3vw,2.5rem)] border-t border-line bg-surface-1">
+        <Container className="pt-[clamp(3rem,6vw,5rem)] pb-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12">
+            <nav aria-label="Footer" className="lg:col-span-2">
+              <Heading>Pages</Heading>
+              <ul>
+                {nav.map((n) => (
+                  <li key={n.href}>
+                    <TransitionLink href={n.href} className={rowClass}>
+                      <span className="link-draw">{n.label}</span>
+                    </TransitionLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Work by platform" className="lg:col-span-3">
+              <Heading>Work by platform</Heading>
+              <ul>
+                {platforms.map((p) => (
+                  <li key={p.id}>
+                    <TransitionLink href={`/work?platform=${p.id}#projects`} className={rowClass}>
+                      <BrandIcon name={brandFor(p.label)!} className="size-4" />
+                      <span className="link-draw">{p.label}</span>
+                      <span className="font-mono text-xs text-subtle tabular-nums">{p.count}</span>
+                    </TransitionLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="col-span-2 lg:col-span-4">
+              <Heading>Contact</Heading>
+              <CopyEmail className="group flex min-h-11 max-w-full items-center gap-3 text-left text-lg break-all">
+                <span className="link-draw [--link-line:var(--accent)]">{site.email}</span>
+                <Copy className="size-4 text-subtle group-hover:text-accent" />
+              </CopyEmail>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor={`${s.label} ↗`}
+                      className="group flex size-11 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--line-strong)]"
+                    >
+                      <BrandIcon name={brandFor(s.label)!} label={s.label} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="col-span-2 lg:col-span-3">
+              <Heading>Cairo, right now</Heading>
+              <p className="font-display text-4xl leading-none font-bold">
+                <CairoClock />
+              </p>
+              <p className="mt-3 text-muted">GMT+2, replies within 24h</p>
+              <p className="text-muted">Based in Egypt, working remote</p>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-mono text-xs font-normal tracking-normal text-subtle">Elsewhere</h3>
-            <ul className="flex flex-col">
-              {[whatsapp, ...elsewhere].map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex min-h-11 items-center gap-1.5 text-muted transition-colors duration-200 hover:text-text"
-                  >
-                    <span className="link-draw">{s.label}</span>
-                    <ExternalArrow />
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-[clamp(3rem,6vw,5rem)]">
+            <Wordmark />
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-mono text-xs font-normal tracking-normal text-subtle">Local time</h3>
-            <p className="flex min-h-11 items-center gap-3 text-lg">
-              <CairoClock />
-              <span className="text-sm text-muted">Cairo, GMT+2</span>
+          <div className="mt-6 flex flex-col gap-x-8 gap-y-2 border-t border-line pt-4 text-sm text-subtle md:flex-row md:items-center">
+            <p>
+              © <Year /> {site.name}
             </p>
-            <p className="text-sm text-muted">Based in Egypt, working remote.</p>
-          </div>
-
-          <div className="flex flex-col gap-3 lg:items-end">
-            <h3 className="font-mono text-xs font-normal tracking-normal text-subtle">Page</h3>
+            <p className="font-mono text-xs md:mr-auto">
+              built with Next.js · GSAP · Lenis<span className="max-sm:hidden"> —</span>{" "}
+              <a href={REPO} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1 py-2 text-muted hover:text-text max-sm:flex">
+                <span className="link-draw">view source</span>
+                <External className="size-3" />
+              </a>
+            </p>
             <BackToTop />
           </div>
-        </div>
-
-        <div className="flex flex-col gap-2 border-t border-line pt-6 text-sm text-subtle sm:flex-row sm:justify-between">
-          <p>
-            © <Year /> {site.name}
-          </p>
-          <p className="font-mono text-xs">Built with Next.js, GSAP and Lenis</p>
-        </div>
-      </Container>
+        </Container>
+      </div>
     </footer>
   );
 }

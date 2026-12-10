@@ -1,6 +1,6 @@
 /*
  * Removes the background from the portraits in raw/ (read only) and writes
- * full-resolution PNG cut-outs to .cache/cutouts/ for scripts/lab-photos.mts.
+ * full-resolution PNG cut-outs to .cache/cutouts/ for scripts/photos.mts.
  *
  *   node scripts/cutout.mts
  *
@@ -14,7 +14,7 @@ import { shots, rawPath } from "./lib/photo-shots.mts";
 const out = ".cache/cutouts";
 await mkdir(out, { recursive: true });
 
-for (const shot of shots.filter((s) => s.cutout)) {
+for (const shot of shots) {
   const input = new Blob([await readFile(rawPath(shot))], { type: "image/jpeg" });
   const result = await removeBackground(input, { model: "medium", output: { format: "image/png" } });
   await writeFile(`${out}/${shot.id}.png`, Buffer.from(await result.arrayBuffer()));

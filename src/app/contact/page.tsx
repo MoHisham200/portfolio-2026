@@ -20,7 +20,7 @@ export default function ContactPage() {
         <ContactHero />
       </StackUnder>
       <StackOver>
-        <section aria-label="Ways to reach me" className="py-(--section-y)">
+        <section id="brief" data-scene="grid-calm" aria-label="Ways to reach me" className="py-(--section-y)">
           <Container className="grid gap-14 lg:grid-cols-12 lg:gap-6">
             <div className="flex flex-col gap-6 lg:col-span-4">
               <h2 className="text-2xl">Reach me directly.</h2>

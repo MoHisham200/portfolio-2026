@@ -7,7 +7,7 @@ import { isCovered, onPageReady } from "@/lib/page-events";
 /**
  * Supporting hero lines ([data-hero-item]) settle in right behind the headline
  * reveal: a short rise from an already-legible state, never from nothing.
- * Only while the page is covered (intro / route curtain); otherwise they stay as
+ * Only while the page is covered (intro / page transition); otherwise they stay as
  * rendered. Reduced motion: shown as they are.
  */
 export default function HeroIntro({

@@ -20,8 +20,8 @@ type SplitRevealProps = {
  * Masked line/word reveal with GSAP SplitText. Re-splits on resize and font load
  * (autoSplit). Never hides text that is already showing: the motion runtime loads
  * after the first paint, so
- * - trigger "load" plays only when the page is covered (the intro or the route
- *   curtain), right as the cover lifts;
+ * - trigger "load" plays only when the page is covered (the intro or a
+ *   page transition), right as the cover lifts;
  * - trigger "scroll" plays only for text that is still below the fold.
  * In every other case the text simply stays as rendered.
  * Reduced motion: the text is simply shown, never hidden.

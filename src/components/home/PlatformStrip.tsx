@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 
 const platforms = [
   "Salla",
@@ -18,11 +19,11 @@ function Row({ hidden = false }: { hidden?: boolean }) {
   return (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {platforms.map((p) => (
-        <li key={p} className="flex items-center">
-          <span className="px-[clamp(1.25rem,3vw,2.75rem)] font-mono text-[clamp(1.125rem,0.9rem+1vw,1.75rem)] tracking-tight text-muted transition-colors duration-200 hover:text-text">
+        <li key={p} className="group flex items-center gap-3 px-[clamp(1.25rem,3vw,2.75rem)] py-2">
+          <BrandIcon name={brandFor(p)!} className="size-[clamp(1.5rem,1.2rem+1vw,2.25rem)]" />
+          <span className="font-mono text-[clamp(1.125rem,0.9rem+1vw,1.75rem)] tracking-tight text-muted transition-colors duration-200 group-hover:text-text">
             {p}
           </span>
-          <span aria-hidden="true" className="size-1.5 bg-accent/70" />
         </li>
       ))}
     </ul>

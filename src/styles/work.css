@@ -22,25 +22,8 @@
       radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, var(--brand-2-lit) 14%, transparent), transparent 60%),
       var(--surface-2);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-lit) 22%, var(--line));
-    transition: box-shadow var(--dur-base) var(--ease-out-soft);
+    --rim: var(--brand-lit);
   }
-  .work-card__media::after {
-    /* Brighter rim on hover, faded in (opacity only). */
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-lit) 55%, transparent);
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out-soft);
-    pointer-events: none;
-    z-index: 3;
-  }
-  .work-card:hover .work-card__media::after,
-  .work-card:focus-within .work-card__media::after {
-    opacity: 1;
-  }
-
   /* Browser and phone frames. */
   .device-browser {
     position: absolute;
@@ -50,6 +33,9 @@
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.1),
       0 24px 48px -20px rgb(0 0 0 / 0.75);
+  }
+  .device-browser--static {
+    position: relative;
   }
   .device-browser__bar {
     display: flex;
@@ -92,16 +78,6 @@
     background: var(--surface-2);
   }
 
-  /* Parallax layers: moved by --px/--py (-1..1) from the pointer. */
-  .work-card [data-depth] {
-    transform: translate3d(
-      calc(var(--px, 0) * var(--depth-x, 0px)),
-      calc(var(--py, 0) * var(--depth-y, 0px)),
-      0
-    );
-    transition: transform 0.9s var(--ease-out);
-  }
-
   /* The full-page screenshot scrolls inside the browser on hover. */
   .work-card__scroll {
     position: absolute;
@@ -120,24 +96,6 @@
     transition:
       opacity var(--dur-base) var(--ease-out-soft),
       transform var(--scroll-dur, 6s) cubic-bezier(0.45, 0, 0.55, 1);
-  }
-
-  /* The "View" label follows the pointer inside the media. */
-  .work-card__view {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 4;
-    pointer-events: none;
-    opacity: 0;
-    transform: translate3d(var(--vx, 50%), var(--vy, 50%), 0) translate(-50%, -50%) scale(0.6);
-    transition:
-      opacity var(--dur-fast) var(--ease-out-soft),
-      transform 0.45s var(--ease-out);
-  }
-  .work-card[data-pointer] .work-card__view {
-    opacity: 1;
-    transform: translate3d(var(--vx, 50%), var(--vy, 50%), 0) translate(-50%, -50%) scale(1);
   }
 
   /* Filter tabs: lime indicator slides under the active tab. */
@@ -169,9 +127,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .work-card [data-depth],
-  .work-card__scroll,
-  .work-card__view {
+  .work-card__scroll {
     transition: none !important;
     transform: none !important;
   }

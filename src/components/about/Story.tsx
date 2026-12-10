@@ -4,7 +4,7 @@ import aboutTalk from "../../../public/images/me/about-talk.webp";
 
 export default function Story() {
   return (
-    <section aria-labelledby="story-title" className="py-(--section-y)">
+    <section id="story" data-scene="blueprint" aria-labelledby="story-title" className="py-(--section-y)">
       <Container className="grid gap-12 md:grid-cols-12 md:gap-6">
         <div className="flex flex-col gap-8 md:col-span-6 lg:col-span-5">
           <h2 id="story-title" className="max-w-[14ch] text-4xl">
@@ -32,6 +32,7 @@ export default function Story() {
           <Portrait
             src={aboutTalk}
             alt="Mohamed Hisham next to a screen showing his vibe coding talk at Moharb"
+            caption="Vibe coding with Claude Code, a talk at Moharb"
             sizes="(min-width: 1440px) 680px, (min-width: 768px) 48vw, calc(100vw - 2.5rem)"
             position="60% 40%"
             className="aspect-[4/5] w-full md:sticky md:top-28"

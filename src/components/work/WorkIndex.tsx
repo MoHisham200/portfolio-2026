@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import Container from "@/components/ui/Container";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
+import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
 import { getMotion, onMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
 import type { CardData } from "@/lib/work-card";
 import type { FilterId } from "@/lib/work";
@@ -63,12 +65,21 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
   const flip = useRef<FlipPlugin | null>(null);
   const pending = useRef<FlipState | null>(null);
 
-  // ?platform= on arrival (read after hydration; the server renders "All").
+  // ?platform= on arrival (read after hydration; the server renders "All"), and
+  // again when a link on this page (the footer) changes only the query.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("platform") as FilterId | null;
-    if (!q || q === "all" || !filters.some((f) => f.id === q)) return;
-    const id = requestAnimationFrame(() => setActive(q));
-    return () => cancelAnimationFrame(id);
+    let id = 0;
+    const read = () => {
+      const q = new URLSearchParams(window.location.search).get("platform") as FilterId | null;
+      const next = q && filters.some((f) => f.id === q) ? q : "all";
+      id = requestAnimationFrame(() => setActive(next));
+    };
+    read();
+    window.addEventListener(SEARCH_EVENT, read);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener(SEARCH_EVENT, read);
+    };
   }, [filters]);
 
   // Keep the lime indicator under the active tab.
@@ -151,7 +162,7 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
   let visibleIndex = 0;
 
   return (
-    <section aria-labelledby="index-title" className="pt-[clamp(3rem,8vw,6rem)] pb-(--section-y)">
+    <section id="projects" data-scene="rain" aria-labelledby="index-title" className="pt-[clamp(3rem,8vw,6rem)] pb-(--section-y)">
       <Container>
         <h2 id="index-title" className="sr-only">
           Projects
@@ -187,6 +198,7 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
                       on ? "bg-surface-3 text-text md:bg-transparent" : "text-muted hover:text-text"
                     }`}
                   >
+                    {brandFor(f.label) && <BrandIcon name={brandFor(f.label)!} className="size-4" />}
                     <span className="font-medium">{f.label}</span>
                     <span
                       className={`font-mono text-xs tabular-nums transition-colors duration-200 ${

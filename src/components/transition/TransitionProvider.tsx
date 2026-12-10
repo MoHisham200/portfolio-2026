@@ -1,37 +1,59 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getMotion, loadMotion, prefersReducedMotion } from "@/lib/motion";
+import { getMotion, prefersReducedMotion } from "@/lib/motion";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
 
-type TransitionContextValue = { navigate: (href: string) => void };
+/**
+ * - lift: page to page. The old page recedes, the next slides over it.
+ * - back: the reverse, when going up a level.
+ * - morph: lift, and the marked image travels into the new page.
+ * - swipe: project to next project, sideways.
+ */
+export type TransitionKind = "lift" | "back" | "morph" | "swipe";
+
+type Options = { kind?: TransitionKind; shared?: Element | null };
+
+type TransitionContextValue = { navigate: (href: string, options?: Options) => void };
 
 const TransitionContext = createContext<TransitionContextValue>({ navigate: () => {} });
 
 export const usePageTransition = () => useContext(TransitionContext);
 
+/** Sent when a same-page link changes only the query (the Work platform filter). */
+export const SEARCH_EVENT = "mh:search";
+
+const depth = (path: string) => (path === "/" ? 0 : path.split("/").length - 1);
+
+/** Scroll to an element on this page and mark it briefly, so the eye lands there. */
+export function jumpTo(hash: string): boolean {
+  const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  if (!el) return false;
+  scrollToTarget(el, prefersReducedMotion());
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
+  if (el.id === "main") return true; // the skip link: no wash over the whole page
+  el.removeAttribute("data-flash");
+  void el.offsetWidth; // restart the highlight if it is already running
+  el.setAttribute("data-flash", "");
+  window.setTimeout(() => el.removeAttribute("data-flash"), 1600);
+  return true;
+}
+
 /**
- * Route transitions: a calm curtain rises over the page (with the destination
- * path printed in mono), the route changes underneath, then the curtain lifts off
- * the top while the new page settles up into place.
- * Reduced motion, or before the motion runtime has arrived: plain instant navigation.
+ * Route transitions on the View Transitions API: the browser holds a picture of
+ * the old page while the router renders the new one, and CSS (transitions.css)
+ * moves the two. Without browser support, or under reduced motion, navigation is
+ * instant. Back/forward never animates and returns to the remembered scroll.
  */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const curtain = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
-  const pending = useRef(false);
   const busy = useRef(false);
+  const committed = useRef<(() => void) | null>(null);
+  const destination = useRef("");
   const firstPath = useRef(true);
   // Scroll memory per path, for back/forward (the browser's own restoration fights
   // Lenis and the sticky layers, so it is switched to manual).
@@ -54,120 +76,114 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     const onPop = () => {
       popping.current = true;
     };
+    // Plain in-page anchors (the skip link, section indexes).
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || !jumpTo(link.hash)) return;
+      e.preventDefault();
+      history.replaceState(history.state, "", link.hash);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("popstate", onPop);
+    document.addEventListener("click", onClick);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("popstate", onPop);
+      document.removeEventListener("click", onClick);
     };
   }, []);
 
   const navigate = useCallback(
-    (href: string) => {
+    (href: string, { kind, shared }: Options = {}) => {
       const target = new URL(href, window.location.href);
       if (target.pathname === window.location.pathname) {
-        if (target.hash) scrollToTarget(target.hash);
+        if (target.search !== window.location.search) {
+          history.replaceState(history.state, "", target);
+          window.dispatchEvent(new Event(SEARCH_EVENT));
+        }
+        if (target.hash) jumpTo(target.hash);
         else scrollToTarget(0);
         return;
       }
       if (busy.current) return;
 
-      const motion = getMotion();
-      if (prefersReducedMotion() || !curtain.current || !motion) {
-        if (!motion) loadMotion();
+      destination.current = target.hash;
+      if (prefersReducedMotion() || !document.startViewTransition) {
         router.push(href);
         return;
       }
-      const { gsap } = motion;
 
       busy.current = true;
-      pending.current = true;
       setCovering(true);
-      if (label.current) label.current.textContent = `~${target.pathname === "/" ? "/home" : target.pathname}`;
+      const html = document.documentElement;
+      const resolved = kind ?? (depth(target.pathname) < depth(window.location.pathname) ? "back" : "lift");
+      html.dataset.vt = resolved;
+      shared?.setAttribute("data-shared-source", "");
 
-      const page = document.querySelector<HTMLElement>("[data-page]");
-      gsap
-        .timeline({ onComplete: () => router.push(href) })
-        .set(curtain.current, { visibility: "visible" })
-        .fromTo(
-          curtain.current,
-          { clipPath: "inset(100% 0% 0% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "mh-in-out" },
-        )
-        .to(page, { y: -40, opacity: 0.4, duration: 0.7, ease: "mh-in-out" }, 0)
-        .fromTo(
-          label.current,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.4, ease: "mh-out" },
-          0.35,
-        );
+      const transition = document.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            committed.current = resolve;
+            router.push(href);
+          }),
+      );
+      // A route that takes too long (cold dev server, dead network) gets no animation.
+      const bail = window.setTimeout(() => {
+        if (!committed.current) return;
+        transition.skipTransition();
+        committed.current();
+        committed.current = null;
+      }, 3000);
+
+      // Entrance animations on the new page start while its sheet is still arriving.
+      transition.ready.then(() => window.setTimeout(() => setCovering(false), 360)).catch(() => {});
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          window.clearTimeout(bail);
+          shared?.removeAttribute("data-shared-source");
+          delete html.dataset.vt;
+          busy.current = false;
+          setCovering(false);
+        });
     },
     [router],
   );
 
-  // New route committed: reset scroll, refresh triggers, lift the curtain.
-  useEffect(() => {
+  // The new route is in the DOM: put it at the right scroll before it is shown.
+  useLayoutEffect(() => {
     currentPath.current = pathname;
     if (firstPath.current) {
       firstPath.current = false;
       return;
     }
     const lenis = getLenis();
-    if (!pending.current) {
-      // Back/forward (or a plain Link): no curtain. Measure the new page, then
-      // return to where this page was left (top if never visited).
-      const target = popping.current ? (positions.current.get(pathname) ?? 0) : 0;
+    const motion = getMotion();
+    const settle = (y: number) => {
+      lenis?.resize();
+      motion?.ScrollTrigger.refresh();
+      scrollToTarget(y, true);
+      motion?.ScrollTrigger.update();
+    };
+
+    if (popping.current) {
       const raf = requestAnimationFrame(() => {
-        const st = getMotion()?.ScrollTrigger;
-        lenis?.resize();
-        st?.refresh();
-        scrollToTarget(target, true);
-        st?.update();
+        settle(positions.current.get(pathname) ?? 0);
         popping.current = false;
       });
       return () => cancelAnimationFrame(raf);
     }
-    pending.current = false;
-    scrollToTarget(0, true);
-    // A curtain only rises once the runtime is loaded, so it is here.
-    const { gsap, ScrollTrigger } = getMotion()!;
 
-    const page = document.querySelector<HTMLElement>("[data-page]");
-    let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => {
-        lenis?.resize();
-        ScrollTrigger.refresh();
-        // Release the "covering" flag a beat before the curtain clears, so hero reveals start in view.
-        gsap
-          .timeline({
-            onComplete: () => {
-              busy.current = false;
-              gsap.set(curtain.current, { visibility: "hidden" });
-              gsap.set(page, { clearProps: "transform,opacity" });
-            },
-          })
-          .to(label.current, { opacity: 0, y: -8, duration: 0.25, ease: "mh-out" })
-          .to(curtain.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.8, ease: "mh-in-out" }, 0.1)
-          .fromTo(page, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "mh-out" }, 0.3)
-          .call(() => setCovering(false), [], 0.45);
-      });
-    });
-    return () => cancelAnimationFrame(raf);
+    settle(0);
+    const hash = destination.current;
+    destination.current = "";
+    const done = committed.current;
+    committed.current = null;
+    done?.();
+    if (hash) window.setTimeout(() => jumpTo(hash), done ? 500 : 50);
   }, [pathname]);
 
-  return (
-    <TransitionContext.Provider value={{ navigate }}>
-      {children}
-      <div
-        ref={curtain}
-        aria-hidden="true"
-        className="invisible fixed inset-0 z-(--z-transition) flex items-center justify-center bg-surface-1"
-        style={{ clipPath: "inset(100% 0% 0% 0%)" }}
-      >
-        <span className="absolute inset-x-0 top-0 h-px bg-accent/40" />
-        <span ref={label} className="font-mono text-sm text-muted opacity-0" />
-      </div>
-    </TransitionContext.Provider>
-  );
+  return <TransitionContext.Provider value={{ navigate }}>{children}</TransitionContext.Provider>;
 }

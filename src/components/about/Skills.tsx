@@ -1,5 +1,6 @@
 import Container from "@/components/ui/Container";
 import Tag from "@/components/ui/Tag";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 
 const groups = [
   {
@@ -22,7 +23,7 @@ const groups = [
 
 export default function Skills() {
   return (
-    <section aria-labelledby="skills-title" className="py-(--section-y)">
+    <section id="toolkit" data-scene="grid-calm" aria-labelledby="skills-title" className="py-(--section-y)">
       <Container>
         <h2 id="skills-title" className="max-w-[16ch] text-4xl">
           The toolkit, sorted by what it is for.
@@ -37,11 +38,17 @@ export default function Skills() {
             >
               <h3 className="text-xl">{g.name}</h3>
               <ul className="flex flex-wrap gap-2">
-                {g.items.map((s) => (
-                  <li key={s}>
-                    <Tag>{s}</Tag>
-                  </li>
-                ))}
+                {g.items.map((s) => {
+                  const brand = brandFor(s);
+                  return (
+                    <li key={s} className="group">
+                      <Tag className="min-h-10 gap-2.5">
+                        {brand && <BrandIcon name={brand} className="size-4" />}
+                        {s}
+                      </Tag>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

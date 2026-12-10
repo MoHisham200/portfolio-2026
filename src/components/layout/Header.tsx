@@ -1,49 +1,64 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
-import Container from "@/components/ui/Container";
-import Magnetic from "@/components/ui/Magnetic";
+import { Search } from "@/components/icons/ui";
 import TransitionLink from "@/components/transition/TransitionLink";
 import { isActivePath, nav } from "@/lib/site";
 import { onIdle } from "@/lib/idle";
+import type { PaletteProject } from "./CommandPalette";
 
-// Not part of the first load: mounted once the browser is idle on small screens,
-// or on the first tap of the menu button.
+// Not part of the first load: each arrives when it is first wanted (or at idle).
 const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
+const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
+
+const noop = () => () => {};
+const shortcut = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
 
 /**
- * Glass header bar. Slides away while scrolling down, comes back on any scroll up,
- * always visible near the top and while the mobile menu is open.
+ * A full bar at the top of the page that compacts into a floating glass pill once
+ * scrolled, steps away on a fast scroll down and returns on any scroll up.
+ * Left: the mark and where you are. Centre: the pages, with a lime rule that
+ * slides to the current one. Right: search, availability, the one action.
  */
-export default function Header() {
+export default function Header({ projects }: { projects: PaletteProject[] }) {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteMounted, setPaletteMounted] = useState(false);
+  const keys = useSyncExternalStore(noop, shortcut, () => "⌘K");
   // When the intro loader plays, the header logo draws itself right after it.
   const [logoDelay] = useState(() =>
     typeof document !== "undefined" && document.documentElement.dataset.intro === "play" ? 1.9 : 0.15,
   );
-  const lastY = useRef(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const rule = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
+    let lastT = performance.now();
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame((now) => {
         const y = window.scrollY;
-        const delta = y - lastY.current;
-        if (y < 120) setHidden(false);
-        else if (delta > 6) setHidden(true);
-        else if (delta < -6) setHidden(false);
-        lastY.current = y;
+        const delta = y - lastY;
+        const speed = delta / Math.max(16, now - lastT);
+        setCompact(y > 120);
+        if (y <= 120 || delta < -4) setHidden(false);
+        else if (speed > 0.9) setHidden(true);
+        lastY = y;
+        lastT = now;
       });
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
@@ -51,102 +66,139 @@ export default function Header() {
     };
   }, []);
 
+  // The rule under the current page: measured, then moved with a transform.
+  const placeRule = useCallback(() => {
+    const bar = rule.current;
+    if (!bar) return;
+    const current = list.current?.querySelector<HTMLElement>('[aria-current="page"] span');
+    if (!current || !current.offsetWidth) {
+      bar.style.opacity = "0";
+      return;
+    }
+    const from = current.getBoundingClientRect().left - list.current!.getBoundingClientRect().left;
+    bar.style.opacity = "1";
+    bar.style.transform = `translateX(${from}px) scaleX(${current.offsetWidth / 100})`;
+  }, []);
+
+  useLayoutEffect(() => {
+    placeRule();
+    window.addEventListener("resize", placeRule);
+    document.fonts?.ready.then(placeRule);
+    return () => window.removeEventListener("resize", placeRule);
+  }, [pathname, placeRule]);
+
+  const openPalette = useCallback(() => {
+    setMenuOpen(false);
+    setPaletteMounted(true);
+    setPaletteOpen(true);
+  }, []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (paletteOpen) closePalette();
+        else openPalette();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [paletteOpen, openPalette, closePalette]);
+
   useEffect(() => {
     if (window.matchMedia("(min-width: 768px)").matches) return;
     return onIdle(() => setMenuMounted(true), 4000);
   }, []);
 
-  const isHidden = hidden && !menuOpen;
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const crumb = pathname === "/" ? "~" : `~${pathname}`;
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-(--z-header) pt-3 transition-transform duration-(--dur-slow) ease-out ${
-          isHidden ? "-translate-y-[130%]" : "translate-y-0"
-        }`}
+        className="site-header"
+        data-compact={compact && !menuOpen ? "" : undefined}
+        data-hidden={hidden && !menuOpen ? "" : undefined}
+        data-menu={menuOpen ? "" : undefined}
         onFocusCapture={() => setHidden(false)}
       >
-        <Container>
-          <div className="glass flex h-16 items-center justify-between gap-4 rounded-2xl pl-4 pr-2 sm:pl-5">
-            <TransitionLink
-              href="/"
-              aria-label="Mohamed Hisham, home"
-              className="-m-2 flex min-h-11 items-center rounded-lg p-2"
-            >
-              <Logo className="h-7 w-auto md:h-8" delay={logoDelay} />
+        <div className="header-shell">
+          <div className="flex min-w-0 items-center gap-4">
+            <TransitionLink href="/" aria-label="Mohamed Hisham, home" className="-m-2 flex min-h-11 shrink-0 items-center rounded-lg p-2">
+              <Logo className="h-7 w-auto" delay={logoDelay} />
             </TransitionLink>
-
-            <nav aria-label="Main" className="hidden md:block">
-              <ul className="flex items-center gap-1">
-                {nav.map((item) => {
-                  const active = isActivePath(pathname, item.href);
-                  return (
-                    <li key={item.href}>
-                      <TransitionLink
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={`group relative flex min-h-11 items-center gap-2 rounded-full px-4 text-sm transition-colors duration-200 ${
-                          active ? "text-text" : "text-muted hover:text-text"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`size-1.5 bg-accent transition-[opacity,transform] duration-300 ease-out ${
-                            active ? "scale-100 opacity-100" : "scale-0 opacity-0 group-hover:scale-75 group-hover:opacity-50"
-                          }`}
-                        />
-                        {item.label}
-                        {/* Path preview, same voice as the transition label (~/work) */}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-[calc(100%+0.625rem)] left-1/2 -translate-x-1/2 -translate-y-1 rounded-md bg-surface-1 px-2 py-1 font-mono text-xs whitespace-nowrap text-muted opacity-0 shadow-md transition-[opacity,transform] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-150 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-                        >
-                          ~{item.href === "/" ? "/home" : item.href}
-                        </span>
-                      </TransitionLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <Magnetic strength={0.2}>
-                <Button href="/contact" size="sm">
-                  Let&apos;s talk
-                </Button>
-              </Magnetic>
-              <button
-                ref={toggleRef}
-                type="button"
-                className="relative flex size-11 items-center justify-center rounded-xl md:hidden"
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                onClick={() => {
-                  setMenuMounted(true);
-                  setMenuOpen((o) => !o);
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute h-px w-5 bg-text transition-transform duration-300 ease-out ${
-                    menuOpen ? "rotate-45" : "-translate-y-1"
-                  }`}
-                />
-                <span
-                  aria-hidden="true"
-                  className={`absolute h-px w-5 bg-text transition-transform duration-300 ease-out ${
-                    menuOpen ? "-rotate-45" : "translate-y-1"
-                  }`}
-                />
-              </button>
-            </div>
+            <p className="min-w-0 truncate font-mono text-xs text-subtle md:hidden lg:block" title={crumb}>
+              <span className="sr-only">You are at </span>
+              {crumb}
+            </p>
           </div>
-        </Container>
+
+          <nav aria-label="Main" className="hidden md:block">
+            <ul ref={list} className="relative flex items-center">
+              {nav.map((item) => {
+                const active = isActivePath(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <TransitionLink
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center rounded-full px-3 text-sm transition-colors duration-200 lg:px-4 ${
+                        active ? "text-text" : "text-muted hover:text-text"
+                      }`}
+                    >
+                      <span data-scramble>{item.label}</span>
+                    </TransitionLink>
+                  </li>
+                );
+              })}
+              <li aria-hidden="true" className="pointer-events-none">
+                <span ref={rule} className="header-rule" />
+              </li>
+            </ul>
+          </nav>
+
+          <div className="flex items-center justify-end gap-2 lg:gap-3">
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Search pages and projects"
+              aria-keyshortcuts="Control+K Meta+K"
+              className="flex size-11 items-center justify-center gap-2 rounded-full font-mono text-xs text-muted transition-colors duration-200 hover:text-text md:h-9 md:w-auto md:px-3 md:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+            >
+              <Search className="size-4" />
+              <kbd className="hidden font-mono md:inline">{keys}</kbd>
+            </button>
+            <p className="hidden items-center gap-2 text-sm whitespace-nowrap text-muted min-[1360px]:flex">
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+              Available for projects
+            </p>
+            <div className="hidden md:block">
+              <Button href="/contact" size="sm">
+                Start a project
+              </Button>
+            </div>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="burger relative flex size-11 items-center justify-center rounded-full md:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => {
+                setMenuMounted(true);
+                setMenuOpen((o) => !o);
+              }}
+            >
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </header>
-      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} toggleRef={toggleRef} />}
+      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} onSearch={openPalette} toggleRef={toggleRef} />}
+      {paletteMounted && <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} />}
     </>
   );
 }

@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
-import { usePageTransition } from "./TransitionProvider";
+import { usePageTransition, type TransitionKind } from "./TransitionProvider";
 
-type Props = ComponentProps<typeof Link> & { href: string };
+type Props = ComponentProps<typeof Link> & { href: string; kind?: TransitionKind };
 
-/** next/link that routes through the page-transition curtain. Modified clicks behave natively. */
-export default function TransitionLink({ href, onClick, target, ...rest }: Props) {
+/**
+ * next/link that routes through the page transition. A link that contains a
+ * [data-shared] image morphs it into the destination's [data-shared-target].
+ * Modified clicks behave natively.
+ */
+export default function TransitionLink({ href, kind, onClick, target, ...rest }: Props) {
   const { navigate } = usePageTransition();
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -23,7 +27,8 @@ export default function TransitionLink({ href, onClick, target, ...rest }: Props
     )
       return;
     e.preventDefault();
-    navigate(href);
+    const shared = kind ? null : e.currentTarget.querySelector("[data-shared]");
+    navigate(href, { kind: shared ? "morph" : kind, shared });
   };
 
   return <Link href={href} target={target} onClick={handleClick} {...rest} />;

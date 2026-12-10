@@ -10,7 +10,7 @@
     "scrape:projects": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scrape-projects.mts && npm run -s build:work",
     "build:work": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-work-data.mts",
     "capture:showcase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-showcase.mts && npm run -s build:work",
-    "photos:lab": "node scripts/cutout.mts && node scripts/lab-photos.mts"
+    "photos": "node scripts/cutout.mts && node scripts/photos.mts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -19,7 +19,8 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "simple-icons": "^16.40.0"
   },
   "devDependencies": {
     "@imgly/background-removal-node": "^1.4.5",

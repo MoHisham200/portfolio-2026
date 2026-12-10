@@ -1,6 +1,5 @@
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import Magnetic from "@/components/ui/Magnetic";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
 import hero from "../../../public/images/me/hero.webp";
@@ -10,12 +9,14 @@ const roles = ["E-commerce & WordPress developer", "Front-end", "Vibe coder"];
 
 /**
  * Home hero. The name is the one authored moment (masked line reveal); the portrait
- * clears out of the background's pixel grid. The supporting lines settle in after.
+ * lifts into place. The supporting lines settle in after.
  */
 export default function Hero() {
   return (
     <section
-      className="relative flex min-h-svh flex-col justify-end pt-28 pb-8 md:pt-32 lg:pb-10"
+      data-scene="field"
+      data-pointer
+      className="flex min-h-svh flex-col justify-end pt-28 pb-8 md:pt-32 lg:pb-10"
     >
       <Container className="relative grid items-end gap-10 lg:grid-cols-12 lg:gap-6">
         <div className="relative z-10 flex flex-col gap-8 lg:col-span-7 lg:pb-6">
@@ -52,11 +53,9 @@ export default function Hero() {
               custom code when a platform is not enough.
             </p>
             <div data-hero-item className="flex flex-wrap items-center gap-3">
-              <Magnetic>
-                <Button href="/work" size="lg" arrow>
-                  View work
-                </Button>
-              </Magnetic>
+              <Button href="/work" size="lg" arrow>
+                View work
+              </Button>
               <Button href="/contact" variant="ghost" size="lg">
                 Let&apos;s talk
               </Button>
@@ -69,6 +68,7 @@ export default function Hero() {
             hero
             src={hero}
             alt="Mohamed Hisham, smiling, hands in pockets"
+            caption="Mohamed Hisham, Egypt"
             sizes="(min-width: 1440px) 480px, (min-width: 1024px) 34vw, calc(100vw - 2.5rem)"
             position="50% 22%"
             className="aspect-[5/6] w-full sm:aspect-[16/11] lg:aspect-[3/4]"
