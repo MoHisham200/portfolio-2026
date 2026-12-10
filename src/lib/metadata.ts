@@ -16,10 +16,13 @@ export function pageMetadata({
   title,
   description,
   path,
+  image = ogImage,
 }: {
   title?: string;
   description: string;
   path: string;
+  /** Page-specific share image (default: the site OG image). */
+  image?: { url: string; width: number; height: number; alt: string };
 }): Metadata {
   const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
   return {
@@ -33,13 +36,13 @@ export function pageMetadata({
       url: path,
       title: fullTitle,
       description,
-      images: [ogImage],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [ogImage.url],
+      images: [image.url],
     },
   };
 }
