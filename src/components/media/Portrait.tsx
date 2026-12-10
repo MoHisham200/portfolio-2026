@@ -110,6 +110,7 @@ export default function Portrait({
           src={src}
           alt={alt}
           sizes={sizes}
+          quality={90}
           placeholder="blur"
           loading={hero ? "eager" : "lazy"}
           fetchPriority={hero ? "high" : "auto"}

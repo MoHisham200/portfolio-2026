@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY, getMotion, onMotion } from "@/lib/motion";
 
 const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
@@ -14,6 +15,8 @@ const TEXT_INPUT = "input, textarea, select, [contenteditable='true']";
  */
 export default function Cursor() {
   const [enabled, setEnabled] = useState(false);
+  // /lab shows the cursor candidates, so the site cursor stays out of the way there.
+  const inLab = usePathname() === "/lab";
   const ring = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
 
@@ -40,7 +43,7 @@ export default function Cursor() {
 
   useEffect(() => {
     const gsap = getMotion()?.gsap;
-    if (!enabled || !gsap || !ring.current || !dot.current) return;
+    if (inLab || !enabled || !gsap || !ring.current || !dot.current) return;
     const html = document.documentElement;
     html.classList.add("has-cursor");
 
@@ -110,9 +113,9 @@ export default function Cursor() {
       document.documentElement.removeEventListener("pointerleave", leave);
       gsap.killTweensOf([r, d]);
     };
-  }, [enabled]);
+  }, [enabled, inLab]);
 
-  if (!enabled) return null;
+  if (!enabled || inLab) return null;
 
   return (
     <>
