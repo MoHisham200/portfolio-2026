@@ -268,4 +268,4 @@ These were run at 375, 768 and 1440 on a production build:
 ## Open items
 
 - **Site URL:** set `NEXT_PUBLIC_SITE_URL` (see `.env.example`), for example on Vercel. Canonical links, OG and Twitter images, `sitemap.xml`, `robots.txt` and the JSON-LD all use it. Until it is set they point at `http://localhost:3000`.
-- **Featured work on Home:** an index of platforms into /work until `data/projects.json` is final (see the TODO in `FeaturedWork.tsx`).
+- **Featured work on Home:** six picked projects (`FEATURED` in `src/lib/work.ts`) in the /work card system, in a 7/5, 5/7, 6/6 rhythm, with an "All work" link.
