@@ -43,3 +43,10 @@ next-env.d.ts
 
 # personal originals (never push)
 /raw/
+
+# playwright / test outputs
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/.lighthouseci/
