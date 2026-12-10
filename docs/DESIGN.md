@@ -265,7 +265,16 @@ These were run at 375, 768 and 1440 on a production build:
 - Route transitions and the mobile menu navigation work.
 - The same pass was repeated with `prefers-reduced-motion: reduce`.
 
+## 16. Work (`/work`, `/work/[slug]`)
+
+- **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards get the slim `CardData` from `src/lib/work-card.ts`. Order and Home picks are `ORDER` and `FEATURED`.
+- **Filters:** only platforms with at least one project. WooCommerce is its own tab inside WordPress. The tab is mirrored in `?platform=`.
+- **Filter motion:** GSAP Flip with `absolute: false, scale: true`, so only transforms change and CLS stays 0.
+- **Cards:** the project's colours appear only as a wash and a rim (`--brand`, `--brand-2`); the site accent stays lime. The accent is the first chromatic brand colour, not the most saturated one. Hover: parallax, the full page scrolls, a "View" label follows the pointer. No tilt. Touch shows everything without hover.
+- **Detail pages:** static for every project, each with its own OG image. The device stage is scrubbed by scroll; under reduced motion the frames scroll by hand. `instant = false` because instant-navigation validation rejects reading URL params there.
+- **Home:** six featured projects in the same card system, in a 7/5, 5/7, 6/6 rhythm.
+- **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.
+
 ## Open items
 
 - **Site URL:** set `NEXT_PUBLIC_SITE_URL` (see `.env.example`), for example on Vercel. Canonical links, OG and Twitter images, `sitemap.xml`, `robots.txt` and the JSON-LD all use it. Until it is set they point at `http://localhost:3000`.
-- **Featured work on Home:** six picked projects (`FEATURED` in `src/lib/work.ts`) in the /work card system, in a 7/5, 5/7, 6/6 rhythm, with an "All work" link.

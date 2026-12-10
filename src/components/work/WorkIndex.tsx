@@ -235,7 +235,6 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
           {cards.map((c) => {
             const show = matches(c, active);
             const slot = RHYTHM[visibleIndex % RHYTHM.length];
-            const index = visibleIndex;
             if (show) visibleIndex++;
             return (
               <div
@@ -244,7 +243,7 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
                 data-flip-id={c.slug}
                 className={`${show ? "" : "hidden"} ${slot.span} ${slot.drop ? "md:mt-16" : ""}`}
               >
-                <ProjectCard card={c} size={slot.size} priority={active === "all" && index < 2} />
+                <ProjectCard card={c} size={slot.size} />
               </div>
             );
           })}
