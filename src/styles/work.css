@@ -1,0 +1,178 @@
+/*
+ * Work: project cards, device frames and the brand tint.
+ * A card carries its project's colours as --brand / --brand-2 (set inline). The
+ * tint stays inside our dark system: a soft wash in the media corner and a rim,
+ * never a full fill. Dark brand colours are lifted toward white so they still
+ * read on near-black (--brand-lit).
+ */
+@layer components {
+  .work-card {
+    --brand-lit: color-mix(in oklab, var(--brand) 72%, white);
+    --brand-2-lit: color-mix(in oklab, var(--brand-2) 72%, white);
+  }
+
+  .work-card__media {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    container-type: inline-size;
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(120% 90% at 92% 0%, color-mix(in oklab, var(--brand-lit) 26%, transparent), transparent 62%),
+      radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, var(--brand-2-lit) 14%, transparent), transparent 60%),
+      var(--surface-2);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-lit) 22%, var(--line));
+    transition: box-shadow var(--dur-base) var(--ease-out-soft);
+  }
+  .work-card__media::after {
+    /* Brighter rim on hover, faded in (opacity only). */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-lit) 55%, transparent);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-soft);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .work-card:hover .work-card__media::after,
+  .work-card:focus-within .work-card__media::after {
+    opacity: 1;
+  }
+
+  /* Browser and phone frames. */
+  .device-browser {
+    position: absolute;
+    overflow: hidden;
+    border-radius: clamp(0.5rem, 1.2cqi, 0.875rem);
+    background: var(--surface-1);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 24px 48px -20px rgb(0 0 0 / 0.75);
+  }
+  .device-browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: clamp(1.25rem, 3.2cqi, 1.75rem);
+    padding-inline: 0.6rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-1);
+  }
+  .device-browser__bar > i {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+  .device-browser__screen {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--surface-2);
+  }
+  .device-phone {
+    position: absolute;
+    overflow: hidden;
+    aspect-ratio: 9 / 19.5;
+    border-radius: clamp(0.9rem, 3cqi, 1.75rem);
+    padding: clamp(0.2rem, 0.6cqi, 0.35rem);
+    background: #050605;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 28px 56px -18px rgb(0 0 0 / 0.85);
+  }
+  .device-phone__screen {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(clamp(0.9rem, 3cqi, 1.75rem) - 0.25rem);
+    background: var(--surface-2);
+  }
+
+  /* Parallax layers: moved by --px/--py (-1..1) from the pointer. */
+  .work-card [data-depth] {
+    transform: translate3d(
+      calc(var(--px, 0) * var(--depth-x, 0px)),
+      calc(var(--py, 0) * var(--depth-y, 0px)),
+      0
+    );
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  /* The full-page screenshot scrolls inside the browser on hover. */
+  .work-card__scroll {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity var(--dur-base) var(--ease-out-soft),
+      transform 0.9s var(--ease-out);
+  }
+  .work-card[data-scrolling] .work-card__scroll {
+    opacity: 1;
+    transform: translate3d(0, var(--scroll-y, 0px), 0);
+    transition:
+      opacity var(--dur-base) var(--ease-out-soft),
+      transform var(--scroll-dur, 6s) cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  /* The "View" label follows the pointer inside the media. */
+  .work-card__view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(var(--vx, 50%), var(--vy, 50%), 0) translate(-50%, -50%) scale(0.6);
+    transition:
+      opacity var(--dur-fast) var(--ease-out-soft),
+      transform 0.45s var(--ease-out);
+  }
+  .work-card[data-pointer] .work-card__view {
+    opacity: 1;
+    transform: translate3d(var(--vx, 50%), var(--vy, 50%), 0) translate(-50%, -50%) scale(1);
+  }
+
+  /* Filter tabs: lime indicator slides under the active tab. */
+  .work-tabs__indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  /* Detail page device stage: scrubbed full-page screenshots. */
+  .device-stage__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    will-change: auto;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card [data-depth],
+  .work-card__scroll,
+  .work-card__view {
+    transition: none !important;
+    transform: none !important;
+  }
+}
