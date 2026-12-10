@@ -62,11 +62,11 @@ function defaultDelivered(p: Project): string[] {
   const rtl = p.language.startsWith("ar") ? "Arabic RTL layout" : "English storefront";
   switch (p.platform) {
     case "salla":
-      return ["Salla store setup", "Theme customization", "Mobile-first storefront", rtl];
+      return ["Salla store setup", "Theme customisation", "Mobile-first storefront", rtl];
     case "zid":
-      return ["Zid store setup", "Theme customization", "Mobile-first storefront", rtl];
+      return ["Zid store setup", "Theme customisation", "Mobile-first storefront", rtl];
     case "shopify":
-      return ["Shopify store setup", "Theme customization", "Responsive storefront", rtl];
+      return ["Shopify store setup", "Theme customisation", "Responsive storefront", rtl];
     case "wordpress":
       return p.platformDetail === "WooCommerce"
         ? ["WordPress & WooCommerce build", "Custom page design", "Responsive layout", rtl]

@@ -4,7 +4,7 @@
     "nameAr": "أكوا ليف",
     "industry": "Aquascaping & aquariums",
     "categories": ["Aquatic life", "Ready-made tanks", "Custom tanks", "Aquatic plants", "Lighting", "CO2 systems"],
-    "description": "An aquascaping shop selling tanks, aquatic plants, substrates, lighting and CO2 systems. Set up and customised its Salla storefront, with a catalog organised by tank type."
+    "description": "An aquascaping shop selling tanks, aquatic plants, substrates, lighting and CO2 systems. Set up and customised its Salla storefront, with a catalogue organised by tank type."
   },
   "de-online": {
     "name": "DE",
@@ -25,7 +25,7 @@
     "nameAr": "جود",
     "industry": "Electronics & accessories",
     "categories": ["Headphones", "Smartwatches", "Laptop bags", "Tablets", "Phone accessories", "Chargers & power banks"],
-    "description": "An electronics shop for headphones, smartwatches, tablets and phone accessories. Set up and customised its Salla storefront, with a catalog built for browsing many categories."
+    "description": "An electronics shop for headphones, smartwatches, tablets and phone accessories. Set up and customised its Salla storefront, with a catalogue built for browsing many categories."
   },
   "leverage-stores": {
     "name": "Leverage",
@@ -148,7 +148,7 @@
     "nameAr": "اريس القمة",
     "industry": "Custom furniture",
     "categories": ["Beds", "Wardrobes", "Dressing tables", "Nightstands", "Study desks"],
-    "description": "A Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors. Built its WordPress and WooCommerce site, with a product catalog by room."
+    "description": "A Riyadh maker of made-to-order furniture: bedrooms, wardrobes and wood interiors. Built its WordPress and WooCommerce site, with a product catalogue by room."
   },
   "dar-view": {
     "name": "Dar View",
@@ -173,7 +173,7 @@
     "nameAr": "فن الرفوف",
     "industry": "Shop fitting & shelving",
     "categories": ["Wall shelving", "Pharmacy shelving", "Warehouse racking", "Supermarket fit-out"],
-    "description": "A shop-fitting company for stores, pharmacies and supermarkets. Built its WordPress and WooCommerce site, with a catalog of shelving systems."
+    "description": "A shop-fitting company for stores, pharmacies and supermarkets. Built its WordPress and WooCommerce site, with a catalogue of shelving systems."
   },
   "if-office-consult": {
     "name": "IF Office",

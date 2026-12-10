@@ -71,7 +71,7 @@ const FILTER_META: FilterMeta[] = [
     label: "Salla",
     mark: "salla",
     intro:
-      "Store setup on Salla, theme customization, catalog structure and a storefront that works on the phone first, in Arabic and English.",
+      "Store setup on Salla, theme customisation, catalogue structure and a storefront that works on the phone first, in Arabic and English.",
   },
   {
     id: "wordpress",
@@ -84,19 +84,19 @@ const FILTER_META: FilterMeta[] = [
     id: "woocommerce",
     label: "WooCommerce",
     mark: "woo",
-    intro: "Stores on WordPress with WooCommerce: product catalogs, checkout and pages styled to the brand.",
+    intro: "Stores on WordPress with WooCommerce: product catalogues, checkout and pages styled to the brand.",
   },
   {
     id: "zid",
     label: "Zid",
     mark: "zid",
-    intro: "Store setup on Zid and theme customization, with a mobile-first storefront.",
+    intro: "Store setup on Zid and theme customisation, with a mobile-first storefront.",
   },
   {
     id: "shopify",
     label: "Shopify",
     mark: "shopify",
-    intro: "Shopify stores with theme customization, including Arabic RTL storefronts.",
+    intro: "Shopify stores with theme customisation, including Arabic RTL storefronts.",
   },
 ];
 
