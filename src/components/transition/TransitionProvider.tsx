@@ -45,7 +45,10 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (!popping.current) positions.current.set(currentPath.current, window.scrollY);
+        // The router scrolls to the top after the URL has changed but before the new
+        // path is recorded here: that scroll must not overwrite the page being left.
+        if (popping.current || window.location.pathname !== currentPath.current) return;
+        positions.current.set(currentPath.current, window.scrollY);
       });
     };
     const onPop = () => {
