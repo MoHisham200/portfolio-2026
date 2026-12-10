@@ -6,6 +6,8 @@ import SystemPage from "@/components/system/SystemPage";
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false },
+  // Otherwise the root layout's canonical (the home page) is inherited.
+  alternates: { canonical: null },
 };
 
 export default function NotFound() {
