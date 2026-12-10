@@ -189,9 +189,9 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               <TransitionLink
                 key={dir}
                 href={`/work/${n.slug}`}
-                className="group relative flex items-center gap-5 overflow-hidden rounded-xl bg-surface-2 p-4 shadow-[inset_0_0_0_1px_var(--line)] transition-[transform,box-shadow] duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--line-strong)] active:scale-[0.99] md:p-5"
+                className="group relative flex items-center gap-4 overflow-hidden rounded-xl bg-surface-2 p-4 shadow-[inset_0_0_0_1px_var(--line)] transition-[transform,box-shadow] duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--line-strong)] active:scale-[0.99] md:p-5 lg:gap-5"
               >
-                <span className="relative aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-md md:w-44">
+                <span className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-md sm:w-32 md:w-28 lg:w-44">
                   <Image
                     src={n.thumbs.desktop}
                     alt=""
@@ -202,7 +202,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 </span>
                 <span className="flex min-w-0 flex-col gap-1.5">
                   <span className="font-mono text-xs text-subtle">{dir}</span>
-                  <span className="font-display text-xl leading-tight font-bold">
+                  <span className="font-display text-xl leading-tight font-bold wrap-anywhere">
                     <ProjectName name={n.name} nameAr={n.nameAr} arClassName="font-semibold" />
                   </span>
                   <span className="text-sm text-muted">{platformLabel(n)}</span>
