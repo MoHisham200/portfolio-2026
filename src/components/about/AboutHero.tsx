@@ -4,9 +4,11 @@ import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
 import aboutMain from "../../../public/images/me/about-main.webp";
 import HeroIntro from "@/components/home/HeroIntro";
+import { totals } from "@/lib/stats";
 
 const facts = [
   { k: "Based in", v: "Egypt, working remote" },
+  { k: "Delivered", v: `${totals.sitesLabel} websites and stores, ${totals.yearsLabel} years` },
   { k: "Studied", v: "Computers & Information, Mansoura University, 2025" },
   { k: "Now", v: "WordPress Developer at Moharb" },
 ];

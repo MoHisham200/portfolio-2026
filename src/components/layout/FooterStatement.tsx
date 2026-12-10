@@ -3,6 +3,8 @@
 import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
+import CopyEmail from "@/components/ui/CopyEmail";
+import { Copy } from "@/components/icons/ui";
 import Container from "@/components/ui/Container";
 import { inView, useMotion } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -60,6 +62,10 @@ export default function FooterStatement() {
           <Button href={site.whatsapp} variant="ghost" size="lg">
             WhatsApp me
           </Button>
+          <CopyEmail className="group flex min-h-14 items-center gap-3 px-2 text-lg break-all">
+            <span className="link-draw">{site.email}</span>
+            <Copy className="size-4 text-subtle group-hover:text-accent" />
+          </CopyEmail>
         </div>
       </Container>
     </div>

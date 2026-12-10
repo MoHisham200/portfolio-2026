@@ -117,7 +117,7 @@ Principles:
 - **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
 - **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), and the brand-icon glow (`filter`).
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
-- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the process track, the timeline rule, the footer words and the wave scene.
+- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer words and the wave scene.
 - **Reduced motion:**
   - No Lenis, so scrolling is native.
   - No intro, no custom cursor, no magnetic pull, tilt, zoom or scramble.
@@ -136,7 +136,7 @@ Principles:
 2. **Rim (`::before`):** a 1px gradient border, bright at the top (white 22%) fading to a faint lime at the bottom. It reads as light bending through the edge of the glass, not as a flat outline.
 3. **Specular (`::after`):** a soft radial highlight. It follows the pointer on cards that carry `data-tilt` (see Hover).
 
-A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, small pills, and the Service panels on Home. It is never decoration on static blocks.
+A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, small pills, and the Work custom-code panels. It is never decoration on static blocks.
 
 **Live blur only on small chrome.** `backdrop-filter` over an animated background is re-rendered every frame, and its cost grows with the area it covers. Large panels use `.glass--flat` (`GlassPanel blur={false}`): the same rim, tint and specular, with no live blur. Measured on Home: live blur on the four Service panels alone cost 117 of 298 frames in the first scroll segment, against 22 without it. A smaller radius did not help (86). The scene under a panel is sparse dots, so the visible difference is close to nothing. A layer that is receding in a stack (`[data-receding]`) also drops its blur.
 
@@ -149,10 +149,10 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 | `field` | Home hero, Work hero, Contact hero, system pages | Pixels that turn into code near a light |
 | `grid-calm` | Reading sections | The grid drifting very slowly |
 | `rain` | Behind the Work index | A few slow columns of glyphs, quieter in the middle |
-| `wave` | Hand-overs (Stats, Process, footer statement) | Moves only with scroll |
+| `wave` | Hand-overs (Home proof strip, footer statement) | Moves only with scroll |
 | `blueprint` | About | Still construction lines with the real measurements of the screen |
 
-- **Pointer reaction only in the Home hero and the Contact hero** (and the Home "code" section when it exists). Everywhere else the background does not follow the mouse.
+- **Pointer reaction only in the Home hero and the Contact hero** and Home "Under the hood". Everywhere else the background does not follow the mouse.
 - **Why a canvas per section, not one fixed canvas:** the layers that slide over each other are opaque, so a single canvas behind the page would be hidden by them. Each section that is on screen gets a screen-sized sticky canvas; sections off screen have none.
 - **Cross-fade:** the section covering most of the screen is at full strength, the others at 0.4, with soft top and bottom edges.
 - **Budget:** one rAF loop. Still and scroll-only scenes redraw only when something changes. Covered stack layers are skipped. Device pixel ratio capped at 1.5. Touch and low-end devices get wider grids, no glyphs in the field and 30fps. Started on idle.
@@ -254,7 +254,7 @@ Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer
 - **Over-layer:** an opaque ground (`surface-1` or `bg`), a rounded top edge (20 to 40px) and a soft shadow cast upward.
 - **Why sticky and not a GSAP pin:** sticky is native. It stays smooth under Lenis and needs no pin-spacer. GSAP only scrubs the recede.
 - **Reduced motion:** the layering stays (it is just scrolling), but nothing scales or fades.
-- **Process (Home):** desktop with motion is its own sticky track. The section's height becomes `100vh + track overflow`, and the steps translate on x with a lime progress rule. On mobile and under reduced motion, the steps are sticky cards that stack with a 1.25rem offset.
+- **Selected work (Home):** the section's height comes from CSS (`--card`, `--n` in `styles/home.css`), so pinning never shifts the layout. See §17.
 
 ## 11. Portraits (`Portrait`)
 
@@ -310,13 +310,33 @@ These were run at 375, 768 and 1440 on a production build:
 
 ## 16. Work (`/work`, `/work/[slug]`)
 
-- **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards get the slim `CardData` from `src/lib/work-card.ts`. Order and Home picks are `ORDER` and `FEATURED`.
+- **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards get the slim `CardData` from `src/lib/work-card.ts`. The grid order is `ORDER`; Home picks are `PICKS` in `home/SelectedWork.tsx`.
 - **Filters:** only platforms with at least one project. WooCommerce is its own tab inside WordPress. The tab is mirrored in `?platform=`.
 - **Filter motion:** GSAP Flip with `absolute: false, scale: true`, so only transforms change and CLS stays 0.
 - **Cards:** the project's colours appear only as a wash and the border light (`--brand`, `--brand-2`, `--rim`); the site accent stays lime. The accent is the first chromatic brand colour, not the most saturated one. Hover: tilt and light (see Hover), the full page scrolls. Touch shows everything without hover.
 - **Detail pages:** static for every project, each with its own OG image. The device stage is scrubbed by scroll; under reduced motion the frames scroll by hand. `instant = false` because instant-navigation validation rejects reading URL params there.
-- **Home:** six featured projects in the same card system, in a 7/5, 5/7, 6/6 rhythm.
+- **Hash filters:** `/work#<platform>` selects the tab and scrolls to the index. A platform with no project in the selection says how many were delivered. `#custom` is the custom-code section.
 - **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.
+
+## 17. Home (`/`)
+
+Nine sections, each with its own grid, density and scene.
+
+| # | Section | Composition | Scene |
+| --- | --- | --- | --- |
+| 1 | Hero | Headline and actions on 8 columns, cut-out portrait on 4; phone: portrait beside the name | `field`, pointer |
+| 2 | Proof | Ruled 5/2/3/2 figures that roll like an odometer | `wave` |
+| 3 | Platforms | List with share bars beside a detail panel; phone: two columns | `grid-calm` |
+| 4 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
+| 5 | Under the hood | Editor with a live preview; a line and its output light together | `field`, pointer |
+| 6 | Services | Expanding rows, one open, own line drawings | `blueprint` |
+| 7 | Process | `git log --graph` drawn by the scroll | `rain` |
+| 8 | Portfolio sites | Uneven pair of devices and the offer | none |
+| 9 | Closing call | Footer statement: start a project, WhatsApp, email | footer |
+
+- **Numbers:** delivered totals live only in `src/lib/stats.ts` (Home, Work, About, footer). Selection counts come from the project data and are always worded as a selection.
+- **Code samples:** `src/lib/snippets.ts`, highlighted at build time by `src/lib/highlight.ts` (no library). A line ending `@@part` is linked to the preview element with that `data-part`. Preview data is labelled as sample data.
+- **Heavy pictures:** rail and board images mount through `useNear`, because native lazy loading started them during the first paint. Mobile Lighthouse performance: 81 (median of 5), CLS 0.
 
 ## Open items
 

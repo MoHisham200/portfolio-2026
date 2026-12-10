@@ -6,7 +6,9 @@ import SplitReveal from "@/components/ui/SplitReveal";
 import { useMotion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 
-type Counter = { value: number; label: string };
+type Counter = { value: number; label: string; suffix?: string };
+
+const show = (n: number, suffix = "") => `${n.toLocaleString("en-US")}${suffix}`;
 
 type Props = { counters: Counter[]; markets: string; lead: string };
 
@@ -27,6 +29,7 @@ export default function WorkHero({ counters, markets, lead }: Props) {
         const nums = gsap.utils.toArray<HTMLElement>("[data-count]", root.current);
         const tweens = nums.map((el) => {
           const end = Number(el.dataset.count);
+          const suffix = el.dataset.suffix;
           const state = { v: 0 };
           el.textContent = "0";
           return gsap.to(state, {
@@ -35,14 +38,14 @@ export default function WorkHero({ counters, markets, lead }: Props) {
             ease: "mh-out",
             paused: true,
             onUpdate: () => {
-              el.textContent = String(Math.round(state.v));
+              el.textContent = show(Math.round(state.v), suffix);
             },
           });
         });
         const off = onPageReady(() => tweens.forEach((t, i) => t.delay(0.35 + i * 0.12).play()));
         return () => {
           off();
-          nums.forEach((el) => (el.textContent = el.dataset.count ?? ""));
+          nums.forEach((el) => (el.textContent = show(Number(el.dataset.count), el.dataset.suffix)));
         };
       });
       return () => mm.revert();
@@ -61,17 +64,18 @@ export default function WorkHero({ counters, markets, lead }: Props) {
         <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:items-end">
           <p className="max-w-[48ch] text-lg text-muted md:col-span-5">{lead}</p>
 
-          <dl className="grid grid-cols-3 gap-4 border-t border-line pt-6 md:col-span-7 md:gap-6">
+          <dl className="flex justify-between gap-4 border-t border-line pt-6 md:col-span-7 md:justify-start md:gap-[clamp(1.5rem,5vw,5rem)]">
             {counters.map((c) => (
               <div key={c.label} className="flex flex-col gap-2">
                 <dt className="order-2 text-sm text-muted">{c.label}</dt>
-                <dd className="order-1 font-display text-[clamp(2.75rem,1.6rem+4.6vw,5.5rem)] leading-none font-bold tracking-[-0.03em] tabular-nums [font-variation-settings:'opsz'_96]">
+                <dd className="order-1 font-display text-[clamp(2.25rem,1.1rem+4.6vw,5.5rem)] leading-none font-bold tracking-[-0.03em] tabular-nums [font-variation-settings:'opsz'_96]">
                   <span
                     data-count={c.value}
+                    data-suffix={c.suffix}
                     className="inline-block text-left"
-                    style={{ minWidth: `${String(c.value).length}ch` }}
+                    style={{ minWidth: `${show(c.value, c.suffix).length}ch` }}
                   >
-                    {c.value}
+                    {show(c.value, c.suffix)}
                   </span>
                 </dd>
               </div>

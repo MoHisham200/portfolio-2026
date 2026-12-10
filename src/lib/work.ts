@@ -20,9 +20,6 @@ const ORDER = [
   "tajhizat-souq", "ramonena-shop", "devarcha-sa", "dar-view", "jandulboutique", "tasaruealafiq",
 ];
 
-/** Home: six of the strongest, mixed platforms. */
-export const FEATURED = ["mujaddid", "elovyn", "lamabed", "taaboodk-sa", "alansaf", "noviq-sa"];
-
 const rank = (slug: string) => {
   const i = ORDER.indexOf(slug);
   return i === -1 ? ORDER.length : i;
@@ -41,8 +38,6 @@ export function neighbours(slug: string): { prev: Project; next: Project } {
   const n = projects.length;
   return { prev: projects[(i - 1 + n) % n], next: projects[(i + 1) % n] };
 }
-
-export const featuredProjects = FEATURED.map((s) => getProject(s)).filter((p): p is Project => !!p);
 
 /* ----------------------------------------------------------------- filters */
 
@@ -195,7 +190,7 @@ export function mix(a: string, b: string, t: number): string {
  * a glow and a button in its accent (lifted until it reads on the ground), and
  * the ink that passes on that button.
  */
-export function heroTheme(p: Project) {
+export function heroTheme(p: Pick<Project, "brand">) {
   const t = brandTint(p);
   const ground = mix(t.deep, "#0b0c0b", luminance(t.deep) > 0.04 ? 0.62 : 0.25);
   // The button takes a brand colour only when one stands out on the ground by

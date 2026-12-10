@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
-import PlatformStrip from "@/components/home/PlatformStrip";
-import Stats from "@/components/home/Stats";
-import Services from "@/components/home/Services";
-import FeaturedWork from "@/components/home/FeaturedWork";
-import Process from "@/components/home/Process";
+import Proof from "@/components/home/Proof";
+import Platforms from "@/components/home/Platforms";
+import SelectedWork from "@/components/home/SelectedWork";
+import UnderTheHood from "@/components/home/UnderTheHood";
+import ServiceList from "@/components/home/ServiceList";
+import GitLog from "@/components/home/GitLog";
+import PortfolioTeaser from "@/components/home/PortfolioTeaser";
 import { Stack, StackOver, StackUnder } from "@/components/motion/Stack";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -12,9 +14,9 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({ description: site.description, path: "/" });
 
 /**
- * Home. Sections layer on scroll: each <Stack> keeps its first layer sticky while
- * the next slides over it on an opaque ground, so the page reads as sheets of
- * paper rather than a long strip.
+ * Home. Each section has its own grid, density and background so the page never
+ * repeats itself: offer, proof, platforms, work, code, services, process,
+ * portfolios, then the closing call in the footer.
  */
 export default function HomePage() {
   return (
@@ -24,21 +26,20 @@ export default function HomePage() {
           <Hero />
         </StackUnder>
         <StackOver className="rounded-b-[clamp(1.25rem,3vw,2.5rem)]">
-          <PlatformStrip />
-          <Stats />
+          <Proof />
+          <Platforms />
         </StackOver>
       </Stack>
 
-      <Stack>
-        <StackUnder>
-          <Services />
-        </StackUnder>
-        <StackOver>
-          <FeaturedWork />
-        </StackOver>
-      </Stack>
-
-      <Process />
+      <SelectedWork />
+      <UnderTheHood />
+      <div className="bg-surface-1">
+        <ServiceList />
+      </div>
+      <GitLog />
+      <div className="bg-surface-1">
+        <PortfolioTeaser />
+      </div>
     </>
   );
 }

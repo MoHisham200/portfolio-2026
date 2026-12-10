@@ -22,7 +22,7 @@ const TransitionContext = createContext<TransitionContextValue>({ navigate: () =
 
 export const usePageTransition = () => useContext(TransitionContext);
 
-/** Sent when a same-page link changes only the query (the Work platform filter). */
+/** Sent when a same-page link changes only the query or names a filter (the Work platforms). */
 export const SEARCH_EVENT = "mh:search";
 
 const depth = (path: string) => (path === "/" ? 0 : path.split("/").length - 1);
@@ -103,8 +103,13 @@ export default function TransitionProvider({ children }: { children: ReactNode }
           history.replaceState(history.state, "", target);
           window.dispatchEvent(new Event(SEARCH_EVENT));
         }
-        if (target.hash) jumpTo(target.hash);
-        else scrollToTarget(0);
+        if (target.hash) {
+          // A hash with no element names a filter (/work#salla): tell the page.
+          if (!jumpTo(target.hash)) {
+            history.replaceState(history.state, "", target);
+            window.dispatchEvent(new Event(SEARCH_EVENT));
+          }
+        } else scrollToTarget(0);
         return;
       }
       if (busy.current) return;

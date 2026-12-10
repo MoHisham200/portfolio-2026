@@ -7,12 +7,13 @@ import WorkIndex from "@/components/work/WorkIndex";
 import { pageMetadata } from "@/lib/metadata";
 import { toCard } from "@/lib/work-card";
 import { filters, projects, stats } from "@/lib/work";
+import { totals } from "@/lib/stats";
 
 const platformNames = "Salla, Zid, Shopify and WordPress";
 
 export const metadata: Metadata = pageMetadata({
   title: "Work",
-  description: `${stats.projects} live stores and sites by Mohamed Hisham on ${platformNames}, each shown in its own brand with desktop and mobile views.`,
+  description: `${totals.sitesLabel} stores and sites delivered by Mohamed Hisham. ${stats.projects} live ones on ${platformNames}, each shown in its own brand.`,
   path: "/work",
 });
 
@@ -24,19 +25,19 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function WorkPage() {
   const cards = projects.map(toCard);
-  const markets = stats.countries.join(" · ");
+  const countries = stats.countries.join(", ");
 
   return (
     <>
       <Stack>
         <StackUnder>
           <WorkHero
-            lead={`Online stores and company sites for brands in Saudi Arabia and the UK, built on ${platformNames}. Every one is live. Each is shown in its own colours.`}
-            markets={`Markets: ${markets}`}
+            lead={`A selection of ${stats.projects} from ${totals.sitesLabel} delivered. Every one here is live and shown in its own colours.`}
+            markets={`In this selection: ${countries}`}
             counters={[
-              { value: stats.projects, label: "Live projects" },
-              { value: stats.platforms, label: "Platforms" },
-              { value: stats.countries.length, label: "Markets" },
+              { value: Math.floor(totals.sites / 100) * 100, suffix: "+", label: "Delivered" },
+              { value: stats.projects, label: "Shown here" },
+              { value: totals.platforms, label: "Platforms" },
             ]}
           />
         </StackUnder>
@@ -44,7 +45,7 @@ export default function WorkPage() {
           <WorkIndex
             cards={cards}
             filters={filters}
-            allLine={`${stats.projects} projects across ${stats.platforms} platforms. Pick a platform to see what I do on it.`}
+            allLine={`${stats.projects} selected projects. Pick a platform to see what I do on it.`}
           />
           <PortfolioShowcase />
         </StackOver>

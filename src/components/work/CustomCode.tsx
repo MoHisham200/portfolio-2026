@@ -12,7 +12,7 @@ const entry = services.find((s) => s.id === "custom-code-vibe-coding");
 export default function CustomCode() {
   if (!entry) return null;
   return (
-    <section data-scene="grid-calm" aria-labelledby="custom-title" className="py-(--section-y)">
+    <section id="custom" data-scene="grid-calm" aria-labelledby="custom-title" className="py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>

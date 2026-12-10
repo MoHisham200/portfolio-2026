@@ -9,10 +9,9 @@ import FooterStatement from "./FooterStatement";
 import Wordmark from "./Wordmark";
 import Year from "./Year";
 import { nav, site, socials } from "@/lib/site";
-import { filters } from "@/lib/work";
+import { deliveries, formatCount, totals } from "@/lib/stats";
 
 const REPO = "https://github.com/MoHisham200/portfolio-2026";
-const platforms = filters.filter((f) => f.id !== "all");
 const rowClass = "group flex min-h-10 items-center gap-3 text-muted transition-colors duration-200 hover:text-text";
 
 function Heading({ children }: { children: string }) {
@@ -41,14 +40,14 @@ export default function Footer() {
             </nav>
 
             <nav aria-label="Work by platform" className="lg:col-span-3">
-              <Heading>Work by platform</Heading>
+              <Heading>{`${totals.sitesLabel} delivered`}</Heading>
               <ul>
-                {platforms.map((p) => (
-                  <li key={p.id}>
-                    <TransitionLink href={`/work?platform=${p.id}#projects`} className={rowClass}>
-                      <BrandIcon name={brandFor(p.label)!} className="size-4" />
-                      <span className="link-draw">{p.label}</span>
-                      <span className="font-mono text-xs text-subtle tabular-nums">{p.count}</span>
+                {deliveries.map((d) => (
+                  <li key={d.id}>
+                    <TransitionLink href={`/work#${d.id}`} className={rowClass}>
+                      <BrandIcon name={d.id === "custom" ? "claudecode" : d.id} className="size-4" />
+                      <span className="link-draw">{d.short}</span>
+                      <span className="font-mono text-xs text-subtle tabular-nums">{formatCount(d.count)}</span>
                     </TransitionLink>
                   </li>
                 ))}

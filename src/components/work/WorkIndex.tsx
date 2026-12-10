@@ -7,6 +7,8 @@ import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
 import { getMotion, onMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
 import type { CardData } from "@/lib/work-card";
 import type { FilterId } from "@/lib/work";
+import { deliveries, formatCount, type DeliveryId } from "@/lib/stats";
+import { scrollToTarget } from "@/lib/lenis";
 import ProjectCard, { type CardSize } from "./ProjectCard";
 
 type Filter = { id: FilterId; label: string; mark: string; intro: string; count: number };
@@ -53,32 +55,54 @@ function loadFlip(m: Motion): Promise<FlipPlugin> {
 
 /**
  * The project index: platform tabs (counts, sliding lime indicator, arrow keys,
- * ?platform= in the URL) over an editorial grid. Filtering re-flows the grid with
+ * ?platform= or #platform in the URL) over an editorial grid. Filtering re-flows the grid with
  * a FLIP animation; cards that leave fade, cards that arrive rise in.
  * Reduced motion or no runtime yet: the grid simply re-renders.
  */
 export default function WorkIndex({ cards, filters, allLine }: Props) {
   const [active, setActive] = useState<FilterId>("all");
+  // A platform that was asked for but has no project in this selection.
+  const [absent, setAbsent] = useState<DeliveryId | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const indicator = useRef<HTMLSpanElement>(null);
   const flip = useRef<FlipPlugin | null>(null);
   const pending = useRef<FlipState | null>(null);
 
-  // ?platform= on arrival (read after hydration; the server renders "All"), and
-  // again when a link on this page (the footer) changes only the query.
+  // #platform or ?platform= on arrival (read after hydration; the server renders
+  // "All"), and again when a link on this page (the footer) changes only the URL.
   useEffect(() => {
-    let id = 0;
-    const read = () => {
-      const q = new URLSearchParams(window.location.search).get("platform") as FilterId | null;
-      const next = q && filters.some((f) => f.id === q) ? q : "all";
-      id = requestAnimationFrame(() => setActive(next));
+    let frame = 0;
+    let timer = 0;
+    const read = (arriving: boolean) => {
+      const hash = window.location.hash.slice(1);
+      const named = deliveries.find((d) => d.id === hash && d.id !== "custom");
+      const q = named?.id ?? new URLSearchParams(window.location.search).get("platform");
+      const next = filters.find((f) => f.id === q)?.id ?? "all";
+      frame = requestAnimationFrame(() => {
+        setActive(next);
+        setAbsent(named && next === "all" ? named.id : null);
+      });
+      if (!named) return;
+      timer = window.setTimeout(
+        () => {
+          // Coming back through history keeps the remembered position.
+          const section = document.getElementById("projects");
+          if (section && (!arriving || window.scrollY < 10)) scrollToTarget(section);
+        },
+        arriving ? 600 : 0,
+      );
     };
-    read();
-    window.addEventListener(SEARCH_EVENT, read);
+    const onChange = () => read(false);
+    read(true);
+    window.addEventListener(SEARCH_EVENT, onChange);
+    // The same hash typed into the address bar.
+    window.addEventListener("hashchange", onChange);
     return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener(SEARCH_EVENT, read);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener(SEARCH_EVENT, onChange);
+      window.removeEventListener("hashchange", onChange);
     };
   }, [filters]);
 
@@ -132,12 +156,14 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
   }, [active]);
 
   const select = (id: FilterId) => {
+    setAbsent(null);
     if (id === active) return;
     if (flip.current && grid.current && !prefersReducedMotion()) {
       pending.current = flip.current.getState(grid.current.querySelectorAll("[data-card]"));
     }
     setActive(id);
     const url = new URL(window.location.href);
+    url.hash = "";
     if (id === "all") url.searchParams.delete("platform");
     else url.searchParams.set("platform", id);
     window.history.replaceState(window.history.state, "", url);
@@ -159,6 +185,8 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
   };
 
   const current = filters.find((f) => f.id === active) ?? filters[0];
+  const delivered = deliveries.find((d) => d.id === current.id);
+  const missing = deliveries.find((d) => d.id === absent);
   let visibleIndex = 0;
 
   return (
@@ -219,7 +247,11 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
         {/* Fixed-height slot: switching filters never pushes the grid around. */}
         <div className="mt-8 grid min-h-[7.5rem] items-start gap-6 md:mt-10 md:min-h-[6rem] md:grid-cols-12" aria-live="polite">
           {current.id === "all" ? (
-            <p className="max-w-[52ch] text-lg text-muted md:col-span-7">{allLine}</p>
+            <p className="max-w-[52ch] text-lg text-muted md:col-span-7">
+              {missing
+                ? `${formatCount(missing.count)} delivered on ${missing.label}, none in this selection yet. Here is everything that is.`
+                : allLine}
+            </p>
           ) : (
             <>
               <div className="flex items-center gap-4 md:col-span-4">
@@ -229,7 +261,7 @@ export default function WorkIndex({ cards, filters, allLine }: Props) {
                 </span>
                 <span className="text-muted">
                   <span className="font-display text-3xl font-bold text-text tabular-nums">{current.count}</span>{" "}
-                  {current.count === 1 ? "project" : "projects"}
+                  {delivered ? `shown, ${formatCount(delivered.count)} delivered` : current.count === 1 ? "project" : "projects"}
                 </span>
               </div>
               <p className="max-w-[56ch] text-muted md:col-span-8">{current.intro}</p>

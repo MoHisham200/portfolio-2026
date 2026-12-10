@@ -229,49 +229,6 @@ html[data-js]:not([data-fonts]) .await-fonts {
   margin-bottom: -0.08em;
 }
 
-/* ---------- Marquee (platform strip) ---------- */
-.marquee__track {
-  animation: marquee 48s linear infinite;
-}
-.marquee:hover .marquee__track,
-.marquee:focus-within .marquee__track,
-.marquee[data-paused] .marquee__track {
-  animation-play-state: paused;
-}
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* ---------- Scroll cue: a 1px line that runs down ---------- */
-.scroll-cue__line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform-origin: 50% 0;
-  animation: cue 2.4s var(--ease-in-out) infinite;
-}
-@keyframes cue {
-  0% {
-    transform: scaleY(0);
-    transform-origin: 50% 0;
-  }
-  45% {
-    transform: scaleY(1);
-    transform-origin: 50% 0;
-  }
-  55% {
-    transform: scaleY(1);
-    transform-origin: 50% 100%;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-  }
-}
-
 /* ---------- Form fields ---------- */
 .field {
   width: 100%;
@@ -334,12 +291,5 @@ textarea.field {
   html[data-intro] [data-split] {
     visibility: visible;
     animation: none;
-  }
-  .marquee__toggle {
-    display: none;
-  }
-  .marquee__track,
-  .scroll-cue__line::after {
-    animation: none !important;
   }
 }
