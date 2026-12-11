@@ -1,0 +1,354 @@
+/* Hallmark · build on the project's own system (docs/DESIGN.md, no Hallmark theme) · page: About · nav and footer: existing · form: long-form magazine */
+/* About: narrow measure, margin notes, ruled entries. Tokens only. */
+
+/* ---------- Opening spread ---------- */
+.about-spread {
+  display: grid;
+  gap: 1.5rem;
+}
+.about-name {
+  font-size: var(--step-display);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+.about-spread__photo {
+  aspect-ratio: 4 / 5;
+}
+.about-spread__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .about-spread {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+    gap: 2rem 1.5rem;
+    min-height: clamp(38rem, calc(100svh - 10rem), 52rem);
+  }
+  .about-spread__photo {
+    position: relative;
+    grid-column: 1 / span 6;
+    grid-row: 1 / span 2;
+    aspect-ratio: auto;
+  }
+  /* The photograph takes its height from the spread, never the other way round. */
+  .about-spread__photo > figure {
+    position: absolute;
+    inset: 0;
+  }
+  .about-spread__name {
+    grid-column: 8 / -1;
+    grid-row: 1;
+    align-self: end;
+  }
+  .about-spread__text {
+    grid-column: 8 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 1023px) {
+  .about-spread__photo > figure {
+    position: relative;
+  }
+}
+
+/* ---------- Chart: a real table; bars repeat the figures ---------- */
+.about-chart {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.about-chart tbody {
+  display: block;
+}
+.about-chart caption {
+  display: block;
+  margin-bottom: 1rem;
+  text-align: left;
+  font-size: var(--step--1);
+  color: var(--text-subtle);
+}
+.about-chart tbody tr {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.about-chart th {
+  font-weight: 500;
+  text-align: left;
+}
+.about-chart td {
+  display: block;
+}
+.about-chart__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.about-chart__scale {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  height: 0.75rem;
+}
+.about-chart__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--text-subtle);
+  transform-origin: left;
+  transition: background-color var(--dur-base) var(--ease-out-soft);
+}
+.about-chart__value {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 768px) {
+  .about-chart tbody tr {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .about-chart tr:hover .about-chart__bar {
+    background: var(--brand);
+  }
+}
+
+/* ---------- Story: title in the margin, text in the measure, note outside ---------- */
+.about-chapter {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+.about-chapter__title {
+  font-size: var(--step-2);
+}
+.about-chapter__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 34rem;
+  font-size: var(--step-1);
+  line-height: 1.65;
+}
+.about-chapter__note {
+  max-width: 28ch;
+  font-size: var(--step--1);
+  color: var(--text-subtle);
+}
+.about-dropcap::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3.4em;
+  line-height: 0.85;
+}
+.about-quote {
+  padding-block: clamp(3rem, 8vw, 7rem);
+  border-top: 1px solid var(--line);
+}
+.about-quote p {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-5);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-indent: -0.45em; /* the opening mark hangs outside the measure */
+}
+.about-quote p::before {
+  content: "“";
+}
+.about-quote p::after {
+  content: "”";
+}
+@media (min-width: 1024px) {
+  .about-chapter {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .about-chapter__title {
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+  .about-chapter__body {
+    grid-column: 4 / span 6;
+  }
+  .about-chapter__note {
+    grid-column: 10 / -1;
+    padding-top: 0.4rem;
+  }
+  .about-quote {
+    padding-left: calc(25% + 0.375rem);
+  }
+}
+@media (max-width: 1023px) {
+  .about-quote p {
+    padding-left: 0.45em;
+  }
+}
+
+/* ---------- Experience ---------- */
+.about-role {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--line-strong);
+}
+.about-role__when {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-subtle);
+}
+@media (min-width: 1024px) {
+  .about-role {
+    grid-template-columns: 2fr 5fr 5fr;
+    column-gap: 1.5rem;
+  }
+  .about-role__when {
+    padding-top: 0.75rem;
+  }
+}
+
+/* ---------- Award: thumbnail and lightbox ---------- */
+.about-award {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-strong);
+}
+.about-award__thumb {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.about-lightbox {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.about-lightbox::backdrop {
+  background: rgb(11 12 11 / 0.9);
+}
+.about-lightbox__img {
+  width: auto;
+  height: auto;
+  max-width: min(35rem, 92vw);
+  max-height: 85svh;
+  border-radius: var(--radius-md);
+}
+.about-lightbox__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ---------- Skills glossary ---------- */
+.about-group {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+.about-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.25rem 1.5rem;
+}
+.about-skill {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: var(--radius-md);
+}
+.about-skill__name {
+  font-weight: 600;
+}
+.about-skill__use {
+  grid-column: 2;
+  min-height: 3.1em; /* two lines reserved: nothing shifts when it appears */
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+@media (min-width: 1024px) {
+  .about-group {
+    grid-template-columns: 3fr 9fr;
+    column-gap: 1.5rem;
+  }
+  .about-group > h3 {
+    padding-top: 0.5rem;
+  }
+}
+@media (max-width: 1023px) {
+  .about-skill__use {
+    min-height: 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .about-skill__use {
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out-soft);
+  }
+  .about-skill:hover {
+    background: var(--surface-2);
+  }
+  .about-skill:hover .about-skill__use {
+    opacity: 1;
+  }
+}
+.about-skill:focus-visible {
+  background: var(--surface-2);
+}
+.about-skill:focus-visible .about-skill__use {
+  opacity: 1;
+}
+.about-skill:focus-visible .brand-icon {
+  color: var(--brand-color);
+}
+
+/* ---------- Education and principles ---------- */
+.about-education {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+.about-principle {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .about-principle {
+    grid-template-columns: 7fr 5fr;
+    align-items: baseline;
+  }
+}

@@ -62,6 +62,9 @@ const lift = (v: number) => 255 * Math.pow(v / 255, 0.9);
 
 await mkdir(OUT, { recursive: true });
 
+// A designed award graphic, not a photograph: resized only, never graded.
+await sharp("raw/WhatsApp Image 2026-12-09 at 9.05.21 PM.jpeg").rotate().webp({ quality: 90 }).toFile(`${OUT}/top-achiever.webp`);
+
 for (const shot of shots) {
   const { data, info } = await rgb(rawPath(shot), shot);
   const { width: w, height: h } = info;

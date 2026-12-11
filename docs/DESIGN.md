@@ -189,7 +189,7 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 
 ### Footer
 
-- **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /contact, where the page is already the action.
+- **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /about and /contact, which end on their own action.
 - **Columns:** Pages; Work by platform with brand marks and real counts (each opens that tab on Work); Contact (copy email, social marks); Cairo time and the reply window.
 - **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
 - **Last line:** copyright, "built with Next.js · GSAP · Lenis" with a link to the source, and back to top.
@@ -264,15 +264,16 @@ Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer
 - **Reveal:** a sheet lifting into place, the same movement as a page. Hero portraits wait for `onPageReady()`; others play at 80% of the viewport.
 - **Hover:** zoom 1.03 and a caption. Keyboard focusable.
 - **Images:** static imports with a blur placeholder, quality 90, `sizes` matching the real column. Only a page's hero portrait loads eagerly at high priority.
-- **Size limit:** the contact photo's source is small, so it is capped at 288px wide.
+- **Size limit:** the contact photo's source is small; see section 18.
 
 ## 12. Forms
 
-- **Fields:** `.field` uses a `surface-2` fill with a 1px line. On focus it gets a lime ring with a 4px `accent-soft` halo. An invalid field gets a `--danger` ring. Selects use the same box with a drawn chevron, and a select still on its placeholder option shows in `--text-subtle`.
-- **Labels:** always visible above the field. Optional fields say so in mono on the right.
+- **Fields:** `.field` uses a `surface-2` fill with a 1px line. On focus it gets a lime ring with a 4px `accent-soft` halo. An invalid field gets a `--danger` ring.
+- **Chips:** single-choice groups are native radios inside labels, so arrow keys work. The chosen chip gets a lime ring and its brand mark takes its colour.
+- **Labels:** always visible above the field. Optional groups say so in mono on the right.
 - **Validation:** on blur, then live once a field has been touched, and on submit. Each error sits under its own field and says how to fix it. On submit, focus moves to the first invalid field.
-- **Contact delivery:** there is no backend. A valid form hands a composed message to the visitor's email app (mailto) or to WhatsApp (wa.me). The status line says what should have opened and what to do if it did not. It never claims the message was sent.
-- **Fields on Contact:** name, email, project type, project size (Small: landing page / Medium: store or website / Large: platform or custom system) and message. There is no budget or currency.
+- **Contact delivery:** there is no backend. A valid form hands a composed message to WhatsApp (wa.me) or to the visitor's email app (mailto). The page says this before and after, shows exactly what was handed over, and never claims the message was sent.
+- **Fields on Contact:** project type (required), platform, budget range, timeline (optional), message and name (required), email (optional).
 
 ## 13. Performance rules
 
@@ -337,6 +338,14 @@ Nine sections, each with its own grid, density and scene.
 - **Numbers:** delivered totals live only in `src/lib/stats.ts` (Home, Work, About, footer). Selection counts come from the project data and are always worded as a selection.
 - **Code samples:** `src/lib/snippets.ts`, highlighted at build time by `src/lib/highlight.ts` (no library). A line ending `@@part` is linked to the preview element with that `data-part`. Preview data is labelled as sample data.
 - **Heavy pictures:** rail and board images mount through `useNear`, because native lazy loading started them during the first paint. Mobile Lighthouse performance: 81 (median of 5), CLS 0.
+
+## 18. About and Contact
+
+- **About is a long read.** Opening spread (full-height portrait, name), the delivery split as a table with bars, story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` and `grid-calm`, no pointer reaction.
+- **Contact is a tool.** A compact head (`field`, pointer) with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
+- **Closing statement:** left off both pages, which end on their own action.
+- **Contact photo:** cropped in from a 576px source and drawn at 245px at most.
+- **Open facts:** marked `TODO(Mohamed)` in `components/about` and `components/contact`.
 
 ## Open items
 

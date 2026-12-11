@@ -12,14 +12,14 @@ import { site } from "@/lib/site";
 /**
  * The closing statement: where the last section hands over to the footer. It sits
  * on the wave scene, and its words light up as you scroll into it. Not on
- * /contact, where the whole page is already the action. On screen already when
+ * /contact or /about, which end on their own action. On screen already when
  * the motion runtime arrives, or reduced motion: shown at full strength.
  */
 export default function FooterStatement() {
   const pathname = usePathname();
   const text = useRef<HTMLHeadingElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const hidden = pathname === "/contact";
+  const hidden = pathname === "/contact" || pathname === "/about";
 
   useMotion(
     ({ gsap, SplitText }) => {

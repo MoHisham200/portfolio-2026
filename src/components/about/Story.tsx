@@ -1,43 +1,67 @@
+import type { ReactNode } from "react";
 import Container from "@/components/ui/Container";
-import Portrait from "@/components/media/Portrait";
-import aboutTalk from "../../../public/images/me/about-talk.webp";
+import { totals } from "@/lib/stats";
+
+/*
+ * TODO(Mohamed): review the whole story. Beyond your confirmed facts it only adds
+ * a few remarks written in your voice. Worth a sentence each, and missing:
+ *  - the year you built your first store, and what it was;
+ *  - what pulled you from freelancing into agency work;
+ *  - one concrete problem you solved at On Air or Moharb.
+ */
+function Chapter({ title, note, children }: { title: string; note: ReactNode; children: ReactNode }) {
+  return (
+    <article className="about-chapter">
+      <h3 className="about-chapter__title">{title}</h3>
+      <div className="about-chapter__body">{children}</div>
+      <p className="about-chapter__note">{note}</p>
+    </article>
+  );
+}
 
 export default function Story() {
   return (
-    <section id="story" data-scene="blueprint" aria-labelledby="story-title" className="py-(--section-y)">
-      <Container className="grid gap-12 md:grid-cols-12 md:gap-6">
-        <div className="flex flex-col gap-8 md:col-span-6 lg:col-span-5">
-          <h2 id="story-title" className="max-w-[14ch] text-4xl">
-            From lecture halls to live stores.
-          </h2>
-          <div className="flex max-w-[60ch] flex-col gap-5 text-lg text-muted">
-            <p>
-              I started building online stores while I was still studying Computers and Information at
-              Mansoura University. By the time I graduated in 2025, that side work had become my full-time
-              job.
-            </p>
-            <p>
-              Most of what I build is e-commerce: stores for brands in Saudi Arabia, Egypt and the Gulf, on
-              Salla, Zid, Shopify, WordPress and the platforms in between. I care most about the parts a
-              buyer feels: how fast a product page opens on a phone, and how few steps it takes to pay.
-            </p>
-            <p>
-              Lately I build with AI as a working partner. At Moharb I gave the team a talk on vibe coding
-              with Claude Code: going from an idea to a working site, with Git and a real review step in
-              between. <span className="text-text">The tools change. Shipping clean, fast work does not.</span>
-            </p>
-          </div>
-        </div>
-        <div className="md:col-span-6 md:col-start-7 lg:col-span-6 lg:col-start-7">
-          <Portrait
-            src={aboutTalk}
-            alt="Mohamed Hisham next to a screen showing his vibe coding talk at Moharb"
-            caption="Vibe coding with Claude Code, a talk at Moharb"
-            sizes="(min-width: 1440px) 680px, (min-width: 768px) 48vw, calc(100vw - 2.5rem)"
-            position="60% 40%"
-            className="aspect-[4/5] w-full md:sticky md:top-28"
-          />
-        </div>
+    <section id="story" data-scene="grid-calm" aria-labelledby="story-title" className="scroll-mt-24 py-(--section-y)">
+      <Container>
+        <h2 id="story-title" className="sr-only">
+          Story
+        </h2>
+
+        <Chapter title="How I started" note="Faculty of Computers & Information, Mansoura University. Class of 2025.">
+          <p className="about-dropcap">
+            I started as a freelancer, building stores for clients while I was still studying Computers and
+            Information at Mansoura University. A shop with real orders shows you quickly what matters: the
+            product page has to open, and paying has to be easy.
+          </p>
+        </Chapter>
+
+        <Chapter title="Agency work" note="On Air Marketing Agency, September 2024 to June 2025. Moharb, since August 2025.">
+          <p>In September 2024 I joined On Air Marketing Agency as a WordPress developer, and stayed until June 2025.</p>
+          <p>Since August 2025 I&apos;ve been a WordPress developer at Moharb.</p>
+        </Chapter>
+
+        <Chapter title="E-commerce at scale" note="Salla, Zid, Shopify, WordPress, WooCommerce, EasyOrder, Rekaz and custom code.">
+          <p>
+            So far that is {totals.sitesLabel} sites and stores, for clients in Saudi Arabia, Egypt and the Gulf.
+            Each platform has its own limits, and knowing them early saves weeks: I can say what the theme already
+            does and what needs code before the work starts.
+          </p>
+        </Chapter>
+
+        {/* TODO(Mohamed): pulled from the first chapter. Approve it, or send the line you would rather lead with. */}
+        <figure className="about-quote">
+          <blockquote>
+            <p>The product page has to open, and paying has to be easy.</p>
+          </blockquote>
+        </figure>
+
+        <Chapter title="Vibe coding" note="The talk: “Vibe Coding and Claude Code, from an idea to a working site”.">
+          <p>
+            Now I also build with AI as a working partner. Claude Code takes an idea to a working site quickly;
+            Git and a real review step keep it from turning into a mess. I gave a talk about exactly that at
+            Moharb.
+          </p>
+        </Chapter>
       </Container>
     </section>
   );

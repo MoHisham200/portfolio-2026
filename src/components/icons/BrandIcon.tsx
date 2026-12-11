@@ -7,6 +7,7 @@ import {
   siElementor,
   siFacebook,
   siFigma,
+  siGooglechrome,
   siGit,
   siGithub,
   siGsap,
@@ -61,6 +62,7 @@ const BRANDS = {
   claude: si(siClaude),
   claudecode: si(siClaudecode),
   cursor: si(siCursor),
+  chrome: si(siGooglechrome),
   whatsapp: si(siWhatsapp),
   instagram: si(siInstagram),
   facebook: si(siFacebook),
@@ -110,6 +112,9 @@ function onDark(hex: string): string {
   if (luma < 0.12) return "var(--text)";
   return luma < 0.3 ? `color-mix(in oklab, #${hex} 65%, var(--text))` : `#${hex}`;
 }
+
+/** The mark's own colour, lightened where it would vanish on the dark ground. */
+export const brandColor = (name: BrandName) => onDark(BRANDS[name].hex);
 
 type Props = {
   name: BrandName;
