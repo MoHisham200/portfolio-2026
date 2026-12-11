@@ -44,7 +44,7 @@ export default function Footer() {
               <ul>
                 {deliveries.map((d) => (
                   <li key={d.id}>
-                    <TransitionLink href={`/work#${d.id}`} className={rowClass}>
+                    <TransitionLink href={`/work?platform=${d.id}`} className={rowClass}>
                       <BrandIcon name={d.id === "custom" ? "claudecode" : d.id} className="size-4" />
                       <span className="link-draw">{d.short}</span>
                       <span className="font-mono text-xs text-subtle tabular-nums">{formatCount(d.count)}</span>

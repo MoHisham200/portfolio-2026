@@ -41,6 +41,8 @@ export interface Project {
   nameAr?: string;
   /** What was delivered on this project, short phrases. */
   delivered: string[];
+  /** Year delivered. Set by hand in data/project-overrides.json; unknown years stay empty. */
+  year?: number;
   thumbs: ProjectThumbs;
   /** 1200x630 JPEG for Open Graph, cut from the desktop screenshot. */
   ogImage: string;

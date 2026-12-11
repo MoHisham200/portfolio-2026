@@ -37,7 +37,7 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
         {entries.map((e) => (
           <li key={e.id}>
             <TransitionLink
-              href={`/work#${e.id}`}
+              href={`/work?platform=${e.id}`}
               className="board__row group"
               data-on={e.id === id ? "" : undefined}
               style={{ "--share": e.count / most } as CSSProperties}
@@ -82,7 +82,7 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
             </p>
           )}
 
-          <TransitionLink href={`/work#${current.id}`} className="group mt-auto inline-flex min-h-11 w-fit items-center gap-2 font-medium">
+          <TransitionLink href={`/work?platform=${current.id}`} className="group mt-auto inline-flex min-h-11 w-fit items-center gap-2 font-medium">
             <span className="link-draw">
               {current.shown > 0 ? `See ${current.shown} ${current.label} ${current.shown === 1 ? "project" : "projects"}` : `${current.label} on the work page`}
             </span>

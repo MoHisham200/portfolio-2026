@@ -1,6 +1,8 @@
 import projectsFile from "../../data/projects.json";
 import showcaseFile from "../../data/showcase.json";
 import servicesFile from "../../data/services.json";
+import overridesFile from "../../data/project-overrides.json";
+import { deliveries, type DeliveryId } from "@/lib/stats";
 import type { Platform, Project, ProjectsFile, ServiceEntry, ShowcaseItem } from "@/types/project";
 
 const data = projectsFile as unknown as ProjectsFile;
@@ -25,8 +27,11 @@ const rank = (slug: string) => {
   return i === -1 ? ORDER.length : i;
 };
 
+const overrides = overridesFile as unknown as Record<string, { year?: number }>;
+
 export const projects: Project[] = Object.values(data.platforms)
   .flat()
+  .map((p) => (overrides[p.slug]?.year ? { ...p, year: overrides[p.slug].year } : p))
   .sort((a, b) => rank(a.slug) - rank(b.slug));
 
 export function getProject(slug: string): Project | undefined {
@@ -39,67 +44,59 @@ export function neighbours(slug: string): { prev: Project; next: Project } {
   return { prev: projects[(i - 1 + n) % n], next: projects[(i + 1) % n] };
 }
 
-/* ----------------------------------------------------------------- filters */
-
-export type FilterId = "all" | "salla" | "wordpress" | "woocommerce" | "zid" | "shopify";
+/* --------------------------------------------------------------- platforms */
 
 export const isWoo = (p: Project) => p.platform === "wordpress" && p.platformDetail === "WooCommerce";
 
-export function matches(p: Project, f: FilterId): boolean {
-  if (f === "all") return true;
-  if (f === "woocommerce") return isWoo(p);
-  return p.platform === f;
-}
+/** The delivery row a project belongs to (custom code and vibe coding share one). */
+export const platformId = (p: Project): DeliveryId => (p.platform === "vibe-coding" ? "custom" : p.platform);
 
-type FilterMeta = {
-  id: FilterId;
-  label: string;
-  /** Short mono mark, used in the platform intro block. */
-  mark: string;
-  intro: string;
+/** What I do on each platform: the line at the head of its section on Work. */
+const INTRO: Record<DeliveryId, string> = {
+  wordpress:
+    "Company sites and WooCommerce stores: custom page design, a structure the team can edit, and right-to-left Arabic.",
+  salla: "Store setup, theme customisation and a storefront built for the phone first, with right-to-left Arabic.",
+  zid: "Store setup and theme customisation, with a mobile-first storefront.",
+  shopify: "Store setup and theme customisation, including Arabic RTL storefronts.",
+  easyorder: "Stores on EasyOrder, set up and styled to the brand.",
+  rekaz: "Sites on Rekaz, set up and styled to the brand.",
+  custom: "Sites and web apps built from scratch when a store platform is not the right fit.",
 };
 
-const FILTER_META: FilterMeta[] = [
-  { id: "all", label: "All", mark: "*", intro: "" },
-  {
-    id: "salla",
-    label: "Salla",
-    mark: "salla",
-    intro:
-      "Store setup on Salla, theme customisation, catalogue structure and a storefront that works on the phone first, in Arabic and English.",
-  },
-  {
-    id: "wordpress",
-    label: "WordPress",
-    mark: "wp",
-    intro:
-      "Company sites and stores on WordPress: custom page design, a structure the team can edit themselves, and Arabic RTL done properly.",
-  },
-  {
-    id: "woocommerce",
-    label: "WooCommerce",
-    mark: "woo",
-    intro: "Stores on WordPress with WooCommerce: product catalogues, checkout and pages styled to the brand.",
-  },
-  {
-    id: "zid",
-    label: "Zid",
-    mark: "zid",
-    intro: "Store setup on Zid and theme customisation, with a mobile-first storefront.",
-  },
-  {
-    id: "shopify",
-    label: "Shopify",
-    mark: "shopify",
-    intro: "Shopify stores with theme customisation, including Arabic RTL storefronts.",
-  },
-];
+/** Every delivery platform in the order of the split, with how many are shown here. */
+export const platformGroups = deliveries.map((d) => ({
+  id: d.id,
+  label: d.short,
+  delivered: d.count,
+  intro: INTRO[d.id],
+  shown: projects.filter((p) => platformId(p) === d.id).length,
+}));
 
-/** Filters with at least one project (platforms with none stay in services only). */
-export const filters = FILTER_META.map((f) => ({
-  ...f,
-  count: projects.filter((p) => matches(p, f.id)).length,
-})).filter((f) => f.count > 0);
+export type PlatformGroup = (typeof platformGroups)[number];
+
+/* ------------------------------------------------------------ what I built */
+
+/*
+ * One sentence per delivery item in the data. Generic on purpose: it says what the
+ * work on that platform is, with no results or numbers.
+ * TODO(Mohamed): review these sentences; they appear on every project page.
+ */
+const BUILT: Record<string, string> = {
+  "Salla store setup": "Salla store set up, from the theme to a storefront ready to take orders",
+  "Zid store setup": "Zid store set up, from the theme to a storefront ready to take orders",
+  "Shopify store setup": "Shopify store set up, from the theme to a storefront ready to take orders",
+  "Theme customisation": "Theme customised to the brand: colours, home page sections and product pages",
+  "Mobile-first storefront": "Storefront laid out for the phone first, then widened for desktop",
+  "Responsive storefront": "Storefront that adapts from phone to desktop",
+  "WordPress site build": "Site built on WordPress, with pages the team can edit",
+  "WordPress & WooCommerce build": "WooCommerce store on WordPress: catalogue, product pages and checkout",
+  "Custom page design": "Page layouts designed around this business",
+  "Responsive layout": "Layout that adapts from phone to desktop",
+  "Arabic RTL layout": "Right-to-left Arabic layout",
+  "English storefront": "Left-to-right English storefront",
+};
+
+export const builtOn = (p: Project): string[] => p.delivered.map((d) => BUILT[d] ?? d);
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
   salla: "Salla",

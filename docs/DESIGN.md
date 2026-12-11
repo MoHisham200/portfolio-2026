@@ -136,7 +136,7 @@ Principles:
 2. **Rim (`::before`):** a 1px gradient border, bright at the top (white 22%) fading to a faint lime at the bottom. It reads as light bending through the edge of the glass, not as a flat outline.
 3. **Specular (`::after`):** a soft radial highlight. It follows the pointer on cards that carry `data-tilt` (see Hover).
 
-A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, small pills, and the Work custom-code panels. It is never decoration on static blocks.
+A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, and small pills. It is never decoration on static blocks.
 
 **Live blur only on small chrome.** `backdrop-filter` over an animated background is re-rendered every frame, and its cost grows with the area it covers. Large panels use `.glass--flat` (`GlassPanel blur={false}`): the same rim, tint and specular, with no live blur. Measured on Home: live blur on the four Service panels alone cost 117 of 298 frames in the first scroll segment, against 22 without it. A smaller radius did not help (86). The scene under a panel is sparse dots, so the visible difference is close to nothing. A layer that is receding in a stack (`[data-receding]`) also drops its blur.
 
@@ -146,9 +146,9 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 
 | Scene | Where | Motion |
 |---|---|---|
-| `field` | Home hero, Work hero, Contact hero, system pages | Pixels that turn into code near a light |
+| `field` | Home hero, Contact hero, system pages | Pixels that turn into code near a light |
 | `grid-calm` | Reading sections | The grid drifting very slowly |
-| `rain` | Behind the Work index | A few slow columns of glyphs, quieter in the middle |
+| `rain` | The whole Work page | A few slow columns of glyphs, quieter in the middle |
 | `wave` | Hand-overs (Home proof strip, footer statement) | Moves only with scroll |
 | `blueprint` | About | Still construction lines with the real measurements of the screen |
 
@@ -190,7 +190,7 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 ### Footer
 
 - **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /about and /contact, which end on their own action.
-- **Columns:** Pages; Work by platform with brand marks and real counts (each opens that tab on Work); Contact (copy email, social marks); Cairo time and the reply window.
+- **Columns:** Pages; Work by platform with brand marks and real counts (each opens Work filtered to it); Contact (copy email, social marks); Cairo time and the reply window.
 - **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
 - **Last line:** copyright, "built with Next.js · GSAP · Lenis" with a link to the source, and back to top.
 
@@ -311,12 +311,16 @@ These were run at 375, 768 and 1440 on a production build:
 
 ## 16. Work (`/work`, `/work/[slug]`)
 
-- **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards get the slim `CardData` from `src/lib/work-card.ts`. The grid order is `ORDER`; Home picks are `PICKS` in `home/SelectedWork.tsx`.
-- **Filters:** only platforms with at least one project. WooCommerce is its own tab inside WordPress. The tab is mirrored in `?platform=`.
-- **Filter motion:** GSAP Flip with `absolute: false, scale: true`, so only transforms change and CLS stays 0.
-- **Cards:** the project's colours appear only as a wash and the border light (`--brand`, `--brand-2`, `--rim`); the site accent stays lime. The accent is the first chromatic brand colour, not the most saturated one. Hover: tilt and light (see Hover), the full page scrolls. Touch shows everything without hover.
-- **Detail pages:** static for every project, each with its own OG image. The device stage is scrubbed by scroll; under reduced motion the frames scroll by hand. `instant = false` because instant-navigation validation rejects reading URL params there.
-- **Hash filters:** `/work#<platform>` selects the tab and scrolls to the index. A platform with no project in the selection says how many were delivered. `#custom` is the custom-code section.
+- **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards and rows get the slim `CardData` from `src/lib/work-card.ts`. The order inside a platform is `ORDER`; Home picks are `PICKS` in `home/SelectedWork.tsx`.
+- **Header:** the delivered total and the sentence that the projects below are a selected sample. `totals.since` in `src/lib/stats.ts` switches "in 5+ years" to "since 20XX" once the year is set.
+- **Filter bar:** the delivery split from `stats.ts` as chips (logo, delivered count, share bar). All platforms are listed; one with nothing in the selection says so. WooCommerce is part of WordPress.
+- **URL:** `?platform=` and `?view=index` are the state (links, back and reload keep it). The footer and Home link to `?platform=`. `#salla`, `#zid` … are the section anchors.
+- **Views:** Gallery (one section per platform with entries, two large cards a row) and Index (a dense table, same groups). Search matches English, Arabic and host names, ignoring accents, hamza and ta marbuta.
+- **Filter motion:** GSAP Flip on platform changes only, with `absolute: false, scale: true`. Typing in the search does not animate, and neither does reduced motion.
+- **Cards:** the project's colour tints the ground and washes up on hover; the site accent stays lime. The full page scrolls inside the browser on hover. Touch shows everything without hover.
+- **Case pages:** brand-coloured hero, then desktop and phone screenshots that scroll by hand (keyboard too), a facts row, "What I built" (one generic sentence per delivery item, `BUILT` in `lib/work.ts`), palette and fonts, and the sticky next project with the swipe transition. `instant = false` because instant-navigation validation rejects reading URL params there.
+- **Years:** optional `year` per project in `data/project-overrides.json`. The Year column and fact appear only when set.
+- **Portfolios and custom code:** laptop and phone on a tinted ground (`DeviceStage`). The custom-code example is this site (`public/showcase/this-site/`). Its anchor is `#custom-code`.
 - **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.
 
 ## 17. Home (`/`)

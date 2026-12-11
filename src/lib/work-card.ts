@@ -1,7 +1,8 @@
 import type { Project } from "@/types/project";
-import { brandTint, COUNTRY_CODE, hostOf, isWoo, platformLabel } from "./work";
+import type { DeliveryId } from "@/lib/stats";
+import { brandTint, COUNTRY_CODE, hostOf, platformId, platformLabel } from "./work";
 
-/** What a project card needs: built on the server, small enough to send to the client. */
+/** What a project card or index row needs: built on the server, small enough to send to the client. */
 export type CardData = {
   slug: string;
   name: string;
@@ -9,9 +10,10 @@ export type CardData = {
   industry: string;
   country: string;
   countryCode: string;
-  platform: Project["platform"];
-  woo: boolean;
+  year?: number;
+  platform: DeliveryId;
   platformLabel: string;
+  url: string;
   host: string;
   accent: string;
   second: string;
@@ -27,9 +29,10 @@ export function toCard(p: Project): CardData {
     industry: p.industry,
     country: p.country,
     countryCode: COUNTRY_CODE[p.country] ?? p.country,
-    platform: p.platform,
-    woo: isWoo(p),
+    ...(p.year ? { year: p.year } : {}),
+    platform: platformId(p),
     platformLabel: platformLabel(p),
+    url: p.url,
     host: hostOf(p.url),
     accent: t.accent,
     second: t.second,

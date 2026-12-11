@@ -32,3 +32,5 @@ Built by `npm run photos` (`scripts/cutout.mts`, then `scripts/photos.mts`; crop
 
 - The sources are WhatsApp copies, already compressed. The original camera files would be a visible improvement.
 - Logos: none in `raw/` (the Moharb Corporation logo appears only inside other images).
+
+`public/showcase/this-site/` (`desktop-800.webp`, `mobile-400.webp`): screenshots of this portfolio's own home page at 1440 and 390, used in the custom-code section on Work. Retake them when Home changes.

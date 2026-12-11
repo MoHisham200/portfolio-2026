@@ -72,7 +72,7 @@ export default function Hero() {
             {marks.map(([brand, label, id]) => (
               <li key={brand}>
                 <TransitionLink
-                  href={`/work#${id}`}
+                  href={`/work?platform=${id}`}
                   title={label}
                   className="group flex h-11 w-full items-center justify-center rounded-md sm:w-11"
                 >

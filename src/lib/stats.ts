@@ -28,6 +28,11 @@ const total = deliveries.reduce((sum, d) => sum + d.count, 0);
 const format = (n: number) => n.toLocaleString("en-US");
 
 export const totals = {
+  /**
+   * First year of delivery work, for "since 20XX" on Work.
+   * TODO(Mohamed): set the year. Until then Work says "in 5+ years".
+   */
+  since: null as number | null,
   /** 2,020 */
   sites: total,
   /** "2,000+": rounded down to the nearest hundred. */

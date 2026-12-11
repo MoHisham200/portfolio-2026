@@ -17,7 +17,7 @@ const PUBLIC = "public";
 const FULL_THUMB_MAX_H = 3600;
 
 type Override = Partial<
-  Pick<Project, "name" | "nameAr" | "description" | "delivered" | "industry" | "country" | "language" | "platform" | "categories">
+  Pick<Project, "name" | "nameAr" | "description" | "delivered" | "industry" | "country" | "language" | "platform" | "categories" | "year">
 >;
 
 const file = (p: string) => path.join(PUBLIC, p.replace(/^\//, ""));

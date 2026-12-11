@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import TransitionLink from "@/components/transition/TransitionLink";
-import DeviceShowcase from "@/components/work/DeviceShowcase";
+import CaseDevices from "@/components/work/CaseDevices";
 import NextCase from "@/components/work/NextCase";
-import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
+import PlatformMark from "@/components/work/PlatformMark";
 import { ArrowLeft, ArrowRight, External } from "@/components/icons/ui";
 import ProjectName from "@/components/work/ProjectName";
 import { arabic } from "@/lib/arabic-font";
 import { pageMetadata } from "@/lib/metadata";
-import { brandTint, getProject, heroTheme, hostOf, neighbours, platformLabel, projects } from "@/lib/work";
+import { builtOn, getProject, heroTheme, hostOf, neighbours, platformLabel, projects } from "@/lib/work";
 
 /*
  * Every block on this page is the project's own (name, colours, screenshots), so
@@ -38,10 +38,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 /**
- * A project in its own colours: a hero on a ground made from the brand's darkest
- * colour, the full pages in a browser and a phone (scrubbed), what the business
- * is and what was delivered, its palette and fonts, then the next project. The
- * hero screenshot is where a project card's image lands ([data-shared-target]).
+ * A case study in the client's colours: name and live link on a ground made from
+ * the brand's darkest colour, the home page on a desktop and a phone (scroll them),
+ * the facts, what was built, the palette and fonts, then the next project.
  */
 export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
@@ -49,27 +48,39 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   if (!p) notFound();
 
   const theme = heroTheme(p);
-  const tint = brandTint(p);
   const { prev, next } = neighbours(p.slug);
   const label = platformLabel(p);
   const host = hostOf(p.url);
-  const brand = brandFor(label);
   const nextTheme = heroTheme(next);
+
+  const facts: { term: string; value: ReactNode }[] = [
+    {
+      term: "Platform",
+      value: (
+        <span className="group flex items-center gap-2">
+          <PlatformMark name={label} />
+          {label}
+        </span>
+      ),
+    },
+    { term: "Industry", value: p.industry },
+    { term: "Market", value: p.country },
+    // Years are filled by hand (data/project-overrides.json); unknown ones are not shown.
+    ...(p.year ? [{ term: "Year", value: p.year }] : []),
+  ];
 
   return (
     <>
       <div className="relative z-10 bg-bg">
-      <section
-        className="relative isolate overflow-hidden pt-28 pb-[clamp(2.5rem,7vh,5rem)] md:pt-36"
-        style={
-          {
-            background: `radial-gradient(70% 90% at 88% 8%, color-mix(in oklab, ${theme.glow} 34%, transparent), transparent 70%), radial-gradient(60% 70% at 0% 100%, color-mix(in oklab, ${theme.glow2} 18%, transparent), transparent 70%), ${theme.ground}`,
-          } as CSSProperties
-        }
-      >
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-bg" />
-        <Container className="grid gap-x-8 gap-y-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5 lg:self-end">
+        <section
+          aria-labelledby="case-title"
+          className="relative isolate overflow-hidden pt-24 pb-10 md:pt-28"
+          style={{
+            background: `radial-gradient(70% 70% at 88% 8%, color-mix(in oklab, ${theme.glow} 34%, transparent), transparent 70%), radial-gradient(60% 60% at 0% 100%, color-mix(in oklab, ${theme.glow2} 18%, transparent), transparent 70%), ${theme.ground}`,
+          }}
+        >
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-bg" />
+          <Container>
             <TransitionLink
               href="/work"
               kind="back"
@@ -79,138 +90,98 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               <span className="link-draw">All work</span>
             </TransitionLink>
 
-            <h1 className="mt-5 text-4xl wrap-break-word">
-              {p.nameAr && (
-                <span lang="ar" dir="rtl" className={`${arabic.className} mb-2 block w-fit text-[0.62em] leading-[1.25] font-semibold`}>
-                  {p.nameAr}
-                </span>
-              )}
-              <span className="block">{p.name}</span>
-            </h1>
-          </div>
-
-          <a
-            href={p.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1"
-          >
-            <div data-shared-target data-tilt className="device-browser device-browser--static">
-              <div className="device-browser__bar" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <span className="ml-2 truncate font-mono text-xs leading-none text-subtle">{host}</span>
-              </div>
-              <div className="device-browser__screen zoom">
-                <Image
-                  src={p.images.desktop}
-                  alt={`${p.name}, desktop home page`}
-                  fill
-                  sizes="(min-width: 1440px) 780px, (min-width: 1024px) 55vw, calc(100vw - 2.5rem)"
-                  loading="eager"
-                  fetchPriority="high"
-                  className="object-cover object-top"
-                />
+            <div className="mt-5 grid gap-6 md:grid-cols-12 md:items-end">
+              <h1 id="case-title" className="text-[clamp(2.75rem,1.4rem+4.6vw,5.75rem)] leading-[0.98] wrap-break-word md:col-span-7">
+                {p.nameAr && (
+                  <span lang="ar" dir="rtl" className={`${arabic.className} mb-2 block w-fit text-[0.62em] leading-[1.25] font-semibold`}>
+                    {p.nameAr}
+                  </span>
+                )}
+                <span className="block">{p.name}</span>
+              </h1>
+              <div className="flex flex-col items-start gap-5 md:col-span-5">
+                <p className="max-w-[48ch] text-text/85">{p.description}</p>
+                <Button href={p.url} data-cursor="open ↗" className="!shadow-md" style={{ background: theme.button, color: theme.ink }}>
+                  Open live site
+                  <External className="ml-2 inline size-4" />
+                </Button>
               </div>
             </div>
-            <span className="sr-only">Open {host} in a new tab</span>
-          </a>
 
-          <div className="lg:col-span-5 lg:self-start">
-            <p className="max-w-[48ch] text-lg text-text/80">{p.description}</p>
-            <div className="mt-6">
-              <Button href={p.url} className="!shadow-md" style={{ background: theme.button, color: theme.ink } as CSSProperties}>
-                Visit live site
-                <External className="ml-2 inline size-4" />
-              </Button>
+            <div className="mt-8 md:mt-10">
+              <CaseDevices
+                name={p.name}
+                host={host}
+                desktop={{ fold: p.images.desktop, full: p.images.desktopFull }}
+                mobile={{ fold: p.images.mobile, full: p.images.mobileFull }}
+              />
+              <p className="mt-4 font-mono text-xs text-text/70">Scroll inside the screens to see the whole page</p>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-2 font-mono text-xs" aria-label="Project facts">
-              {[label, p.industry, p.country].map((f, i) => (
-                <li key={f} className="group inline-flex min-h-8 items-center gap-2 rounded-full bg-black/25 px-3 text-text/85 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
-                  {i === 0 && brand && <BrandIcon name={brand} className="size-3.5" />}
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
+          </Container>
+        </section>
 
-      <DeviceShowcase
-        name={p.name}
-        host={host}
-        accent={tint.accent}
-        desktop={{ full: p.images.desktopFull, small: p.thumbs.desktopFull }}
-        mobile={{ full: p.images.mobileFull }}
-      />
-
-      <section aria-labelledby="details-title" className="py-(--section-y)">
-        <Container className="grid gap-12 md:grid-cols-12 md:gap-6">
-          <div className="md:col-span-6">
-            <h2 id="details-title" className="text-3xl">
-              The project
-            </h2>
-            <p className="mt-6 max-w-[56ch] text-muted">{p.description}</p>
-            <h3 className="mt-12 font-mono text-xs text-subtle">What I delivered</h3>
-            <ul className="mt-4 border-t border-line">
-              {p.delivered.map((d) => (
-                <li key={d} className="flex items-center gap-4 border-b border-line py-4">
-                  <span aria-hidden="true" className="size-1.5 shrink-0" style={{ background: "var(--accent)" }} />
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <dl className="grid content-start gap-x-6 gap-y-8 sm:grid-cols-2 md:col-span-5 md:col-start-8">
-            <div>
-              <dt className="font-mono text-xs text-subtle">Platform</dt>
-              <dd className="mt-2">{label}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-xs text-subtle">Industry</dt>
-              <dd className="mt-2">{p.industry}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-xs text-subtle">Market</dt>
-              <dd className="mt-2">{p.country}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-xs text-subtle">Live site</dt>
-              <dd className="mt-2">
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-draw wrap-anywhere">
-                  {host}
-                </a>
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="font-mono text-xs text-subtle">Brand colours</dt>
-              <dd className="mt-3">
-                <ul className="flex flex-wrap gap-3">
-                  {p.brand.colors.map((c) => (
-                    <li key={c} className="flex items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="size-9 rounded-md shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
-                        style={{ background: c }}
-                      />
-                      <span className="font-mono text-xs text-muted uppercase">{c}</span>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            {p.brand.fonts.length > 0 && (
-              <div className="sm:col-span-2">
-                <dt className="font-mono text-xs text-subtle">Fonts on the site</dt>
-                <dd className="mt-2">{p.brand.fonts.join(", ")}</dd>
+        <Container>
+          <dl className="case-facts" style={{ "--facts": facts.length } as CSSProperties}>
+            {facts.map((f) => (
+              <div key={f.term}>
+                <dt className="font-mono text-xs text-subtle">{f.term}</dt>
+                <dd className="mt-2 text-lg">{f.value}</dd>
               </div>
-            )}
+            ))}
           </dl>
         </Container>
-      </section>
 
+        <section aria-labelledby="built-title" className="py-(--section-y)">
+          <Container className="grid gap-12 md:grid-cols-12 md:gap-6">
+            <div className="md:col-span-7">
+              <h2 id="built-title" className="text-3xl">
+                What I built
+              </h2>
+              <ul className="mt-6 border-t border-line">
+                {builtOn(p).map((line) => (
+                  <li key={line} className="flex gap-4 border-b border-line py-4">
+                    <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0" style={{ background: theme.button }} />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <dl className="grid content-start gap-8 md:col-span-4 md:col-start-9">
+              <div>
+                <dt className="font-mono text-xs text-subtle">Brand colours</dt>
+                <dd className="mt-3">
+                  <ul className="flex flex-wrap gap-3">
+                    {p.brand.colors.map((c) => (
+                      <li key={c} className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="size-9 rounded-md shadow-[inset_0_0_0_1px_var(--device-edge)]"
+                          style={{ background: c }}
+                        />
+                        <span className="font-mono text-xs text-muted">{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+              {p.brand.fonts.length > 0 && (
+                <div>
+                  <dt className="font-mono text-xs text-subtle">Fonts on the site</dt>
+                  <dd className="mt-2">{p.brand.fonts.join(", ")}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="font-mono text-xs text-subtle">Live site</dt>
+                <dd className="mt-2">
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" data-cursor="open ↗" className="link-draw wrap-anywhere">
+                    {host}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </Container>
+        </section>
       </div>
 
       <NextCase>
