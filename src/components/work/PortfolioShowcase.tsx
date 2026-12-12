@@ -1,7 +1,7 @@
 import BrandIcon from "@/components/icons/BrandIcon";
 import { External } from "@/components/icons/ui";
 import Button from "@/components/ui/Button";
-import Container from "@/components/ui/Container";
+import ChapterHead from "./ChapterHead";
 import { brandTint, showcase } from "@/lib/work";
 import DeviceStage from "./DeviceStage";
 
@@ -12,33 +12,18 @@ const BUILT_WITH = [
 ] as const;
 
 /**
- * Portfolio sites as a service: each one in its own identity on a laptop and a
+ * Work chapter. Portfolio sites as a service: each one in its own identity on a laptop and a
  * phone, side by side like the project gallery, with a live link when deployed.
  */
 export default function PortfolioShowcase() {
   return (
-    <section id="portfolios" aria-labelledby="portfolios-title" className="border-t border-line py-(--section-y)">
-      <Container>
-        <div className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
-          <h2 id="portfolios-title" className="text-4xl md:col-span-7">
-            Portfolios for any profession
-          </h2>
-          <div className="flex flex-col gap-4 md:col-span-5">
-            <p className="max-w-[44ch] text-muted">
-              One site that shows your work and gets you contacted, designed around the person.
-            </p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted" aria-label="Built with">
-              {BUILT_WITH.map(([icon, label]) => (
-                <li key={icon} className="group inline-flex items-center gap-2">
-                  <BrandIcon name={icon} className="size-4" />
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+    <section id="portfolios" aria-labelledby="portfolios-title" className="work-chapter">
+      <ChapterHead id="portfolios" mark={<BrandIcon name="html5" className="size-6" />} title="Portfolio sites">
+        One site that shows your work and gets you contacted, designed around the person. Hand-coded in{" "}
+        {BUILT_WITH.map(([, label]) => label).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+      </ChapterHead>
 
-        <ul className="mt-10 grid gap-12 md:mt-14 md:grid-cols-2 md:gap-6">
+        <ul className="work-grid">
           {showcase.map((s) => {
             const tint = brandTint(s);
             return (
@@ -67,7 +52,7 @@ export default function PortfolioShowcase() {
                       <span className="sr-only">of {s.name} (new tab)</span>
                     </a>
                   ) : (
-                    <p className="flex min-h-11 items-center font-mono text-xs text-subtle">Live link coming soon</p>
+                    <p className="flex min-h-11 items-center text-sm text-subtle">Live link coming soon</p>
                   )}
                 </div>
               </li>
@@ -83,7 +68,6 @@ export default function PortfolioShowcase() {
             Ask for a portfolio
           </Button>
         </div>
-      </Container>
     </section>
   );
 }

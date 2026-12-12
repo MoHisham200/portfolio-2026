@@ -56,8 +56,6 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
     },
     { term: "Industry", value: p.industry },
     { term: "Market", value: p.country },
-    // Years are filled by hand (data/project-overrides.json); unknown ones are not shown.
-    ...(p.year ? [{ term: "Year", value: p.year }] : []),
   ];
 
   return (
@@ -106,7 +104,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
                 desktop={{ fold: p.images.desktop, full: p.images.desktopFull }}
                 mobile={{ fold: p.images.mobile, full: p.images.mobileFull }}
               />
-              <p className="mt-4 font-mono text-xs text-text/70">Scroll inside the screens to see the whole page</p>
+              <p className="mt-4 text-sm text-text/70">Scroll inside the screens to see the whole page</p>
             </div>
           </Container>
         </section>
@@ -115,7 +113,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
           <dl className="case-facts" style={{ "--facts": facts.length } as CSSProperties}>
             {facts.map((f) => (
               <div key={f.term}>
-                <dt className="font-mono text-xs text-subtle">{f.term}</dt>
+                <dt className="text-sm text-subtle">{f.term}</dt>
                 <dd className="mt-2 text-lg">{f.value}</dd>
               </div>
             ))}
@@ -140,7 +138,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
 
             <dl className="grid content-start gap-8 md:col-span-4 md:col-start-9">
               <div>
-                <dt className="font-mono text-xs text-subtle">Brand colours</dt>
+                <dt className="text-sm text-subtle">Brand colours</dt>
                 <dd className="mt-3">
                   <ul className="flex flex-wrap gap-3">
                     {p.brand.colors.map((c) => (
@@ -158,12 +156,12 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
               </div>
               {p.brand.fonts.length > 0 && (
                 <div>
-                  <dt className="font-mono text-xs text-subtle">Fonts on the site</dt>
+                  <dt className="text-sm text-subtle">Fonts on the site</dt>
                   <dd className="mt-2">{p.brand.fonts.join(", ")}</dd>
                 </div>
               )}
               <div>
-                <dt className="font-mono text-xs text-subtle">Live site</dt>
+                <dt className="text-sm text-subtle">Live site</dt>
                 <dd className="mt-2">
                   <a href={p.url} target="_blank" rel="noopener noreferrer" data-cursor="open ↗" className="group -my-3 inline-flex min-h-11 items-center">
                     <span className="link-draw wrap-anywhere">{host}</span>
@@ -175,7 +173,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
         </section>
       </div>
 
-      <NextCase>
+      <NextCase next={`/work/${next.slug}`} prev={`/work/${prev.slug}`}>
         <div
           className="flex min-h-[min(34rem,70svh)] flex-col justify-center border-t border-line py-14"
           style={{ background: `radial-gradient(70% 100% at 100% 50%, color-mix(in oklab, ${nextTheme.glow} 32%, transparent), transparent 70%), ${nextTheme.ground}` }}
@@ -201,12 +199,15 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
                 <Img src={next.thumbs.desktop} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover object-top" />
               </span>
             </TransitionLink>
-            <p className="mt-10">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
               <TransitionLink href={`/work/${prev.slug}`} kind="back" className="group inline-flex min-h-11 items-center gap-2 text-sm text-text/70 hover:text-text">
                 <ArrowLeft className="size-3.5" />
                 <span className="link-draw">Previous: {prev.name}</span>
               </TransitionLink>
-            </p>
+              <p className="next-case__hint text-sm text-text/60">
+                Swipe for the next project, or use <kbd>←</kbd> <kbd>→</kbd>
+              </p>
+            </div>
           </Container>
         </div>
       </NextCase>

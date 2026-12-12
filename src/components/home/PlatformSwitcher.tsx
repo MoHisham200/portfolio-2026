@@ -11,6 +11,8 @@ import { useNear } from "@/lib/use-near";
 export type SwitchEntry = {
   id: string;
   label: string;
+  /** Where its work lives on /work. */
+  href: string;
   brand: BrandName;
   does: string;
   projects: { slug: string; name: string; url: string; host: string; shot: string }[];
@@ -133,7 +135,7 @@ export default function PlatformSwitcher({ entries, titleId }: { entries: Switch
             )}
 
             {current.projects.length > 0 && (
-              <TransitionLink href={`/work?platform=${current.id}`} className="group mt-auto inline-flex min-h-11 w-fit items-center gap-2 font-medium">
+              <TransitionLink href={current.href} className="group mt-auto inline-flex min-h-11 w-fit items-center gap-2 font-medium">
                 <span className="link-draw">All {current.label} work</span>
                 <ArrowRight className="size-4 text-accent" />
               </TransitionLink>

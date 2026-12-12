@@ -1,276 +1,168 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
+import { useEffect, useSyncExternalStore } from "react";
+import BrandIcon from "@/components/icons/BrandIcon";
+import { Search } from "@/components/icons/ui";
+import { jumpTo, SEARCH_EVENT } from "@/components/transition/TransitionProvider";
+import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import { scrollToTarget } from "@/lib/lenis";
-import { getMotion, onMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
+import { openPalette } from "@/lib/page-events";
 import { totals } from "@/lib/stats";
-import type { DeliveryId } from "@/lib/platforms";
 import type { PlatformGroup } from "@/lib/work";
 import type { CardData } from "@/lib/work-card";
+import ChapterHead from "./ChapterHead";
+import CustomCode from "./CustomCode";
 import PlatformMark from "./PlatformMark";
+import PortfolioShowcase from "./PortfolioShowcase";
 import ProjectCard from "./ProjectCard";
-import ProjectTable from "./ProjectTable";
+import ProjectList from "./ProjectList";
+import WorkRail, { type RailItem } from "./WorkRail";
 
-type View = "gallery" | "index";
+type View = "gallery" | "list";
 
-type FlipPlugin = typeof import("gsap/Flip").Flip;
-type FlipState = ReturnType<FlipPlugin["getState"]>;
-
-let flipModule: Promise<FlipPlugin> | null = null;
-function loadFlip(m: Motion): Promise<FlipPlugin> {
-  flipModule ??= import("gsap/Flip").then(({ Flip }) => {
-    m.gsap.registerPlugin(Flip);
-    return Flip;
-  });
-  return flipModule;
-}
-
-/* The URL is the state of the filter and the view: links, back and reload keep it. */
+/* The view lives in the URL (?view=list): links, back and reload keep it. */
 const URL_EVENT = "mh:work-url";
-const URL_EVENTS = ["popstate", "hashchange", SEARCH_EVENT, URL_EVENT] as const;
+const URL_EVENTS = ["popstate", SEARCH_EVENT, URL_EVENT] as const;
 const subscribe = (onChange: () => void) => {
   URL_EVENTS.forEach((e) => window.addEventListener(e, onChange));
   return () => URL_EVENTS.forEach((e) => window.removeEventListener(e, onChange));
 };
-const readUrl = () => window.location.search + window.location.hash;
+const readUrl = () => window.location.search;
 const serverUrl = () => "";
 
-/** Fold what people do not type: accents, Arabic vowel marks, alef and ta marbuta forms. */
-const fold = (s: string) =>
-  s
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .toLowerCase()
-    .trim();
+/** Older links named a platform as ?platform=: they now land on its chapter. */
+const LEGACY: Record<string, string> = { woocommerce: "wordpress", custom: "custom-code", easyorder: "on-request", rekaz: "on-request" };
 
 type Props = { cards: CardData[]; groups: PlatformGroup[] };
 
 /**
- * Work: the header, the platform split as a filter bar, search and the view
- * toggle, then the selected projects as a gallery (one section per platform) or as
- * a dense index. Changing platform re-flows the gallery with GSAP Flip; typing in
- * the search does not animate. Reduced motion: it simply re-renders.
+ * Work: one continuous scroll of chapters (one per platform with projects, then
+ * portfolio sites, custom code and the platforms on request), with a rail of
+ * platform marks that follows the chapter in view. Projects show as large cards
+ * in their brand colours, or as a dense list. Search is the command palette.
  */
 export default function WorkIndex({ cards, groups }: Props) {
-  const url = useSyncExternalStore(subscribe, readUrl, serverUrl);
-  const [search, hash = ""] = url.split("#");
+  const search = useSyncExternalStore(subscribe, readUrl, serverUrl);
   const params = new URLSearchParams(search);
-  // ?platform= filters. So does a #platform that has no section of its own.
-  const requested = params.get("platform") ?? (groups.some((g) => g.id === hash && !g.shown) ? hash : null);
-  const named = requested === "woocommerce" ? "wordpress" : requested;
-  const platform: DeliveryId | null = groups.find((g) => g.id === named)?.id ?? null;
-  const view: View = params.get("view") === "index" ? "index" : "gallery";
-  const [query, setQuery] = useState("");
+  const view: View = ["list", "index"].includes(params.get("view") ?? "") ? "list" : "gallery";
 
-  const results = useRef<HTMLDivElement>(null);
-  const toolbar = useRef<HTMLDivElement>(null);
-  const flip = useRef<FlipPlugin | null>(null);
-  const pending = useRef<FlipState | null>(null);
-
-  useEffect(() => onMotion((m) => void loadFlip(m).then((F) => (flip.current = F))), []);
-
-  // A chosen platform that sits off the side of the strip (phone, shared link) is brought in.
+  // ?platform=salla (old links, the footer before this page had chapters): go to the chapter.
   useEffect(() => {
-    const strip = toolbar.current?.querySelector<HTMLElement>(".work-chips");
-    const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!strip || !chip) return;
-    const box = strip.getBoundingClientRect();
-    const at = chip.getBoundingClientRect();
-    if (at.left < box.left || at.right > box.right) strip.scrollLeft += at.left - box.left - 8;
-  }, [platform]);
+    const named = params.get("platform");
+    if (!named) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("platform");
+    url.hash = LEGACY[named] ?? named;
+    window.history.replaceState(window.history.state, "", url);
+    requestAnimationFrame(() => jumpTo(url.hash));
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Play the FLIP after React has re-rendered the gallery.
-  useLayoutEffect(() => {
-    const state = pending.current;
-    const m = getMotion();
-    pending.current = null;
-    if (!state || !m || !flip.current) {
-      m?.ScrollTrigger.refresh();
-      return;
-    }
-    flip.current.from(state, {
-      duration: 0.6,
-      ease: "mh-out",
-      absolute: false,
-      scale: true,
-      prune: true,
-      onEnter: (els) =>
-        m.gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "mh-out", stagger: 0.03 }),
-      onComplete: () => m.ScrollTrigger.refresh(),
-    });
-  }, [platform, view]);
-
-  const needle = fold(query);
-  const matchesQuery = (c: CardData) => !needle || fold(`${c.name} ${c.nameAr ?? ""} ${c.host}`).includes(needle);
-  const visible = (c: CardData) => (!platform || c.platform === platform) && matchesQuery(c);
-  const count = cards.filter(visible).length;
-  const sections = groups
-    .map((group) => ({ group, cards: cards.filter((c) => c.platform === group.id) }))
-    .filter((s) => s.cards.length > 0);
-  const current = groups.find((g) => g.id === platform);
-
-  const go = (next: { platform?: DeliveryId | null; view?: View }) => {
-    const p = next.platform !== undefined ? next.platform : platform;
-    const v = next.view ?? view;
-    if (p === platform && v === view) return;
-
-    // Far down the list, a new choice starts again from the first result, without a FLIP.
-    const top = results.current?.getBoundingClientRect().top ?? 0;
-    const edge = toolbar.current?.getBoundingClientRect().bottom ?? 0;
-    const deep = top < edge - 8;
-    if (!deep && view === "gallery" && v === "gallery" && flip.current && !prefersReducedMotion()) {
-      pending.current = flip.current.getState(results.current!.querySelectorAll("[data-card]"));
-    }
-
-    const target = new URL(window.location.href);
-    target.hash = "";
-    if (p) target.searchParams.set("platform", p);
-    else target.searchParams.delete("platform");
-    if (v === "index") target.searchParams.set("view", v);
-    else target.searchParams.delete("view");
-    window.history.replaceState(window.history.state, "", target);
+  const setView = (v: View) => {
+    if (v === view) return;
+    const url = new URL(window.location.href);
+    if (v === "list") url.searchParams.set("view", v);
+    else url.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", url);
     window.dispatchEvent(new Event(URL_EVENT));
-    if (deep) requestAnimationFrame(() => scrollToTarget(Math.max(0, window.scrollY + top - edge - 16), true));
   };
 
-  const chips = [
-    { id: null, label: "All" },
-    ...groups.map((g) => ({ id: g.id, label: g.label })),
+  const rail: RailItem[] = [
+    ...groups.map((g) => ({ id: g.id, label: g.label, mark: <PlatformMark name={g.label} className="size-5" /> })),
+    { id: "portfolios", label: "Portfolio sites", mark: <BrandIcon name="html5" className="size-5" /> },
+    { id: "custom-code", label: "Custom code", mark: <BrandIcon name="claudecode" className="size-5" /> },
+    {
+      id: "on-request",
+      label: "On request",
+      mark: (
+        <span className="work-rail__pair">
+          <BrandIcon name="easyorder" className="size-4" />
+          <BrandIcon name="rekaz" className="size-4" />
+        </span>
+      ),
+    },
   ];
 
   let rendered = 0;
 
   return (
-    <section aria-labelledby="work-title" className="pt-28 pb-(--section-y) md:pt-36">
+    <section aria-labelledby="work-title" className="work-page">
       <Container>
-        <header className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
-          <h1 id="work-title" className="work-title md:col-span-8">
-            <span className="text-accent tabular-nums">{totals.sitesLabel}</span> websites and stores{" "}
-            in {totals.yearsLabel} years
+        <header className="work-head">
+          <h1 id="work-title" className="work-title">
+            <span className="text-accent">{totals.sitesLabel}</span> websites and stores
           </h1>
-          <p className="max-w-[40ch] text-muted md:col-span-4">
-            A selection: the rest are under NDA or retired. Each one links to its live site.
+          <p className="work-head__lead">
+            A selection, by platform. The rest are under NDA or retired; every one here links to its live site.
           </p>
-        </header>
-
-        <div ref={toolbar} className="work-toolbar mt-8 md:mt-12">
-          <div role="group" aria-label="Filter by platform" className="work-chips no-scrollbar">
-            {chips.map((c) => (
-              <button
-                key={c.id ?? "all"}
-                type="button"
-                aria-pressed={c.id === platform}
-                onClick={() => go({ platform: c.id })}
-                className="work-chip group"
-              >
-                <span className="flex items-center gap-2">
-                  {c.id && <PlatformMark name={c.label} />}
-                  <span className="text-sm font-medium whitespace-nowrap">{c.label}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-2 flex items-center gap-2 md:gap-4">
-            <label className="min-w-0 flex-1 md:max-w-sm">
-              <span className="sr-only">Search projects by name</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name"
-                autoComplete="off"
-                spellCheck={false}
-                dir="auto"
-                className="work-search"
-              />
-            </label>
-            <p role="status" className="min-w-0 font-mono text-xs text-subtle max-md:sr-only">
-              {needle
-                ? `${count} ${count === 1 ? "match" : "matches"} for “${query.trim()}”`
-                : current
-                  ? `Showing ${current.label}`
-                  : "Showing the whole selection"}
-            </p>
-            <div role="group" aria-label="View" className="work-view">
-              {(["gallery", "index"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => go({ view: v })}>
-                  {v === "gallery" ? "Gallery" : "Index"}
+          <div className="work-tools">
+            <button type="button" className="work-find" onClick={() => openPalette("projects")}>
+              <Search className="size-4" />
+              <span>Find a project</span>
+              <kbd className="work-find__keys">Ctrl K</kbd>
+            </button>
+            <div role="group" aria-label="View" className="work-view" data-view={view}>
+              {(["gallery", "list"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                  {v === "gallery" ? "Gallery" : "List"}
                 </button>
               ))}
             </div>
           </div>
-        </div>
+        </header>
 
-        <div ref={results} className="mt-8 md:mt-12">
-          {count === 0 && (
-            <div className="flex flex-col items-start gap-4 border-y border-line py-12">
-              <p className="max-w-[48ch] text-lg">
-                {current && current.shown === 0
-                  ? `None of my ${current.label} work is in this selection yet.`
-                  : `No project in this selection is called “${query.trim()}”${current ? ` on ${current.label}` : ""}.`}
-              </p>
-              <div className="flex flex-wrap gap-x-6">
-                <button
-                  type="button"
-                  className="link-draw min-h-11 text-sm text-accent"
-                  onClick={() => {
-                    setQuery("");
-                    go({ platform: null });
-                  }}
-                >
-                  Show all projects
-                </button>
-                {platform === "custom" && (
-                  <a href="#custom-code" className="link-draw inline-flex min-h-11 items-center text-sm text-muted">
-                    What I build in custom code
-                  </a>
-                )}
+        <div className="work-body">
+          <WorkRail items={rail} />
+
+          <div className="work-chapters">
+            {groups.map((group) => {
+              const list = cards.filter((c) => c.platform === group.id);
+              return (
+                <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="work-chapter">
+                  <ChapterHead id={group.id} mark={<PlatformMark name={group.label} className="size-6" />} title={group.label}>
+                    {group.intro}
+                  </ChapterHead>
+                  <div key={view} className="work-chapter__body">
+                    {view === "list" ? (
+                      <ProjectList cards={list} />
+                    ) : (
+                      <ul className="work-grid">
+                        {list.map((c, i) => {
+                          const feature = i === 0 || (list.length % 2 === 0 && i === list.length - 1);
+                          return (
+                            <li key={c.slug} data-feature={feature || undefined}>
+                              <ProjectCard card={c} feature={feature} priority={rendered++ < 1} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+
+            <PortfolioShowcase />
+            <CustomCode />
+
+            <section id="on-request" aria-labelledby="on-request-title" className="work-chapter work-chapter--quiet">
+              <ChapterHead
+                id="on-request"
+                mark={
+                  <span className="work-rail__pair">
+                    <BrandIcon name="easyorder" className="size-5" />
+                    <BrandIcon name="rekaz" className="size-5" />
+                  </span>
+                }
+                title="EasyOrder and Rekaz"
+              >
+                I build on both, for campaign stores and booking sites. None are in the public selection yet: ask and
+                I&rsquo;ll send the examples closest to what you need.
+              </ChapterHead>
+              <div>
+                <Button href="/contact" variant="ghost" arrow>
+                  Ask for examples
+                </Button>
               </div>
-            </div>
-          )}
-
-          {view === "index" ? (
-            count > 0 && <ProjectTable groups={sections} visible={visible} />
-          ) : (
-            <div className="flex flex-col">
-              {sections.map(({ group, cards: list }) => {
-                const shown = list.some(visible);
-                const solo = list.length === 1;
-                return (
-                  <section
-                    key={group.id}
-                    id={group.id}
-                    aria-labelledby={`${group.id}-title`}
-                    className={`work-anchor work-group ${shown ? "" : "hidden"} ${solo ? "md:grid md:grid-cols-12 md:gap-6" : ""}`}
-                  >
-                    <div className={solo ? "flex flex-col gap-3 md:col-span-4" : "grid gap-3 md:grid-cols-12 md:items-baseline md:gap-6"}>
-                      <h2 id={`${group.id}-title`} className={`flex items-center gap-3 text-3xl ${solo ? "" : "md:col-span-4"}`}>
-                        <PlatformMark name={group.label} className="size-7" />
-                        {group.label}
-                      </h2>
-                      <p className={`max-w-[52ch] text-muted ${solo ? "" : "md:col-span-5"}`}>{group.intro}</p>
-                    </div>
-                    <ul
-                      className={
-                        solo
-                          ? "mt-6 md:col-span-8 md:mt-0"
-                          : "mt-6 grid gap-x-5 gap-y-10 md:mt-10 md:grid-cols-2 md:gap-x-6 md:gap-y-14"
-                      }
-                    >
-                      {list.map((c) => (
-                        <li key={c.slug} data-card data-flip-id={c.slug} className={visible(c) ? "" : "hidden"}>
-                          <ProjectCard card={c} priority={rendered++ < 2} />
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
-            </div>
-          )}
+            </section>
+          </div>
         </div>
       </Container>
     </section>

@@ -73,6 +73,19 @@ export const platformGroups = deliveryPlatforms.map((d) => ({
 
 export type PlatformGroup = (typeof platformGroups)[number];
 
+/** Work's chapters in page order: the platforms with projects, then the two sections without. */
+export const CHAPTER_ORDER: readonly DeliveryId[] = ["salla", "zid", "shopify", "wordpress"];
+export const chapterGroups = CHAPTER_ORDER.map((id) => platformGroups.find((g) => g.id === id)!).filter((g) => g.shown > 0);
+
+/**
+ * Where a platform lives on Work: its own chapter, the custom code chapter, or the
+ * "on request" note for platforms with no public examples (EasyOrder, Rekaz).
+ */
+export function workHref(id: DeliveryId): string {
+  if (id === "custom") return "/work#custom-code";
+  return chapterGroups.some((g) => g.id === id) ? `/work#${id}` : "/work#on-request";
+}
+
 /* ------------------------------------------------------------ what I built */
 
 /*

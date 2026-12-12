@@ -1,6 +1,6 @@
 import Container from "@/components/ui/Container";
 import { deliveryPlatform, type DeliveryId } from "@/lib/platforms";
-import { getProject, hostOf } from "@/lib/work";
+import { getProject, hostOf, workHref } from "@/lib/work";
 import type { BrandName } from "@/components/icons/BrandIcon";
 import PlatformSwitcher, { type SwitchEntry } from "./PlatformSwitcher";
 
@@ -17,6 +17,7 @@ const rows: { id: DeliveryId; brand: BrandName; does: string; picks?: string[] }
 const entries: SwitchEntry[] = rows.map(({ id, brand, does, picks = [] }) => ({
   id,
   label: deliveryPlatform(id).short,
+  href: workHref(id),
   brand,
   does,
   projects: picks.flatMap((slug) => {

@@ -1,7 +1,7 @@
 import BrandIcon from "@/components/icons/BrandIcon";
 import { External } from "@/components/icons/ui";
 import Button from "@/components/ui/Button";
-import Container from "@/components/ui/Container";
+import ChapterHead from "./ChapterHead";
 import { services } from "@/lib/work";
 import DeviceStage from "./DeviceStage";
 
@@ -9,11 +9,11 @@ const entry = services.find((s) => s.id === "custom-code-vibe-coding");
 const REPO = "https://github.com/MoHisham200/portfolio-2026";
 
 const STACK = [
-  ["nextjs", "Next.js"],
   ["react", "React"],
   ["typescript", "TypeScript"],
   ["tailwind", "Tailwind CSS"],
   ["gsap", "GSAP"],
+  ["vercel", "Vercel"],
   ["claudecode", "Claude Code"],
 ] as const;
 
@@ -24,17 +24,13 @@ const STACK = [
 export default function CustomCode() {
   if (!entry) return null;
   return (
-    <section id="custom-code" data-scene="rain" aria-labelledby="custom-title" className="work-anchor border-t border-line py-(--section-y)">
-      <Container>
-        <div className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
-          <h2 id="custom-title" className="text-4xl md:col-span-7">
-            {entry.title}
-          </h2>
-          <p className="max-w-[44ch] text-muted md:col-span-5">{entry.summary}</p>
-        </div>
+    <section id="custom-code" data-scene="rain" aria-labelledby="custom-code-title" className="work-chapter">
+      <ChapterHead id="custom-code" mark={<BrandIcon name="claudecode" className="size-6" />} title="Custom code & vibe coding">
+        {entry.summary}
+      </ChapterHead>
 
-        <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12 lg:gap-6">
-          <figure className="lg:col-span-7">
+        <div className="grid gap-10 xl:grid-cols-12 xl:gap-6">
+          <figure className="xl:col-span-7">
             <DeviceStage
               accent="#b9f26b"
               second="#b9f26b"
@@ -65,7 +61,7 @@ export default function CustomCode() {
             </ul>
           </figure>
 
-          <div className="lg:col-span-5">
+          <div className="xl:col-span-5">
             <dl className="border-t border-line">
               {entry.offerings.map((o) => (
                 <div key={o.title} className="border-b border-line py-4">
@@ -81,7 +77,6 @@ export default function CustomCode() {
             </div>
           </div>
         </div>
-      </Container>
     </section>
   );
 }

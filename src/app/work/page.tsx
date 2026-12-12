@@ -1,28 +1,20 @@
-import CustomCode from "@/components/work/CustomCode";
-import PortfolioShowcase from "@/components/work/PortfolioShowcase";
 import WorkIndex from "@/components/work/WorkIndex";
 import { pageMeta } from "@/lib/metadata";
 import { totals } from "@/lib/stats";
-import { platformGroups, projects } from "@/lib/work";
+import { chapterGroups, projects } from "@/lib/work";
 import { toCard } from "@/lib/work-card";
 
 export const meta = () =>
   pageMeta({
-  title: "Work",
-  description: `${totals.sitesLabel} websites and stores delivered by Mohamed Hisham. A selection on Salla, Zid, Shopify and WordPress, each shown in its own colours.`,
-  path: "/work",
-});
+    title: "Work",
+    description: `${totals.sitesLabel} websites and stores delivered by Mohamed Hisham. A selection on Salla, Zid, Shopify and WordPress, each shown in its own colours, plus portfolio sites and custom code.`,
+    path: "/work",
+  });
 
 /**
- * Work: the most important page. The platform filter narrows a selected sample,
- * shown as a gallery or a dense index; portfolio sites and custom code follow.
+ * Work: the most important page. One scroll of platform chapters with a rail that
+ * follows it; projects as large brand-coloured cards or a dense list.
  */
 export default function WorkPage() {
-  return (
-    <>
-      <WorkIndex cards={projects.map(toCard)} groups={platformGroups} />
-      <PortfolioShowcase />
-      <CustomCode />
-    </>
-  );
+  return <WorkIndex cards={projects.map(toCard)} groups={chapterGroups} />;
 }

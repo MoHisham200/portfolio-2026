@@ -32,7 +32,7 @@ const services: {
     includes: "Theme setup, catalogue, payment and shipping wiring, handover",
     marks: ["Salla", "Zid", "Shopify", "EasyOrder", "Rekaz"],
     shots: projectShots("mujaddid", "lamabed"),
-    link: { href: "/work?platform=salla", label: "See the stores" },
+    link: { href: "/work#salla", label: "See the stores" },
   },
   {
     figure: "editor",
@@ -41,7 +41,7 @@ const services: {
     includes: "Custom page design, editable blocks, WooCommerce, Arabic right-to-left",
     marks: ["WordPress", "WooCommerce", "Elementor", "PHP"],
     shots: projectShots("elovyn", "alansaf"),
-    link: { href: "/work?platform=wordpress", label: "See the WordPress sites" },
+    link: { href: "/work#wordpress", label: "See the WordPress sites" },
   },
   {
     figure: "code",

@@ -10,7 +10,7 @@ type Props = {
 };
 
 /**
- * "طاب عودك · Tab Oudak": the brand's own Arabic name (Readex Pro, RTL, marked
+ * "طاب عودك / Tab Oudak": the brand's own Arabic name (Readex Pro, RTL, marked
  * as Arabic for screen readers) next to its English name.
  */
 export default function ProjectName({ name, nameAr, className = "", arClassName = "", stacked = false }: Props) {
@@ -21,7 +21,7 @@ export default function ProjectName({ name, nameAr, className = "", arClassName 
         {nameAr}
       </span>
       <span aria-hidden="true" className={`mx-[0.35em] text-subtle ${stacked ? "max-md:hidden" : ""}`}>
-        ·
+        /
       </span>
       <span>{name}</span>
     </span>

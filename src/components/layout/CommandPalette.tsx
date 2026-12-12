@@ -5,6 +5,7 @@ import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { lockScroll } from "@/lib/lenis";
 import { nav, site } from "@/lib/site";
 import { copyEmail } from "@/lib/toast";
+import type { PaletteScope } from "@/lib/page-events";
 
 export type PaletteProject = {
   slug: string;
@@ -19,6 +20,7 @@ type Item = {
   id: string;
   group: "Pages" | "Actions" | "Projects";
   label: string;
+  labelAr?: string;
   meta: string;
   /** What typing is matched against. */
   words: string;
@@ -26,14 +28,24 @@ type Item = {
   run: () => void;
 };
 
-type Props = { open: boolean; onClose: () => void; projects: PaletteProject[] };
+type Props = { open: boolean; onClose: () => void; projects: PaletteProject[]; scope?: PaletteScope };
+
+/** Fold what people do not type: accents, Arabic vowel marks, alef, ta marbuta and alef maqsura forms. */
+const fold = (s: string) =>
+  s
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .toLowerCase();
 
 /**
  * Ctrl+K: pages, every project by name, platform or industry, and the two ways to
  * reach me. A modal <dialog> (the page behind is inert), a combobox with its list,
  * arrows and Enter, Esc to close, Tab kept inside.
  */
-export default function CommandPalette({ open, onClose, projects }: Props) {
+export default function CommandPalette({ open, onClose, projects, scope = "all" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -86,7 +98,8 @@ export default function CommandPalette({ open, onClose, projects }: Props) {
         return {
           id: `project-${p.slug}`,
           group: "Projects" as const,
-          label: p.nameAr ? `${p.name} · ${p.nameAr}` : p.name,
+          label: p.name,
+          labelAr: p.nameAr,
           meta: p.platform,
           words: `${p.name} ${p.nameAr ?? ""} ${p.slug} ${p.platform} ${p.industry} ${p.country}`,
           icon: brand ? <BrandIcon name={brand} className="size-4" /> : <ArrowRight />,
@@ -97,9 +110,10 @@ export default function CommandPalette({ open, onClose, projects }: Props) {
   }, [projects, navigate]);
 
   const results = useMemo(() => {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter((i) => terms.every((t) => i.words.toLowerCase().includes(t)));
-  }, [items, query]);
+    const terms = fold(query).split(/\s+/).filter(Boolean);
+    const pool = scope === "projects" ? items.filter((i) => i.group === "Projects") : items;
+    return pool.filter((i) => terms.every((t) => fold(i.words).includes(t)));
+  }, [items, query, scope]);
   const selected = Math.min(index, Math.max(0, results.length - 1));
 
   useEffect(() => {
@@ -166,8 +180,8 @@ export default function CommandPalette({ open, onClose, projects }: Props) {
           aria-expanded="true"
           aria-controls="cmd-list"
           aria-activedescendant={results[selected] ? `cmd-${results[selected].id}` : undefined}
-          aria-label="Search pages, projects and actions"
-          placeholder="Page, project, platform or action"
+          aria-label={scope === "projects" ? "Search projects" : "Search pages, projects and actions"}
+          placeholder={scope === "projects" ? "Project name, in English or Arabic" : "Page, project, platform or action"}
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -205,7 +219,14 @@ export default function CommandPalette({ open, onClose, projects }: Props) {
               className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3"
             >
               <span className="flex w-4 justify-center text-muted">{item.icon}</span>
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {item.label}
+                {item.labelAr && (
+                  <span lang="ar" dir="rtl" className="ml-3 text-muted">
+                    {item.labelAr}
+                  </span>
+                )}
+              </span>
               <span className="hidden max-w-[45%] truncate font-mono text-xs text-subtle sm:block">{item.meta}</span>
             </div>
           </li>

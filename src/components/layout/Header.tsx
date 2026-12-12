@@ -9,6 +9,7 @@ import { isActivePath, nav } from "@/lib/site";
 import { onIdle } from "@/lib/idle";
 import { FINE_POINTER_QUERY, getMotion, onMotion, prefersReducedMotion } from "@/lib/motion";
 import type { PaletteProject } from "./CommandPalette";
+import { PALETTE_EVENT, type PaletteScope } from "@/lib/page-events";
 
 // Not part of the first load: each arrives when it is first wanted (or at idle).
 const MobileMenu = lazy(() => import("./MobileMenu"));
@@ -388,7 +389,9 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
     if (ink && !prefersReducedMotion()) scramble(ink);
   };
 
-  const openPalette = useCallback(() => {
+  const [paletteScope, setPaletteScope] = useState<PaletteScope>("all");
+  const openPalette = useCallback((scope: PaletteScope = "all") => {
+    setPaletteScope(scope);
     setMenuOpen(false);
     setPaletteMounted(true);
     setPaletteOpen(true);
@@ -404,8 +407,13 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
         else openPalette();
       }
     };
+    const onAsk = (e: Event) => openPalette((e as CustomEvent<PaletteScope>).detail);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(PALETTE_EVENT, onAsk);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(PALETTE_EVENT, onAsk);
+    };
   }, [paletteOpen, openPalette, closePalette]);
 
   useEffect(() => {
@@ -500,7 +508,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
           <div data-flip="actions" className="header-actions">
             <button
               type="button"
-              onClick={openPalette}
+              onClick={() => openPalette()}
               aria-label="Search pages and projects"
               aria-keyshortcuts="Control+K Meta+K"
               className="header-search"
@@ -534,8 +542,8 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
         </div>
       </header>
       <Suspense fallback={null}>
-        {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} onSearch={openPalette} toggleRef={toggleRef} />}
-        {paletteMounted && <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} />}
+        {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} onSearch={() => openPalette()} toggleRef={toggleRef} />}
+        {paletteMounted && <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} scope={paletteScope} />}
       </Suspense>
     </>
   );

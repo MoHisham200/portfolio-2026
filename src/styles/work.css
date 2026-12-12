@@ -1,3 +1,6 @@
+/* Hallmark · build on the project's own system (docs/DESIGN.md, no Hallmark theme) · page: Work v2 · signature: a rail of platform marks with one lime line that follows the chapter in view; projects in their own brand colours */
+/* critique: one scroll, chapters by platform; no numbers but the 2,000+; search is the palette, not a field; every card opens a case and a live site */
+/* Hallmark · waive 26b · no :disabled states · Work has no control that is ever unavailable: links, the view switch and the palette button */
 /*
  * Work: project cards, device frames and the brand tint.
  * A card carries its project's colours as --brand / --brand-2 (set inline). The
@@ -24,6 +27,7 @@
 
   .work-card__media {
     position: relative;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     isolation: isolate;
     container-type: inline-size;
@@ -34,6 +38,39 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-lit) 26%, var(--line));
     --rim: var(--brand-lit);
   }
+  @media (min-width: 48rem) {
+    .work-card__media {
+      aspect-ratio: 16 / 11;
+    }
+    .work-card[data-feature] .work-card__media {
+      aspect-ratio: 16 / 8.5;
+    }
+  }
+  .work-card__browser {
+    z-index: 1;
+    left: 6%;
+    top: 10%;
+    width: 78%;
+  }
+  .work-card__phone {
+    z-index: 2;
+    right: 5%;
+    top: 24%;
+    width: 21%;
+  }
+  @media (min-width: 48rem) {
+    .work-card[data-feature] .work-card__browser {
+      left: 5%;
+      top: 9%;
+      width: 70%;
+    }
+    .work-card[data-feature] .work-card__phone {
+      right: 7%;
+      top: 14%;
+      width: 17%;
+    }
+  }
+
   /* The brand colour washes up from below on hover, behind the devices. */
   .work-card__media::after {
     content: "";
@@ -113,13 +150,16 @@
     inset: 0 0 auto 0;
     width: 100%;
     height: auto;
-    opacity: 0;
     transform: translate3d(0, 0, 0);
     transition:
       opacity var(--dur-base) var(--ease-out-soft),
       transform 0.9s var(--ease-out);
   }
-  .work-card[data-scrolling] .work-card__scroll {
+  /* The scrolling copy is mounted by the script on hover; it fades in over the fold. */
+  html[data-js] .work-card__scroll {
+    opacity: 0;
+  }
+  html[data-js] .work-card[data-scrolling] .work-card__scroll {
     opacity: 1;
     transform: translate3d(0, var(--scroll-y, 0px), 0);
     transition:
@@ -128,143 +168,448 @@
   }
 
   /* ---------- Work index ---------- */
+  .work-page {
+    padding-block: calc(var(--header-h) + 3rem) var(--section-y);
+  }
+  .work-head {
+    display: grid;
+    gap: 1.25rem;
+  }
   .work-title {
     max-width: 15ch;
+    min-width: 0;
     font-size: clamp(2.5rem, 1.25rem + 4.2vw, 5.25rem);
     line-height: 0.98;
     letter-spacing: -0.03em;
+    overflow-wrap: break-word;
   }
-
-  /* Platform split, search and view, stuck under the header. */
-  .work-toolbar {
-    position: sticky;
-    top: calc(var(--header-h) + 0.5rem);
-    z-index: 20;
-    margin-inline: calc(var(--gutter) * -0.5);
-    padding: 0.5rem calc(var(--gutter) * 0.5);
-    border-radius: var(--radius-lg);
-    background: color-mix(in oklab, var(--surface-1) 96%, transparent);
-    box-shadow:
-      inset 0 0 0 1px var(--line),
-      0 16px 32px -24px var(--device-shadow);
-  }
-  .work-chips {
-    display: flex;
-    gap: 0.25rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-  }
-  .work-chip {
-    display: grid;
-    flex: 1 0 auto;
-    gap: 0.25rem;
-    min-width: 6.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-md);
+  .work-head__lead {
+    max-width: 42ch;
     color: var(--text-muted);
-    text-align: left;
-    transition:
-      color var(--dur-base) var(--ease-out-soft),
-      background-color var(--dur-base) var(--ease-out-soft);
   }
-  /* Phone: chips take their own width, so the next one shows at the edge. */
-  @media (max-width: 47.99rem) {
-    .work-chip {
-      flex: none;
-      min-width: 5.25rem;
+  .work-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 64rem) {
+    .work-head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      align-items: end;
+    }
+    .work-title {
+      grid-column: 1 / span 8;
+    }
+    .work-head__lead {
+      grid-column: 9 / -1;
+    }
+    .work-tools {
+      grid-column: 3 / -1;
+      margin-top: 2rem;
     }
   }
-  .work-chip:hover {
-    color: var(--text);
-    background: var(--surface-2);
-  }
-  .work-chip:focus-visible {
-    outline-offset: -2px;
-  }
-  .work-chip[aria-pressed="true"] {
-    color: var(--text);
-    background: var(--surface-3);
-  }
-  .work-search {
-    width: 100%;
-    min-height: 2.75rem;
-    padding-inline: 0.875rem;
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--text-subtle);
-    font-size: 1rem;
-    color: var(--text);
-  }
-  .work-search::placeholder {
-    color: var(--text-subtle);
-  }
-  .work-view {
+
+  /* Search lives in the command palette; this opens it on the projects. */
+  .work-find {
     display: inline-flex;
-    flex: none;
-    margin-left: auto;
-    padding: 0.25rem;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem 0.5rem;
     border-radius: var(--radius-md);
+    background: var(--surface-1);
     box-shadow: inset 0 0 0 1px var(--line-strong);
-  }
-  .work-view > button {
-    min-height: 2.25rem;
-    padding-inline: 0.875rem;
-    border-radius: calc(var(--radius-md) - 0.25rem);
-    font-size: 0.875rem;
     color: var(--text-muted);
+    transition:
+      color var(--dur-fast) var(--ease-out-soft),
+      background-color var(--dur-fast) var(--ease-out-soft);
   }
-  .work-view > button[aria-pressed="true"] {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  /* An anchor lands below both the header and the toolbar. */
-  .work-anchor {
-    scroll-margin-top: calc(var(--header-h) + 10rem);
-  }
-  .work-group {
-    padding-block: clamp(2rem, 5vw, 4rem);
-    border-top: 1px solid var(--line);
-  }
-
-  /* Index view: a dense ruled table. */
-  .work-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.9375rem;
-    background: color-mix(in oklab, var(--bg) 88%, transparent);
-  }
-  .work-table :is(th, td) {
-    padding: 0.25rem 0.75rem;
-    border-bottom: 1px solid var(--line);
-    font-weight: 400;
-    text-align: left;
-    vertical-align: middle;
-  }
-  .work-table td:last-child,
-  .work-table thead th:last-child {
-    text-align: right;
-  }
-  .work-table thead th {
-    padding-block: 0.5rem;
+  .work-find__keys {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--text-subtle);
   }
-  .work-table__group > th {
-    padding-block: 1.75rem 0.5rem;
-    border-bottom-color: var(--line-strong);
+  @media (hover: none) {
+    .work-find__keys {
+      display: none;
+    }
   }
-  .work-table tbody tr:not(.work-table__group):hover {
-    background: var(--surface-2);
+  @media (hover: hover) and (pointer: fine) {
+    .work-find:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
   }
-  .work-table__swatch {
+  .work-find:active {
+    transform: scale(0.98);
+  }
+
+  /* Gallery or list: a segmented switch whose thumb slides. */
+  .work-view {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.25rem;
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .work-view::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc(50% - 0.25rem);
+    border-radius: calc(var(--radius-md) - 0.25rem);
+    background: var(--text);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .work-view[data-view="list"]::before {
+    transform: translateX(100%);
+  }
+  .work-view > button {
+    position: relative;
+    min-height: 2.25rem;
+    padding-inline: 1.125rem;
+    border-radius: calc(var(--radius-md) - 0.25rem);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    transition: color var(--dur-base) var(--ease-out-soft);
+  }
+  .work-view > button[aria-pressed="true"] {
+    color: var(--bg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .work-view > button[aria-pressed="false"]:hover {
+      color: var(--text);
+    }
+  }
+  .work-view > button:focus-visible {
+    outline-offset: 2px;
+  }
+
+  /* ---------- Rail + chapters ---------- */
+  .work-body {
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .work-body {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .work-chapters {
+      grid-column: 3 / -1;
+      min-width: 0;
+    }
+  }
+
+  .work-rail__strip {
+    position: relative;
+  }
+  .work-rail__list {
+    display: flex;
+    flex-direction: column;
+  }
+  .work-rail__link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-subtle);
+    transition: color var(--dur-fast) var(--ease-out-soft);
+  }
+  .work-rail__mark {
+    display: grid;
+    place-items: center;
     flex: none;
-    width: 0.375rem;
+    width: 2.25rem;
+  }
+  .work-rail__label {
+    white-space: nowrap;
+  }
+  .work-rail__link[aria-current="true"] {
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .work-rail__link:hover {
+      color: var(--text);
+    }
+  }
+  .work-rail__link:focus-visible {
+    outline-offset: -2px;
+  }
+  .work-rail__pair {
+    display: inline-flex;
+    gap: 0.125rem;
+  }
+  /* One lime line, 1px tall (or wide), scaled to the active link by the script. */
+  .work-rail__line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 1px;
+    border-radius: 1px;
+    background: var(--accent);
+    transform-origin: 0 0;
+    transform: scaleY(0);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  @media (min-width: 64rem) {
+    .work-rail {
+      grid-column: 1 / span 2;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+    .work-rail__strip::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 1px;
+      background: var(--line);
+    }
+  }
+  /* Phones and tablets: a strip stuck under the header, scrolled sideways. */
+  @media (max-width: 63.99rem) {
+    .work-rail {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 20;
+      margin-inline: calc(var(--gutter) * -1);
+      background: color-mix(in oklab, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-block: 1px solid var(--line);
+    }
+    .work-rail__strip {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-inline: calc(var(--gutter) - 0.75rem);
+    }
+    .work-rail__list {
+      flex-direction: row;
+      width: max-content;
+    }
+    .work-rail__link {
+      min-height: 3rem;
+      padding-inline: 0.75rem;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+    }
+    .work-rail__line {
+      top: auto;
+      bottom: 0;
+      width: 1px;
+      height: 2px;
+      transform: scaleX(0);
+    }
+  }
+
+  .work-chapter {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 4.5rem);
+  }
+  @media (min-width: 64rem) {
+    .work-chapter {
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+  }
+  .work-chapter:first-child {
+    border-top: 0;
+    padding-top: 1.5rem;
+  }
+  .work-chapter__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 2rem;
+  }
+  .work-chapter__mark {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .work-chapter__title {
+    min-width: 0;
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+    line-height: 1;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .work-chapter__intro {
+    grid-column: 1 / -1;
+    max-width: 58ch;
+    color: var(--text-muted);
+  }
+  @media (min-width: 48rem) {
+    .work-chapter__intro {
+      grid-column: 2;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-chapter__body {
+      animation: work-in var(--dur-slow) var(--ease-out) both;
+    }
+  }
+  @keyframes work-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  .work-grid {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 3.5rem;
+    }
+    .work-grid > [data-feature] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- List view ---------- */
+  .work-list {
+    position: relative;
+  }
+  .work-list > ul {
+    border-top: 1px solid var(--line);
+  }
+  .work-row {
+    --brand-lit: color-mix(in oklab, var(--brand) 72%, white);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    transition: background-color var(--dur-fast) var(--ease-out-soft);
+  }
+  .work-row__link {
+    display: grid;
+    grid-template-columns: 0.375rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+  }
+  .work-row__swatch {
     height: 1.75rem;
     border-radius: 2px;
-    box-shadow: inset 0 0 0 1px var(--device-edge);
+    background: var(--brand-lit);
+    transform: scaleY(0.55);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .work-row__name {
+    min-width: 0;
+    font-weight: 500;
+  }
+  .work-row__meta {
+    display: none;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .work-row__go {
+    color: var(--text-subtle);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      color var(--dur-fast) var(--ease-out-soft);
+  }
+  @media (min-width: 48rem) {
+    .work-row__link {
+      grid-template-columns: 0.375rem minmax(0, 1.4fr) minmax(0, 1fr) 9rem auto;
+    }
+    .work-row__meta {
+      display: block;
+    }
+  }
+  .work-row__live {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-subtle);
+    transition: color var(--dur-fast) var(--ease-out-soft);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .work-row:hover {
+      background: var(--surface-1);
+    }
+    .work-row:hover .work-row__swatch {
+      transform: scaleY(1);
+    }
+    .work-row:hover .work-row__go {
+      color: var(--text);
+      transform: translateX(4px);
+    }
+    .work-row__live:hover {
+      color: var(--accent);
+    }
+  }
+  .work-row__link:focus-visible .work-row__swatch {
+    transform: scaleY(1);
+  }
+  .work-row__link:focus-visible,
+  .work-row__live:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* The home page that follows the pointer over the list (moved by gsap.quickTo). */
+  .work-peek {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: 18rem;
+    pointer-events: none;
+  }
+  .work-peek__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--brand) 72%, white),
+      0 1.5rem 3rem -1rem var(--device-shadow);
+    transition:
+      opacity var(--dur-fast) var(--ease-out-soft),
+      transform var(--dur-base) var(--ease-out);
+  }
+  /* Mounted by the script; it only shows while a row is hovered. */
+  html[data-js] .work-peek:not([data-on]) .work-peek__frame {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  .work-peek[data-on] .work-peek__frame {
+    opacity: 1;
+    transform: scale(1);
+  }
+  @media (hover: none) {
+    .work-peek {
+      display: none;
+    }
   }
 
   /* A laptop: screen in a bezel on its base (portfolio and custom code). */
@@ -335,6 +680,26 @@
     height: auto;
   }
 
+  /* The next project: it follows a sideways drag, then springs back or changes page. */
+  .next-case {
+    touch-action: pan-y;
+  }
+  .next-case__track {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .next-case__hint kbd {
+    padding: 0.0625rem 0.375rem;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .next-case__hint {
+      user-select: none;
+    }
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }
@@ -344,8 +709,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .work-rail__line,
+  .work-view::before {
+    transition: none !important;
+  }
   .work-card__scroll {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* Outside the layer, to win over the resting colour in hover.css: the marks of the
+   chapter in view and of every chapter head show in their brand colour. */
+.work-rail__link[aria-current="true"] .brand-icon,
+.work-chapter__mark .brand-icon {
+  color: var(--brand-color);
 }

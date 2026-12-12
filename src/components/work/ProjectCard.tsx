@@ -16,7 +16,9 @@ const SCROLL_SPEED = 180;
  * Touch shows everything; nothing hides behind hover. The full-page image is only
  * fetched on first hover. The browser frame travels into the project page.
  */
-export default function ProjectCard({ card, priority = false }: { card: CardData; priority?: boolean }) {
+type Props = { card: CardData; priority?: boolean; feature?: boolean };
+
+export default function ProjectCard({ card, priority = false, feature = false }: Props) {
   const root = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const [wantFull, setWantFull] = useState(false);
@@ -45,6 +47,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
     <article
       ref={root}
       className="work-card group"
+      data-feature={feature || undefined}
       style={{ "--brand": card.accent, "--brand-2": card.second } as CSSProperties}
       onPointerEnter={enter}
       onPointerLeave={() => root.current?.removeAttribute("data-scrolling")}
@@ -54,8 +57,8 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
         data-cursor="view case"
         className="block rounded-xl outline-offset-4 transition-transform duration-200 ease-out-soft active:scale-[0.99]"
       >
-        <div data-tilt className="work-card__media aspect-[4/3] md:aspect-[16/11]">
-          <div data-shared className="device-browser z-[1]" style={{ left: "6%", top: "10%", width: "78%" }}>
+        <div data-tilt className="work-card__media">
+          <div data-shared className="device-browser work-card__browser">
             <div className="device-browser__bar" aria-hidden="true">
               <i />
               <i />
@@ -67,7 +70,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
                 src={card.thumbs.desktop}
                 alt=""
                 fill
-                sizes="(min-width: 768px) 36vw, 78vw"
+                sizes={feature ? "(min-width: 1024px) 50vw, 78vw" : "(min-width: 768px) 30vw, 78vw"}
                 className="object-cover object-top"
                 priority={priority}
                 loading={priority ? "eager" : "lazy"}
@@ -85,7 +88,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
             </div>
           </div>
 
-          <div className="device-phone z-[2]" style={{ right: "5%", top: "24%", width: "21%" }}>
+          <div className="device-phone work-card__phone">
             <div className="device-phone__screen">
               <Img
                 src={card.thumbs.mobile}
@@ -113,7 +116,6 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
               <abbr title={card.country} className="no-underline">
                 {card.countryCode}
               </abbr>
-              {card.year && <span className="ml-3 font-mono text-xs text-subtle">{card.year}</span>}
             </p>
           </div>
           <PlatformMark name={card.platformLabel} label={card.platformLabel} className="mt-1 size-5" />

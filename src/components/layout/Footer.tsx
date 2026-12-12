@@ -10,6 +10,7 @@ import Wordmark from "./Wordmark";
 import Year from "./Year";
 import { nav, site, socials } from "@/lib/site";
 import { deliveryPlatforms } from "@/lib/platforms";
+import { workHref } from "@/lib/work";
 
 const rowClass = "group flex min-h-10 items-center gap-3 text-muted transition-colors duration-200 hover:text-text";
 
@@ -49,7 +50,7 @@ export default function Footer() {
               <ul className="grid gap-x-6 sm:grid-cols-2">
                 {deliveryPlatforms.map((d) => (
                   <li key={d.id}>
-                    <TransitionLink href={`/work?platform=${d.id}`} className={rowClass}>
+                    <TransitionLink href={workHref(d.id)} className={rowClass}>
                       <BrandIcon name={d.id === "custom" ? "claudecode" : d.id} className="size-4" />
                       <span className="link-draw">{d.short}</span>
                     </TransitionLink>

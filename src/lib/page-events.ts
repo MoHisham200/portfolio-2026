@@ -60,3 +60,10 @@ export function setCovering(value: boolean) {
   covering = value;
   emit();
 }
+
+/** Ask the header to open the command palette; `projects` limits it to the work. */
+export const PALETTE_EVENT = "mh:palette";
+export type PaletteScope = "all" | "projects";
+export function openPalette(scope: PaletteScope = "all") {
+  window.dispatchEvent(new CustomEvent<PaletteScope>(PALETTE_EVENT, { detail: scope }));
+}
