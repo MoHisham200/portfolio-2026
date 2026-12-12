@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import type { CSSProperties } from "react";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
@@ -20,12 +20,12 @@ function Device({ item, className }: { item: ShowcaseItem; className: string }) 
           </span>
         </div>
         <div className="device-browser__screen">
-          <Image src={item.thumbs.desktop} alt={`${item.name}'s portfolio on desktop`} fill sizes="(min-width: 1024px) 42vw, 80vw" className="object-cover object-top" />
+          <Img src={item.thumbs.desktop} alt={`${item.name}'s portfolio on desktop`} fill sizes="(min-width: 1024px) 42vw, 80vw" className="object-cover object-top" />
         </div>
       </div>
       <div className="device-phone rail__phone">
         <div className="device-phone__screen">
-          <Image src={item.thumbs.mobile} alt={`${item.name}'s portfolio on a phone`} fill sizes="(min-width: 1024px) 10vw, 22vw" className="object-cover object-top" />
+          <Img src={item.thumbs.mobile} alt={`${item.name}'s portfolio on a phone`} fill sizes="(min-width: 1024px) 10vw, 22vw" className="object-cover object-top" />
         </div>
       </div>
     </div>

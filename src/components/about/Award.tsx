@@ -1,9 +1,8 @@
-"use client";
-
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import { useRef } from "react";
 import { Close } from "@/components/icons/ui";
-import graphic from "../../../public/images/me/top-achiever.webp";
+
+const graphic = "/images/me/top-achiever.webp";
 
 const alt = "Moharb Corporation's “Top Achiever” announcement with a portrait of Mohamed Hisham, Programming";
 
@@ -23,7 +22,7 @@ export default function Award() {
         data-cursor="open"
         className="about-award__thumb"
       >
-        <Image src={graphic} alt="" sizes="80px" className="h-auto w-20 rounded-sm" />
+        <Img src={graphic} alt="" sizes="80px" className="h-auto w-20 rounded-sm" />
         <span className="sr-only">View the Top Achiever announcement full size</span>
       </button>
       <div>
@@ -39,7 +38,7 @@ export default function Award() {
         data-lenis-prevent
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
       >
-        <Image src={graphic} alt={alt} sizes="(min-width: 640px) 560px, 92vw" quality={90} className="about-lightbox__img" />
+        <Img src={graphic} alt={alt} sizes="(min-width: 640px) 560px, 92vw" className="about-lightbox__img" />
         <form method="dialog">
           <button className="about-lightbox__close">
             <Close className="size-4" />

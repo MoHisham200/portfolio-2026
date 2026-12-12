@@ -1,7 +1,8 @@
 import Container from "@/components/ui/Container";
 import Portrait from "@/components/media/Portrait";
-import aboutTalk from "../../../public/images/me/about-talk.webp";
 import Award from "./Award";
+
+const aboutTalk = "/images/me/about-talk.webp";
 
 /** The feature block: the talk, whole enough to read the screen, and the award beside it. */
 export default function Teaching() {

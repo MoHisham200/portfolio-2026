@@ -1,6 +1,4 @@
-"use client";
-
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type UIEvent } from "react";
 import Button from "@/components/ui/Button";
 import TransitionLink from "@/components/transition/TransitionLink";
@@ -158,12 +156,12 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
                           <span className="ml-2 truncate font-mono text-[10px] leading-none text-subtle">{p.host}</span>
                         </div>
                         <div className="device-browser__screen">
-                          {near && <Image src={p.desktop} alt="" fill sizes="(min-width: 1024px) 36vw, 78vw" className="object-cover object-top" />}
+                          {near && <Img src={p.desktop} alt="" fill sizes="(min-width: 1024px) 36vw, 78vw" className="object-cover object-top" />}
                         </div>
                       </div>
                       <div className="device-phone rail__phone">
                         <div className="device-phone__screen">
-                          {near && <Image src={p.mobile} alt="" fill sizes="(min-width: 1024px) 9vw, 22vw" className="object-cover object-top" />}
+                          {near && <Img src={p.mobile} alt="" fill sizes="(min-width: 1024px) 9vw, 22vw" className="object-cover object-top" />}
                         </div>
                       </div>
                     </div>

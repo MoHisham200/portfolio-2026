@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import CopyEmail from "@/components/ui/CopyEmail";
@@ -6,7 +6,8 @@ import CairoClock from "@/components/layout/CairoClock";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import { Copy } from "@/components/icons/ui";
 import { site, socials } from "@/lib/site";
-import photo from "../../../public/images/me/contact.webp";
+
+const photo = "/images/me/contact.webp";
 
 const whatsapp = `${site.whatsapp}?text=${encodeURIComponent("Hi Mohamed, I'd like to talk about a store.")}`;
 const profiles = ["LinkedIn", "GitHub", "Instagram", "Facebook"].map((l) => socials.find((s) => s.label === l)!);
@@ -22,11 +23,11 @@ export default function Intro() {
         <div className="contact-head">
           {/* Cropped in on a small source (576px wide): the picture is drawn 245px at most. */}
           <div className="contact-head__photo">
-            <Image
+            <Img
               src={photo}
               alt="Mohamed Hisham in a black suit"
               sizes="245px"
-              quality={90}
+             
               placeholder="blur"
               loading="eager"
             />

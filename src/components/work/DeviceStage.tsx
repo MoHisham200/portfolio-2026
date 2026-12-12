@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import type { CSSProperties } from "react";
 
 type Props = {
@@ -16,13 +16,13 @@ export default function DeviceStage({ accent, second, desktop, mobile, sizes = "
       <div data-tilt className="work-card__media device-stage">
         <div className="device-laptop__lid">
           <div className="device-laptop__screen">
-            <Image src={desktop.src} alt={desktop.alt} fill sizes={sizes} className="object-cover object-top" />
+            <Img src={desktop.src} alt={desktop.alt} fill sizes={sizes} className="object-cover object-top" />
           </div>
         </div>
         <div aria-hidden="true" className="device-laptop__base" />
         <div className="device-phone device-stage__phone z-[2]">
           <div className="device-phone__screen">
-            <Image src={mobile.src} alt={mobile.alt} fill sizes="(min-width: 768px) 11vw, 22vw" className="object-cover object-top" />
+            <Img src={mobile.src} alt={mobile.alt} fill sizes="(min-width: 768px) 11vw, 22vw" className="object-cover object-top" />
           </div>
         </div>
       </div>

@@ -1,6 +1,4 @@
-"use client";
-
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import TransitionLink from "@/components/transition/TransitionLink";
 import { FINE_POINTER_QUERY, prefersReducedMotion } from "@/lib/motion";
@@ -65,7 +63,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
               <span className="ml-2 truncate font-mono text-[10px] leading-none text-subtle">{card.host}</span>
             </div>
             <div ref={screen} className="device-browser__screen">
-              <Image
+              <Img
                 src={card.thumbs.desktop}
                 alt=""
                 fill
@@ -75,8 +73,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
                 loading={priority ? "eager" : "lazy"}
               />
               {wantFull && (
-                // Already an 800px WebP; Next optimisation would only re-encode it.
-                // eslint-disable-next-line @next/next/no-img-element
+                // Already an 800px WebP sized for this slot: used as is.
                 <img
                   src={card.thumbs.desktopFull}
                   alt=""
@@ -90,7 +87,7 @@ export default function ProjectCard({ card, priority = false }: { card: CardData
 
           <div className="device-phone z-[2]" style={{ right: "5%", top: "24%", width: "21%" }}>
             <div className="device-phone__screen">
-              <Image
+              <Img
                 src={card.thumbs.mobile}
                 alt=""
                 fill

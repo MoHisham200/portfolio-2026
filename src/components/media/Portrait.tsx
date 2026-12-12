@@ -1,13 +1,11 @@
-"use client";
-
-import Image, { type StaticImageData } from "next/image";
+import Img from "./Img";
 import { useRef } from "react";
 import { inView, useMotion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 
 type PortraitProps = {
-  /** A static import, so Next knows the size and generates the blur placeholder. */
-  src: StaticImageData;
+  /** A photograph under /public/images (its size and blur come from `npm run images`). */
+  src: string;
   alt: string;
   sizes: string;
   /** Shown on hover / keyboard focus; always shown on touch. */
@@ -55,15 +53,13 @@ export default function Portrait({ src, alt, sizes, caption, hero = false, posit
     <figure ref={root} tabIndex={0} className={`zoom relative rounded-xl [contain:paint] ${className}`}>
       <div data-sheet className="absolute inset-0 overflow-hidden rounded-xl bg-surface-2">
         <div className="absolute inset-0">
-          <Image
+          <Img
             src={src}
             alt={alt}
             fill
             sizes={sizes}
-            quality={90}
             placeholder="blur"
-            loading={hero ? "eager" : "lazy"}
-            fetchPriority={hero ? "high" : "auto"}
+            priority={hero}
             className="object-cover"
             style={{ objectPosition: position }}
           />

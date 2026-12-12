@@ -4,9 +4,10 @@ import Portrait from "@/components/media/Portrait";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
 import TransitionLink from "@/components/transition/TransitionLink";
 import CairoClock from "@/components/layout/CairoClock";
-import hero from "../../../public/images/me/hero.webp";
 import HeroIntro from "./HeroIntro";
 import TypedPlatform from "./TypedPlatform";
+
+const hero = "/images/me/hero.webp";
 
 const marks: [BrandName, string, string][] = [
   ["salla", "Salla", "salla"],

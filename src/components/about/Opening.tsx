@@ -2,9 +2,10 @@ import Container from "@/components/ui/Container";
 import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
 import HeroIntro from "@/components/home/HeroIntro";
-import aboutMain from "../../../public/images/me/about-main.webp";
 import { site } from "@/lib/site";
 import { totals } from "@/lib/stats";
+
+const aboutMain = "/images/me/about-main.webp";
 
 const contents = [
   { id: "numbers", label: "The numbers" },

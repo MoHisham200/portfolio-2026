@@ -1,6 +1,4 @@
-"use client";
-
-import Image from "next/image";
+import Img from "@/components/media/Img";
 import { useRef, useState, type CSSProperties } from "react";
 import TransitionLink from "@/components/transition/TransitionLink";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
@@ -72,7 +70,7 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {current.shots.map((s, i) => (
                 <li key={s.src} className={`zoom relative aspect-[4/3] overflow-hidden rounded-md bg-surface-3 ${i === 2 ? "max-sm:hidden" : ""}`}>
-                  {near && <Image src={s.src} alt={s.alt} fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover object-top" />}
+                  {near && <Img src={s.src} alt={s.alt} fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-cover object-top" />}
                 </li>
               ))}
             </ul>

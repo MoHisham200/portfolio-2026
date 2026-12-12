@@ -1,17 +1,17 @@
-import Image, { getImageProps } from "next/image";
+import Img, { imageSources } from "@/components/media/Img";
 
 type Shot = { fold: string; full: string };
 
 type Props = { name: string; host: string; desktop: Shot; mobile: Shot };
 
 /*
- * Resized by the image optimizer to the frame it is shown in. Only the source set is
- * used: the screenshots differ in height, so no width/height goes on the element
- * (the frames are fixed boxes, nothing shifts).
+ * The full-length screenshot, from the build-time variants (WebP only at this height).
+ * Only the source set is used: the screenshots differ in height, so no width/height
+ * goes on the element (the frames are fixed boxes, nothing shifts).
  */
 function responsive(src: string, sizes: string) {
-  const { props } = getImageProps({ src, alt: "", width: 1, height: 1, sizes });
-  return { src: props.src, srcSet: props.srcSet, sizes };
+  const { src: fallback, srcSet } = imageSources(src);
+  return { src: fallback, srcSet, sizes };
 }
 
 /**
@@ -27,9 +27,8 @@ function Screen({ shot, label, alt, sizes, box, fold }: ScreenProps) {
     <div role="region" aria-label={label} tabIndex={0} data-lenis-prevent className={`case-screen ${box}`}>
       <div className="relative">
         <div className={`absolute inset-x-0 top-0 ${fold}`}>
-          <Image src={shot.fold} alt="" fill sizes={sizes} loading="eager" fetchPriority="high" className="object-cover object-top" />
+          <Img src={shot.fold} alt="" fill sizes={sizes} loading="eager" fetchPriority="high" className="object-cover object-top" />
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img {...full} alt={alt} decoding="async" fetchPriority="low" className="relative" />
       </div>
     </div>
