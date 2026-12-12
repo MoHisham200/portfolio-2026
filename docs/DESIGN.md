@@ -48,7 +48,7 @@ Why:
 | Body | **Schibsted Grotesk** | A sturdy editorial sans built for long reading on screens. It has more personality than Inter or DM Sans, but stays neutral next to a loud display face. |
 | Code / data | **JetBrains Mono** | The typeface developers actually use in their editors. It is used only for real code-ish details: platform chips, the header breadcrumb, the cursor labels, the local time, meta labels and the background scenes. It is never used as a costume for body text. |
 
-All three are self-hosted through `next/font/google`. That means no request to Google at runtime and size-adjusted fallbacks, so there is no layout shift. The faces skipped on purpose are the defaults that read as "AI template": Inter, Poppins, Montserrat, Space Grotesk, Syne, DM Sans and Instrument Sans.
+All three are self-hosted with `@fontsource-variable` packages (`src/styles/fonts.css`, Latin files preloaded in `src/app/root.tsx`). That means no request to Google at runtime, and each has a size-adjusted local fallback (the metrics next/font used to generate), so the swap barely moves the layout. The faces skipped on purpose are the defaults that read as "AI template": Inter, Poppins, Montserrat, Space Grotesk, Syne, DM Sans and Instrument Sans.
 
 **Fluid scale.** Every step uses `clamp()` and grows linearly from 375px to 1440px wide.
 
@@ -183,7 +183,7 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 - **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /about and /contact, which end on their own action.
 - **Columns:** Pages; Work by platform with brand marks and real counts (each opens Work filtered to it); Contact (copy email, social marks); Cairo time and the reply window.
 - **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
-- **Last line:** copyright, "built with Next.js · GSAP · Lenis" with a link to the source, and back to top.
+- **Last line:** copyright, "built with React Router · GSAP · Lenis" with a link to the source, and back to top.
 
 ### Page transitions
 
@@ -197,7 +197,7 @@ The View Transitions API around `router.push` (`TransitionProvider.tsx`, `styles
 | `swipe` | Project to next project | Sideways, from the sticky "Next project" block |
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
-- **Why the browser API, not GSAP Flip or React `<ViewTransition>`:** the old page is held as a picture while Next renders, so nothing is duplicated in the DOM, and the picture is the size of the screen.
+- **Why the browser API, not GSAP Flip or React `<ViewTransition>`:** the old page is held as a picture while React Router renders the new route, so nothing is duplicated in the DOM, and the picture is the size of the screen.
 - **Never animated:** back/forward (it restores the scroll position), reduced motion, and browsers without the API.
 - **Failsafe:** a route that takes over 3s skips the animation.
 
@@ -271,7 +271,10 @@ Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer
 - **First paint first:**
   - The motion runtime is a lazy chunk (see Motion). The mobile menu is a lazy component.
   - Background canvases are created after `load`, when idle (`onSettled`): creating it earlier stalled the first paint on the GPU process.
-- **Known ceiling:** simulated mobile Lighthouse Performance sits below 90. With JavaScript blocked the same pages score 91 to 97, so the gap is mostly the React/Next runtime, plus about 0.8s of simulated LCP from the three web fonts.
+  - The CSS is inlined into every prerendered page (`scripts/postbuild.mts`), as Next's `inlineCss` did.
+  - Scripts keep the router's default preload priority: at low priority the first paint came earlier but hydration landed after it, and simulated TBT on /work rose to 600-900ms.
+- **Images:** `<Img>` (`src/components/media/Img.tsx`) serves build-time AVIF + WebP variants from `npm run images` with intrinsic width/height. `priority` preloads and loads eagerly (hero portraits, first Work cards); everything else is lazy. Full-length case screenshots are WebP only.
+- **Known ceiling:** simulated mobile Lighthouse Performance sits below 90. With JavaScript blocked the same pages score 91 to 97, so the gap is mostly the React runtime, plus about 0.8s of simulated LCP from the three web fonts.
 - **Background budget:** see Background scenes.
 
 - **Fonts:**
@@ -309,7 +312,7 @@ These were run at 375, 768 and 1440 on a production build:
 - **Views:** Gallery (one section per platform with entries, two large cards a row) and Index (a dense table, same groups). Search matches English, Arabic and host names, ignoring accents, hamza and ta marbuta.
 - **Filter motion:** GSAP Flip on platform changes only, with `absolute: false, scale: true`. Typing in the search does not animate, and neither does reduced motion.
 - **Cards:** the project's colour tints the ground and washes up on hover; the site accent stays lime. The full page scrolls inside the browser on hover. Touch shows everything without hover.
-- **Case pages:** brand-coloured hero, then desktop and phone screenshots that scroll by hand (keyboard too), a facts row, "What I built" (one generic sentence per delivery item, `BUILT` in `lib/work.ts`), palette and fonts, and the sticky next project with the swipe transition. `instant = false` because instant-navigation validation rejects reading URL params there.
+- **Case pages:** brand-coloured hero, then desktop and phone screenshots that scroll by hand (keyboard too), a facts row, "What I built" (one generic sentence per delivery item, `BUILT` in `lib/work.ts`), palette and fonts, and the sticky next project with the swipe transition.
 - **Years:** optional `year` per project in `data/project-overrides.json`. The Year column and fact appear only when set.
 - **Portfolios and custom code:** laptop and phone on a tinted ground (`DeviceStage`). The custom-code example is this site (`public/showcase/this-site/`). Its anchor is `#custom-code`.
 - **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.
@@ -344,4 +347,4 @@ Nine sections, each with its own grid, density and scene.
 
 ## Open items
 
-- **Site URL:** set `NEXT_PUBLIC_SITE_URL` (see `.env.example`), for example on Vercel. Canonical links, OG and Twitter images, `sitemap.xml`, `robots.txt` and the JSON-LD all use it. Until it is set they point at `http://localhost:3000`.
+- **Site URL:** set `VITE_SITE_URL` (see `.env.example`), for example on Vercel. It is read at build time: canonical links, OG and Twitter images, `sitemap.xml`, `robots.txt` and the JSON-LD all use it. Until it is set they point at `http://localhost:3000`.

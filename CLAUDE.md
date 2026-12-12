@@ -1,7 +1,7 @@
 ﻿# Mohamed Hisham - Portfolio
 
 Personal portfolio. React 19 + Vite + React Router v7 (framework mode, pre-rendered pages) + TypeScript + Tailwind 4, `src/` dir, npm. Serverless endpoints in `/api` as Vercel Functions.
-**Migration in progress:** the current code is still the old Next.js (App Router) build. All new work targets React + Vite. Do not write new Next.js code; port what exists to the new stack. Until the migration is done, [AGENTS.md](AGENTS.md) and `node_modules/next/dist/docs/` only matter for reading the old code.
+The Next.js build was ported to this stack on the `vite-migration` branch (last Next build tagged `next-final`). There is no Next.js code left: do not add any.
 
 ## PERMANENT DECISIONS (never change without Mohamed's explicit approval)
 
@@ -30,13 +30,21 @@ Personal portfolio. React 19 + Vite + React Router v7 (framework mode, pre-rende
 
 ## Stack & conventions
 
-Paths below describe the current code. Keep the same structure and names when porting to React + Vite unless Mohamed approves a change. Check APIs with Context7.
+Keep the same structure and names unless Mohamed approves a change. Check APIs with Context7 (React Router v7, Vite, Tailwind 4, GSAP, Lenis).
 
+- **Routing (React Router v7, framework mode):** `react-router.config.ts` (`appDirectory: "src/app"`, `ssr: false`, `prerender` = every static route + every `/work/:slug` from `data/projects.json` + `/404`). Routes are mapped explicitly in `src/app/routes.ts` to the same files the Next build had (`page.tsx`, `work/[slug]/page.tsx`, ...). `src/app/root.tsx` is the document shell (was `layout.tsx`) with the root `ErrorBoundary` (404 -> `not-found.tsx`, anything else -> `error.tsx`). The `*` route is the 404 page. No server at runtime: no `action`/`headers`; browser-only code goes in effects so prerendering works.
+- **Navigation:** link internally with `TransitionLink` / `Button href` (React Router `<Link>` routed through a view transition, `prefetch="intent"`). `useLocation` / `useNavigate` from `react-router`. Scroll is owned by `TransitionProvider` (no `<ScrollRestoration />`). Entrance animations wait for `onPageReady()` from `src/lib/page-events.ts`.
+- **Metadata:** each route exports `meta` built with `pageMeta()` from `src/lib/metadata.ts` (title, description, canonical, OG, Twitter, OG image, absolute URLs). The deepest route's meta wins (no merging), so `pageMeta` always returns the full set. JSON-LD is `PersonJsonLd` in `root.tsx`.
+- **Build output:** `npm run build` = `react-router build` + `scripts/postbuild.mts` (inlines the CSS into each page, writes `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, copies `/404` to `404.html`, lists every prerendered page). Output: `build/client` (static). `npm run preview` serves it like Vercel (clean URLs, real 404).
+- **Site URL:** `VITE_SITE_URL` (build time, see `.env.example`), read through `site.url` in `src/lib/site.ts`.
+- **Images:** never `<img>` for a picture under `/public` that the pipeline knows: use `<Img>` from `src/components/media/Img.tsx` (`fill`, `sizes`, `priority`, `placeholder="blur"`, like next/image had). `npm run images` (`scripts/build-images.mts`, runs before dev and build) writes AVIF + WebP variants to `public/_img/` (git-ignored) and sizes + blur placeholders to `src/generated/images.json` (committed). Width/format rules are shared in `src/lib/image-rules.ts`. A new or changed screenshot or photo needs `npm run images`.
+- **Fonts:** self-hosted `@fontsource-variable` packages in `src/styles/fonts.css` (same `--font-bricolage` / `--font-schibsted` / `--font-jetbrains` variables, metric-matched fallbacks, `font-display: swap`); Latin files preloaded via `links` in `root.tsx`. Arabic names use `arabic.className` (`src/lib/arabic-font.ts`, Readex Pro Arabic subset).
+- **Lazy code:** `React.lazy` + `Suspense` (e.g. mobile menu, command palette in `Header.tsx`). The motion runtime is loaded on demand by `loadMotion()`.
+- **Serverless (`/api`):** one file per endpoint, Web-standard `export default { fetch(request) }` (or `GET`/`POST` exports). Locally `npm run dev` serves them through `scripts/vite-api.ts` (no Vercel CLI needed on Windows). Secrets in `.env.local`, read with `process.env`, never prefixed `VITE_`. `vercel.json` sets the output dir and clean URLs.
 - Animation: GSAP + ScrollTrigger, registered globally in `src/lib/gsap.ts` (import `gsap`, `ScrollTrigger`, `useGSAP` from `@/lib/gsap`). Use `useGSAP` in React components and `gsap.matchMedia()` / `prefersReducedMotion()` for reduced-motion handling.
 - Smooth scroll: Lenis via `src/components/providers/SmoothScroll.tsx`, driven by `gsap.ticker` and synced with ScrollTrigger. Disabled when reduced motion is preferred.
-- Design system: tokens in `src/styles/` (tokens.css, theme.css, base.css), decisions in `docs/DESIGN.md`. Primitives in `src/components/ui`. Tailwind's default colour palette is removed - use system colours only.
-- Page transitions: link internally with `TransitionLink` / `Button href` (routes through a view transition). Entrance animations wait for `onPageReady()` from `src/lib/page-events.ts`.
-- Images: `sharp` is installed. In the old build it powered Next image optimization; on Vite, optimize images at build time instead (no `next/image`).
-- Work data: `npm run scrape:projects` (Playwright) reads `data/project-links.txt` and writes `data/projects.json` (grouped by platform, typed by `src/types/project.ts`), `data/excluded.json` and screenshots in `public/projects/<slug>/`. Hand-written names, industries and descriptions live in `data/project-overrides.json` and win over scraped fields. Pass a substring to re-scrape one site. `npm run capture:showcase` does the same for the portfolio showcase (`data/showcase.json`, `public/showcase/`). Services live in `data/services.json`.
+- Design system: tokens in `src/styles/` (tokens.css, theme.css, base.css, fonts.css), decisions in `docs/DESIGN.md`. Primitives in `src/components/ui`. Tailwind 4 via `@tailwindcss/vite`; its default colour palette is removed - use system colours only.
+- Work data: `npm run scrape:projects` (Playwright, run with `tsx`) reads `data/project-links.txt` and writes `data/projects.json` (grouped by platform, typed by `src/types/project.ts`), `data/excluded.json` and screenshots in `public/projects/<slug>/`. Hand-written names, industries and descriptions live in `data/project-overrides.json` and win over scraped fields. Pass a substring to re-scrape one site. `npm run capture:showcase` does the same for the portfolio showcase (`data/showcase.json`, `public/showcase/`). Services live in `data/services.json`. Then `npm run images`.
+- Checks: `npm run typecheck` (route types + tsc), `npm run lint` (ESLint flat config: JS + TS + React hooks).
 - Ask Mohamed before adding any new library.
 - `raw/` holds Mohamed's original photos. NEVER delete or modify it.

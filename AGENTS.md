@@ -1,17 +1,6 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Agent notes
 
-## This is NOT the Next.js you know
+Project rules, stack and conventions live in [CLAUDE.md](CLAUDE.md). Read it first.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- Stack: React 19 + Vite + React Router v7 (framework mode, every page prerendered, `ssr: false`) + TypeScript + Tailwind 4 + GSAP + Lenis. There is no Next.js in this project any more; the last Next build is tagged `next-final`.
+- Check library APIs with Context7 before writing code (React Router v7, Vite, Tailwind 4, GSAP, Lenis): do not rely on memory.
