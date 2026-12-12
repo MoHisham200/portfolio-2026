@@ -1,0 +1,69 @@
+/*
+ * Self-hosted fonts (@fontsource-variable, font-display: swap). The families are
+ * exposed as the same variables next/font used to set, so theme.css is unchanged.
+ * Each has a metric-matched local fallback (the values next/font generated), so the
+ * swap from fallback to web font does not move the layout.
+ */
+@import "@fontsource-variable/bricolage-grotesque/opsz.css"; /* weight + optical size */
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/*
+ * Readex Pro, Arabic subset only (as next/font had it), for Arabic brand names. Not
+ * the package's wght.css: its Latin face would be fetched too, for the spaces inside
+ * the Arabic names. Its unicode-range is Arabic, so the file is fetched only when an
+ * Arabic glyph is rendered. Not preloaded.
+ */
+@font-face {
+  font-family: "Readex Pro Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 160 700;
+  src: url("@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  ascent-override: 88.21%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+  size-adjust: 105.43%;
+}
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 104.49%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Arial");
+  ascent-override: 75.79%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+@font-face {
+  font-family: "Readex Pro Fallback";
+  src: local("Arial");
+  ascent-override: 92.3%;
+  descent-override: 23.07%;
+  line-gap-override: 0%;
+  size-adjust: 108.34%;
+}
+
+:root {
+  --font-bricolage: "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback";
+  --font-schibsted: "Schibsted Grotesk Variable", "Schibsted Grotesk Fallback";
+  --font-jetbrains: "JetBrains Mono Variable", "JetBrains Mono Fallback";
+}
+
+/* Applied through `arabic.className` (src/lib/arabic-font.ts). */
+.font-ar {
+  font-family: "Readex Pro Variable", "Readex Pro Fallback", "Segoe UI", Tahoma, sans-serif;
+  font-style: normal;
+}

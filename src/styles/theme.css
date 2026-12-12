@@ -25,7 +25,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
 
-  /* ---------- Fonts (next/font sets --font-bricolage etc. on <html>) ---------- */
+  /* ---------- Fonts (fonts.css sets --font-bricolage etc. on :root) ---------- */
   --font-display: var(--font-bricolage), "Arial Narrow", system-ui, sans-serif;
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", monospace;
