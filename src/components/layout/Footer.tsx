@@ -4,12 +4,12 @@ import TransitionLink from "@/components/transition/TransitionLink";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import { Copy, External } from "@/components/icons/ui";
 import BackToTop from "./BackToTop";
-import CairoClock from "./CairoClock";
 import FooterStatement from "./FooterStatement";
 import Wordmark from "./Wordmark";
 import Year from "./Year";
 import { nav, site, socials } from "@/lib/site";
-import { deliveries, formatCount, totals } from "@/lib/stats";
+import { totals } from "@/lib/stats";
+import { deliveryPlatforms } from "@/lib/platforms";
 
 const REPO = "https://github.com/MoHisham200/portfolio-2026";
 const rowClass = "group flex min-h-10 items-center gap-3 text-muted transition-colors duration-200 hover:text-text";
@@ -40,14 +40,13 @@ export default function Footer() {
             </nav>
 
             <nav aria-label="Work by platform" className="lg:col-span-3">
-              <Heading>{`${totals.sitesLabel} delivered`}</Heading>
+              <Heading>{`${totals.sitesLabel} websites`}</Heading>
               <ul>
-                {deliveries.map((d) => (
+                {deliveryPlatforms.map((d) => (
                   <li key={d.id}>
                     <TransitionLink href={`/work?platform=${d.id}`} className={rowClass}>
                       <BrandIcon name={d.id === "custom" ? "claudecode" : d.id} className="size-4" />
                       <span className="link-draw">{d.short}</span>
-                      <span className="font-mono text-xs text-subtle tabular-nums">{formatCount(d.count)}</span>
                     </TransitionLink>
                   </li>
                 ))}
@@ -78,12 +77,9 @@ export default function Footer() {
             </div>
 
             <div className="col-span-2 lg:col-span-3">
-              <Heading>Cairo, right now</Heading>
-              <p className="font-display text-4xl leading-none font-bold">
-                <CairoClock />
-              </p>
-              <p className="mt-3 text-muted">GMT+2, replies within 24h</p>
-              <p className="text-muted">Based in Egypt, working remote</p>
+              <Heading>Where</Heading>
+              <p className="text-lg text-text">Egypt, working remote</p>
+              <p className="mt-1 text-muted">Replies within 24h</p>
             </div>
           </div>
 

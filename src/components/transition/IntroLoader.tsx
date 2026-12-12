@@ -8,15 +8,25 @@ export const INTRO_KEY = "mh-intro-seen";
 
 /**
  * Inline head script: runs before first paint.
- * - data-lite: touch / small screens, Save-Data or a slow connection. These get the
- *   page with no intro, no smooth-scroll library, and animation code loaded late.
- * - data-intro="skip" for lite devices, repeat visits this session and reduced
- *   motion (CSS hides .intro-loader); "play" otherwise (desktop, first visit).
+ * - data-lite: touch / small screens, Save-Data or a 2G connection. These get the
+ *   short intro, no smooth-scroll library, and animation code loaded late.
+ *   Not "3g": Chrome's effectiveType is an RTT estimate and reports "3g" on ordinary
+ *   desktop broadband with a high round trip, which silently turned the intro and
+ *   smooth scroll off on fast machines.
+ * - data-intro="play" on desktop, first visit this session, no reduced motion: the
+ *   full intro (GSAP draws the logo, the bar fills, the panel lifts).
+ * - data-intro="short" everywhere else (repeat visits, lite devices, reduced motion):
+ *   a calm CSS-only version, the logo holds for a beat and the panel fades. No
+ *   movement, and it needs no animation code, so it costs lite devices nothing.
+ * - data-intro="skip" only if this script throws (CSS hides .intro-loader).
  * - data-fonts once the web fonts are ready (used by .await-fonts).
  */
-export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,lite=matchMedia("(pointer: coarse)").matches||innerWidth<768||!!(c&&(c.saveData||/2g|3g/.test(c.effectiveType||"")));if(lite)d.dataset.lite="";if(lite||sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="skip"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
+export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,lite=matchMedia("(pointer: coarse)").matches||innerWidth<768||!!(c&&(c.saveData||/2g/.test(c.effectiveType||"")));if(lite)d.dataset.lite="";if(lite||sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="short"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
 
-/** First-visit intro (desktop): the logo draws itself, a line fills, the panel lifts away. */
+/** Short version: the CSS fade in base.css ends at ~0.75s; unmount just after it. */
+const SHORT_MS = 900;
+
+/** The intro: full on a first desktop visit, short and calm everywhere else. */
 export default function IntroLoader() {
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
@@ -27,9 +37,10 @@ export default function IntroLoader() {
 
   useEffect(() => {
     if (!play) {
+      // The page under the fading panel is final: entrances need not wait for it.
       markIntroDone();
-      const id = requestAnimationFrame(() => setGone(true));
-      return () => cancelAnimationFrame(id);
+      const id = window.setTimeout(() => setGone(true), SHORT_MS);
+      return () => window.clearTimeout(id);
     }
     lockScroll(true);
     let alive = true;
@@ -77,7 +88,7 @@ export default function IntroLoader() {
     >
       <Logo className="h-auto w-[min(64vw,22rem)]" animate={play} replayOnHover={false} delay={0.05} />
       <span className="relative block h-px w-[min(64vw,22rem)] overflow-hidden bg-line">
-        <span ref={bar} className="absolute inset-0 origin-left scale-x-0 bg-accent" />
+        <span ref={bar} className="intro-loader__bar absolute inset-0 origin-left scale-x-0 bg-accent" />
       </span>
     </div>
   );

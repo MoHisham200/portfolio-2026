@@ -1,7 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useLocation } from "react-router";
 import Container from "@/components/ui/Container";
-import CairoClock from "./CairoClock";
 import Button from "@/components/ui/Button";
 import CopyEmail from "@/components/ui/CopyEmail";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
@@ -243,7 +242,7 @@ export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props
             <Copy className="size-4 text-subtle" />
           </CopyEmail>
           <p data-menu-meta className="text-sm text-subtle">
-            Cairo <CairoClock className="text-muted" />, replies within 24h
+            Egypt, working remote. Replies within 24h
           </p>
         </div>
       </Container>

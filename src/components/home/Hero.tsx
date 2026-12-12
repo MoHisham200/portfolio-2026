@@ -3,7 +3,6 @@ import Container from "@/components/ui/Container";
 import Portrait from "@/components/media/Portrait";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
 import TransitionLink from "@/components/transition/TransitionLink";
-import CairoClock from "@/components/layout/CairoClock";
 import HeroIntro from "./HeroIntro";
 import TypedPlatform from "./TypedPlatform";
 
@@ -34,7 +33,7 @@ export default function Hero() {
           <span className="block text-sm text-muted">WordPress, e-commerce and front-end developer</span>
           <span className="hero-chip">
             <span aria-hidden="true" className="size-1.5 bg-accent" />
-            Cairo <CairoClock className="text-text" />
+            Egypt · Remote
           </span>
         </p>
 
@@ -42,10 +41,10 @@ export default function Hero() {
           <Portrait
             hero
             src={hero}
-            alt="Mohamed Hisham, smiling, hands in pockets"
-            caption="Egypt, working remote"
+            alt="Mohamed Hisham smiling on a beach at dusk, in a black T-shirt, the sea behind him"
+            caption="By the sea, at dusk"
             sizes="(min-width: 1440px) 520px, (min-width: 1024px) 36vw, 112px"
-            position="50% 20%"
+            position="50% 15%"
             className="h-full w-full max-lg:[&_figcaption]:hidden"
           />
         </div>

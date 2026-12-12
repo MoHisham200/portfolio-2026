@@ -10,8 +10,8 @@ const listeners = new Set<() => void>();
 function introFinished() {
   if (introDone) return true;
   if (typeof document === "undefined") return false;
-  const state = document.documentElement.dataset.intro;
-  introDone = state === "skip" || state === "done";
+  const d = document.documentElement.dataset;
+  introDone = d.intro === "skip" || "introDone" in d;
   return introDone;
 }
 
@@ -50,7 +50,9 @@ export function onPageReady(cb: () => void): () => void {
 
 export function markIntroDone() {
   introDone = true;
-  document.documentElement.dataset.intro = "done";
+  // A separate flag: data-intro keeps the mode ("play" / "short"), which the CSS of
+  // a loader that is still fading out depends on.
+  document.documentElement.dataset.introDone = "";
   emit();
 }
 

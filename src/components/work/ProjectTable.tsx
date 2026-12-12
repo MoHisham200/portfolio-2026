@@ -1,6 +1,5 @@
 import { External } from "@/components/icons/ui";
 import TransitionLink from "@/components/transition/TransitionLink";
-import { formatCount } from "@/lib/stats";
 import type { PlatformGroup } from "@/lib/work";
 import type { CardData } from "@/lib/work-card";
 import PlatformMark from "./PlatformMark";
@@ -51,12 +50,7 @@ export default function ProjectTable({ groups, visible }: Props) {
           <tbody key={group.id} id={group.id} className="work-anchor">
             <tr className="work-table__group">
               <th scope="rowgroup" colSpan={withYear ? 5 : 4}>
-                <span className="flex flex-wrap items-baseline gap-x-3">
-                  <span className="font-display text-lg font-bold text-text">{group.label}</span>
-                  <span className="font-mono text-xs text-subtle tabular-nums">
-                    {rows.length} shown, {formatCount(group.delivered)} delivered
-                  </span>
-                </span>
+                <span className="font-display text-lg font-bold text-text">{group.label}</span>
               </th>
             </tr>
             {rows.map((c) => (

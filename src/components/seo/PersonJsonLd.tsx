@@ -13,7 +13,7 @@ export default function PersonJsonLd() {
     image: new URL(site.ogImage, site.url).toString(),
     address: { "@type": "PostalAddress", addressCountry: "EG" },
     alumniOf: { "@type": "CollegeOrUniversity", name: "Mansoura University" },
-    worksFor: { "@type": "Organization", name: "Moharb Company" },
+    worksFor: { "@type": "Organization", name: "Moharb Marketing Agency" },
     knowsAbout: ["E-commerce", "WordPress", "WooCommerce", "Shopify", "Salla", "Zid", "Next.js", "React"],
     sameAs: socials.filter((s) => s.label !== "WhatsApp").map((s) => s.href),
   };

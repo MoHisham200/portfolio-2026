@@ -15,10 +15,10 @@ export default function Teaching() {
               I teach this too
             </h2>
             <p className="max-w-[40ch] text-xl text-muted">
-              At Moharb I presented “Vibe Coding and Claude Code: from an idea to a working site”. It runs from
+              At Moharb Marketing Agency I gave an internal talk, “Vibe Coding and Claude Code: from an idea to a working site”. It runs from
               the idea to Claude, then Claude Code, then VS Code and GitHub.
             </p>
-            {/* TODO(Mohamed): the date of the talk, and whether you give it outside Moharb. */}
+            {/* TODO(Mohamed): the date of the talk, and whether you give it outside Moharb Marketing Agency. */}
           </div>
           <Award />
         </div>
@@ -26,7 +26,7 @@ export default function Teaching() {
           <Portrait
             src={aboutTalk}
             alt="Mohamed Hisham beside a screen showing the closing slide of his vibe coding talk"
-            caption="The closing slide, at Moharb"
+            caption="The closing slide, at Moharb Marketing Agency"
             sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, calc(100vw - 2.5rem)"
             position="50% 35%"
             className="aspect-[3/4] w-full"

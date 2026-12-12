@@ -1,5 +1,5 @@
 import Container from "@/components/ui/Container";
-import { delivery, formatCount, type DeliveryId } from "@/lib/stats";
+import { deliveryPlatform, type DeliveryId } from "@/lib/platforms";
 import { projects, showcase } from "@/lib/work";
 import type { BrandName } from "@/components/icons/BrandIcon";
 import PlatformBoard, { type BoardEntry } from "./PlatformBoard";
@@ -15,7 +15,7 @@ const rows: { id: DeliveryId; brand: BrandName; does: string; picks?: string[] }
 ];
 
 function entry({ id, brand, does, picks = [] }: (typeof rows)[number]): BoardEntry {
-  const d = delivery(id);
+  const d = deliveryPlatform(id);
   const shots =
     id === "custom"
       ? showcase.map((s) => ({ src: s.thumbs.desktop, alt: `${s.name}'s portfolio` }))
@@ -27,11 +27,9 @@ function entry({ id, brand, does, picks = [] }: (typeof rows)[number]): BoardEnt
     id,
     label: d.short,
     brand,
-    count: d.count,
-    countLabel: formatCount(d.count),
     does,
     shots,
-    shown: projects.filter((p) => p.platform === id).length,
+    hasProjects: projects.some((p) => (id === "custom" ? p.platform === "custom" || p.platform === "vibe-coding" : p.platform === id)),
   };
 }
 

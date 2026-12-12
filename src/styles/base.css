@@ -112,10 +112,11 @@ html.lenis body {
   overflow: clip;
 }
 
-/* ---------- Intro loader (first visit per session) ----------
+/* ---------- Intro loader ----------
  * Visible in the server HTML so there is no flash of the page before it.
- * The inline head script sets data-intro="skip" for repeat visits, reduced motion and
- * lite devices (touch / small screens / Save-Data / slow connections).
+ * data-intro="play": the full GSAP intro (first desktop visit per session).
+ * data-intro="short": repeat visits, lite devices and reduced motion. CSS only: the
+ * bar fills, the logo holds a beat, the panel fades. No movement under reduced motion.
  * Safety net: if JS never runs, the loader hides itself after 4s.
  */
 .intro-loader {
@@ -123,6 +124,23 @@ html.lenis body {
 }
 html[data-intro="skip"] .intro-loader {
   display: none;
+}
+html[data-intro="short"] .intro-loader {
+  animation: intro-fade 0.4s var(--ease-out) 0.35s forwards;
+}
+html[data-intro="short"] .intro-loader__bar {
+  animation: intro-bar 0.35s var(--ease-in-out) forwards;
+}
+@keyframes intro-fade {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@keyframes intro-bar {
+  to {
+    scale: 1 1;
+  }
 }
 /* The logo draws itself in as soon as the motion runtime arrives: start it blank. */
 html[data-intro="play"] .intro-loader :is(.mh-l, .mh-bl, .mh-br, .mh-sl) {
@@ -229,5 +247,14 @@ textarea.field {
   html[data-intro] [data-split] {
     visibility: visible;
     animation: none;
+  }
+  /* Reduced, not removed: the short intro keeps its fade (no movement) and the
+   * bar is simply full. */
+  html[data-intro="short"] .intro-loader {
+    animation-duration: 0.4s !important;
+  }
+  html[data-intro="short"] .intro-loader__bar {
+    animation: none !important;
+    scale: 1 1;
   }
 }

@@ -7,12 +7,16 @@ import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
  */
 const roles = [
   {
-    where: "Moharb",
-    role: "WordPress Developer",
+    where: "Moharb Marketing Agency",
+    role: "WordPress Developer & vibe coder",
     when: "Aug 2025 to now",
-    did: ["Build WordPress sites.", "Gave a talk on vibe coding with Claude Code."],
+    did: [
+      "Build WordPress sites for the agency's clients.",
+      "Build with AI as well: sites and tools made with Claude Code, reviewed in Git.",
+      "Gave the team an internal talk on vibe coding with Claude Code.",
+    ],
     // TODO(Mohamed): do you also work with WooCommerce, Elementor or store platforms here?
-    platforms: ["WordPress"],
+    platforms: ["WordPress", "Claude Code"],
   },
   {
     where: "On Air Marketing Agency",
@@ -27,7 +31,7 @@ const roles = [
     role: "Store developer",
     when: "Before Sep 2024",
     did: ["Built online stores for clients, starting while at university."],
-    // TODO(Mohamed): confirm this list, and say whether you still freelance alongside Moharb.
+    // TODO(Mohamed): confirm this list, and say whether you still freelance alongside Moharb Marketing Agency.
     platforms: ["Salla", "Zid", "Shopify", "WordPress", "EasyOrder", "Rekaz"],
   },
 ];

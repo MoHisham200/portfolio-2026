@@ -24,9 +24,12 @@ import NotFound from "./not-found";
  * Latin files preloaded, as next/font did: display for the headings, body for the
  * text, and mono because chips, buttons and the 404 terminal wrap differently in the
  * fallback (a late swap measurably shifted them: CLS up to 0.1 at 375px).
+ * Production only: there postbuild inlines the CSS, so the fonts are used at once.
+ * In `npm run dev` Vite injects the CSS from JS after `load`, so a preload is never
+ * "used in time" and Chrome warns on every page.
  */
 export const links: Route.LinksFunction = () => [
-  ...[displayFont, bodyFont, monoFont].map((href) => ({
+  ...(import.meta.env.PROD ? [displayFont, bodyFont, monoFont] : []).map((href) => ({
     rel: "preload",
     href,
     as: "font",

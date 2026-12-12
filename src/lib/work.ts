@@ -2,7 +2,7 @@ import projectsFile from "../../data/projects.json";
 import showcaseFile from "../../data/showcase.json";
 import servicesFile from "../../data/services.json";
 import overridesFile from "../../data/project-overrides.json";
-import { deliveries, type DeliveryId } from "@/lib/stats";
+import { deliveryPlatforms, type DeliveryId } from "@/lib/platforms";
 import type { Platform, Project, ProjectsFile, ServiceEntry, ShowcaseItem } from "@/types/project";
 
 const data = projectsFile as unknown as ProjectsFile;
@@ -63,11 +63,10 @@ const INTRO: Record<DeliveryId, string> = {
   custom: "Sites and web apps built from scratch when a store platform is not the right fit.",
 };
 
-/** Every delivery platform in the order of the split, with how many are shown here. */
-export const platformGroups = deliveries.map((d) => ({
+/** Every delivery platform in site order; `shown` says whether it has projects here. */
+export const platformGroups = deliveryPlatforms.map((d) => ({
   id: d.id,
   label: d.short,
-  delivered: d.count,
   intro: INTRO[d.id],
   shown: projects.filter((p) => platformId(p) === d.id).length,
 }));

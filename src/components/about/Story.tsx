@@ -7,7 +7,7 @@ import { totals } from "@/lib/stats";
  * a few remarks written in your voice. Worth a sentence each, and missing:
  *  - the year you built your first store, and what it was;
  *  - what pulled you from freelancing into agency work;
- *  - one concrete problem you solved at On Air or Moharb.
+ *  - one concrete problem you solved at On Air or Moharb Marketing Agency.
  */
 function Chapter({ title, note, children }: { title: string; note: ReactNode; children: ReactNode }) {
   return (
@@ -35,9 +35,12 @@ export default function Story() {
           </p>
         </Chapter>
 
-        <Chapter title="Agency work" note="On Air Marketing Agency, September 2024 to June 2025. Moharb, since August 2025.">
+        <Chapter title="Agency work" note="On Air Marketing Agency, September 2024 to June 2025. Moharb Marketing Agency, since August 2025.">
           <p>In September 2024 I joined On Air Marketing Agency as a WordPress developer, and stayed until June 2025.</p>
-          <p>Since August 2025 I&apos;ve been a WordPress developer at Moharb.</p>
+          <p>
+            Since August 2025 I&apos;ve been at Moharb Marketing Agency, as a WordPress developer and a vibe coder:
+            I build sites with AI as well, using Claude Code.
+          </p>
         </Chapter>
 
         <Chapter title="E-commerce at scale" note="Salla, Zid, Shopify, WordPress, WooCommerce, EasyOrder, Rekaz and custom code.">
@@ -58,8 +61,8 @@ export default function Story() {
         <Chapter title="Vibe coding" note="The talk: “Vibe Coding and Claude Code, from an idea to a working site”.">
           <p>
             Now I also build with AI as a working partner. Claude Code takes an idea to a working site quickly;
-            Git and a real review step keep it from turning into a mess. I gave a talk about exactly that at
-            Moharb.
+            Git and a real review step keep it from turning into a mess. I gave an internal talk about exactly
+            that at Moharb Marketing Agency.
           </p>
         </Chapter>
       </Container>

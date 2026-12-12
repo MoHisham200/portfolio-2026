@@ -2,7 +2,6 @@ import Img from "@/components/media/Img";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import CopyEmail from "@/components/ui/CopyEmail";
-import CairoClock from "@/components/layout/CairoClock";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import { Copy } from "@/components/icons/ui";
 import { site, socials } from "@/lib/site";
@@ -41,9 +40,7 @@ export default function Intro() {
               <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
               Available for projects
             </li>
-            <li>
-              <CairoClock className="text-text" /> in Cairo
-            </li>
+            <li>Egypt, working remote</li>
             <li>Replies within 24h</li>
           </ul>
         </div>

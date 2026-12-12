@@ -1,5 +1,5 @@
 import Img from "@/components/media/Img";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import TransitionLink from "@/components/transition/TransitionLink";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
 import { ArrowRight } from "@/components/icons/ui";
@@ -9,25 +9,22 @@ export type BoardEntry = {
   id: string;
   label: string;
   brand: BrandName;
-  count: number;
-  countLabel: string;
   does: string;
   shots: { src: string; alt: string }[];
-  /** How many of this platform are in the Work selection. */
-  shown: number;
+  /** Whether the Work selection has projects on this platform. */
+  hasProjects: boolean;
 };
 
 /**
- * Every platform with its delivered total. The bar behind each name is that
- * total against the largest one. Pointing at a row (or tapping it) fills the
- * panel; the row and the panel both lead to that platform on /work.
+ * Every platform I deliver on. Pointing at a row (or tapping it) fills the panel;
+ * the row and the panel both lead to that platform on /work. No per-platform
+ * figures: the only number on the site is the overall total.
  */
 export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
   const [id, setId] = useState(entries[0].id);
   const panel = useRef<HTMLDivElement>(null);
   const near = useNear(panel, 300);
   const current = entries.find((e) => e.id === id) ?? entries[0];
-  const most = Math.max(...entries.map((e) => e.count));
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
@@ -38,7 +35,6 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
               href={`/work?platform=${e.id}`}
               className="board__row group"
               data-on={e.id === id ? "" : undefined}
-              style={{ "--share": e.count / most } as CSSProperties}
               onPointerEnter={(ev) => ev.pointerType === "mouse" && setId(e.id)}
               onFocus={() => setId(e.id)}
               onClick={(ev) => {
@@ -47,11 +43,9 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
                 ev.preventDefault();
                 setId(e.id);
               }}
-              aria-label={`${e.label}: ${e.countLabel} delivered`}
             >
               <BrandIcon name={e.brand} className="size-6" />
               <span className="board__name">{e.label}</span>
-              <span className="board__count">{e.countLabel}</span>
             </TransitionLink>
           </li>
         ))}
@@ -60,8 +54,8 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
       <div ref={panel} className="board__panel lg:col-span-7" aria-live="polite">
         <div key={current.id} className="board__in flex h-full flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <p className="font-display text-[clamp(3.5rem,2rem+6vw,7rem)] leading-[0.85] font-bold tracking-[-0.03em] tabular-nums [font-variation-settings:'opsz'_96]">
-              {current.countLabel}
+            <p className="font-display text-[clamp(2.5rem,1.5rem+4vw,5rem)] leading-[0.9] font-bold tracking-[-0.03em] [font-variation-settings:'opsz'_96]">
+              {current.label}
             </p>
             <p className="max-w-[30ch] text-lg text-muted">{current.does}</p>
           </div>
@@ -82,7 +76,7 @@ export default function PlatformBoard({ entries }: { entries: BoardEntry[] }) {
 
           <TransitionLink href={`/work?platform=${current.id}`} className="group mt-auto inline-flex min-h-11 w-fit items-center gap-2 font-medium">
             <span className="link-draw">
-              {current.shown > 0 ? `See ${current.shown} ${current.label} ${current.shown === 1 ? "project" : "projects"}` : `${current.label} on the work page`}
+              {current.hasProjects ? `See ${current.label} projects` : `${current.label} on the work page`}
             </span>
             <ArrowRight className="size-4 text-accent" />
           </TransitionLink>

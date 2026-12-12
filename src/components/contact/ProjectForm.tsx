@@ -24,15 +24,11 @@ const platforms: { label: string; brand?: BrandName }[] = [
   { label: "Not sure yet" },
 ];
 
-// TODO(Mohamed): these brackets and the currency are placeholders. Set your real ranges.
-const budgets = ["Under $300", "$300 to $800", "$800 to $2,000", "Over $2,000", "Not sure yet"];
-
 const timelines = ["As soon as possible", "Within a month", "In 1 to 3 months", "Flexible"];
 
 type Values = {
   type: string;
   platform: string;
-  budget: string;
   timeline: string;
   message: string;
   name: string;
@@ -42,7 +38,7 @@ type Key = keyof Values;
 type Errors = Partial<Record<Key, string>>;
 type Channel = "whatsapp" | "email";
 
-const empty: Values = { type: "", platform: "", budget: "", timeline: "", message: "", name: "", email: "" };
+const empty: Values = { type: "", platform: "", timeline: "", message: "", name: "", email: "" };
 /** Long links get cut off by some apps, so the message is capped. */
 const MAX = 1000;
 
@@ -61,7 +57,6 @@ function compose(v: Values) {
   const facts = [
     ["Project", v.type],
     ["Platform", v.platform],
-    ["Budget", v.budget],
     ["Timeline", v.timeline],
   ].flatMap(([k, value]) => (value ? [`${k}: ${value}`] : []));
   return [
@@ -138,7 +133,7 @@ export default function ProjectForm() {
   });
 
   const chips = (
-    k: "type" | "platform" | "budget" | "timeline",
+    k: "type" | "platform" | "timeline",
     legend: string,
     options: { label: string; brand?: BrandName }[],
   ) => (
@@ -233,7 +228,6 @@ export default function ProjectForm() {
               </h2>
               {chips("type", "Project type", plain(types))}
               {chips("platform", "Platform", platforms)}
-              {chips("budget", "Budget range", plain(budgets))}
               {chips("timeline", "Timeline", plain(timelines))}
 
               <div className="flex flex-col gap-2">

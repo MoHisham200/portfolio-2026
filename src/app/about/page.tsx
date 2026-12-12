@@ -1,5 +1,4 @@
 import Opening from "@/components/about/Opening";
-import Numbers from "@/components/about/Numbers";
 import Story from "@/components/about/Story";
 import Experience from "@/components/about/Experience";
 import Teaching from "@/components/about/Teaching";
@@ -21,7 +20,6 @@ export default function AboutPage() {
   return (
     <>
       <Opening />
-      <Numbers />
       <Story />
       <Stack>
         <StackUnder>

@@ -11,7 +11,8 @@ import { copyFile, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadEnv } from "vite";
 import projectsFile from "../data/projects.json" with { type: "json" };
-import { nav, site } from "../src/lib/site.ts";
+import { nav } from "../src/lib/site.ts";
+import { manifestJson } from "../src/lib/manifest.ts";
 
 const OUT = path.join("build", "client");
 const env = loadEnv("production", process.cwd(), "VITE_");
@@ -42,20 +43,9 @@ Host: ${SITE_URL}
 Sitemap: ${url("/sitemap.xml")}
 `;
 
-const manifest = {
-  name: `${site.name} — ${site.role}`,
-  short_name: "MH",
-  description: site.description,
-  start_url: "/",
-  display: "standalone",
-  background_color: "#0B0C0B",
-  theme_color: "#0B0C0B",
-  icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml" }],
-};
-
 await writeFile(path.join(OUT, "sitemap.xml"), sitemap);
 await writeFile(path.join(OUT, "robots.txt"), robots);
-await writeFile(path.join(OUT, "manifest.webmanifest"), `${JSON.stringify(manifest)}\n`);
+await writeFile(path.join(OUT, "manifest.webmanifest"), manifestJson());
 
 // Report: every prerendered page, so a missing route is obvious in the build log.
 async function pages(dir: string): Promise<string[]> {

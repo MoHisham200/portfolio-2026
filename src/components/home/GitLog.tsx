@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
 import { useMotion } from "@/lib/motion";
 
@@ -37,21 +37,54 @@ function Graph({ kind }: { kind: Commit["graph"] }) {
   );
 }
 
-/** How a project runs, drawn as `git log --graph`. The lines draw with the scroll. */
+/**
+ * How a project runs, drawn as `git log --graph`. One lime line runs down the main
+ * lane from the first commit's dot to the last one (HEAD) and draws with the scroll.
+ * Its top and length are measured from the dots themselves, again whenever the list
+ * changes size (viewport, wrapping, the web fonts arriving), so it always ends on HEAD.
+ */
 export default function GitLog() {
   const root = useRef<HTMLElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  useLayoutEffect(() => {
+    const ol = list.current;
+    if (!ol) return;
+    const measure = () => {
+      const dots = ol.querySelectorAll<HTMLElement>(".log__dot");
+      if (dots.length < 2) return;
+      const top = ol.getBoundingClientRect().top;
+      const center = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return r.top + r.height / 2 - top;
+      };
+      const first = center(dots[0]);
+      ol.style.setProperty("--log-top", `${first}px`);
+      ol.style.setProperty("--log-len", `${center(dots[dots.length - 1]) - first}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(ol);
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, []);
 
   useMotion(
-    ({ gsap }) => {
+    ({ gsap, ScrollTrigger }) => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".log__row", root.current).forEach((row) => {
-          gsap.fromTo(
-            row.querySelector(".log__graph"),
-            { clipPath: "inset(0% 0% 100% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: row, start: "clamp(top 80%)", end: "clamp(bottom 80%)", scrub: true } },
-          );
-        });
+        gsap.fromTo(
+          ".log__progress",
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            // clamp(): the end is always reachable, even with the log near the page end.
+            scrollTrigger: { trigger: ".log__progress", start: "clamp(top 75%)", end: "clamp(bottom 75%)", scrub: true },
+          },
+        );
+        // Line heights change when the web fonts swap in: re-measure the trigger.
+        document.fonts?.ready.then(() => ScrollTrigger.refresh());
       });
       return () => mm.revert();
     },
@@ -71,7 +104,8 @@ export default function GitLog() {
           <p className="border-b border-line px-4 py-3 font-mono text-sm text-muted">
             <span className="text-accent">$</span> git log --graph --reverse
           </p>
-          <ol className="px-4 py-2">
+          <ol ref={list} className="relative px-4 py-2">
+            <span aria-hidden="true" className="log__progress" />
             {commits.map((c) => (
               <li key={c.hash} className="log__row">
                 <Graph kind={c.graph} />

@@ -3,7 +3,8 @@ import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
 import Container from "@/components/ui/Container";
 import { scrollToTarget } from "@/lib/lenis";
 import { getMotion, onMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
-import { formatCount, totals, type DeliveryId } from "@/lib/stats";
+import { totals } from "@/lib/stats";
+import type { DeliveryId } from "@/lib/platforms";
 import type { PlatformGroup } from "@/lib/work";
 import type { CardData } from "@/lib/work-card";
 import PlatformMark from "./PlatformMark";
@@ -109,7 +110,6 @@ export default function WorkIndex({ cards, groups }: Props) {
     .map((group) => ({ group, cards: cards.filter((c) => c.platform === group.id) }))
     .filter((s) => s.cards.length > 0);
   const current = groups.find((g) => g.id === platform);
-  const largest = Math.max(...groups.map((g) => g.delivered));
 
   const go = (next: { platform?: DeliveryId | null; view?: View }) => {
     const p = next.platform !== undefined ? next.platform : platform;
@@ -136,8 +136,8 @@ export default function WorkIndex({ cards, groups }: Props) {
   };
 
   const chips = [
-    { id: null, label: "All", total: totals.sitesLabel, share: 1 },
-    ...groups.map((g) => ({ id: g.id, label: g.label, total: formatCount(g.delivered), share: g.delivered / largest })),
+    { id: null, label: "All" },
+    ...groups.map((g) => ({ id: g.id, label: g.label })),
   ];
 
   let rendered = 0;
@@ -148,15 +148,15 @@ export default function WorkIndex({ cards, groups }: Props) {
         <header className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
           <h1 id="work-title" className="work-title md:col-span-8">
             <span className="text-accent tabular-nums">{totals.sitesLabel}</span> websites and stores{" "}
-            {totals.since ? `since ${totals.since}` : `in ${totals.yearsLabel} years`}
+            in {totals.yearsLabel} years
           </h1>
           <p className="max-w-[40ch] text-muted md:col-span-4">
-            {cards.length} selected, the rest are under NDA or retired. Each one links to its live site.
+            A selection: the rest are under NDA or retired. Each one links to its live site.
           </p>
         </header>
 
         <div ref={toolbar} className="work-toolbar mt-8 md:mt-12">
-          <div role="group" aria-label="Filter by platform, with sites delivered" className="work-chips no-scrollbar">
+          <div role="group" aria-label="Filter by platform" className="work-chips no-scrollbar">
             {chips.map((c) => (
               <button
                 key={c.id ?? "all"}
@@ -168,10 +168,6 @@ export default function WorkIndex({ cards, groups }: Props) {
                 <span className="flex items-center gap-2">
                   {c.id && <PlatformMark name={c.label} />}
                   <span className="text-sm font-medium whitespace-nowrap">{c.label}</span>
-                </span>
-                <span className="work-chip__count">{c.total}</span>
-                <span aria-hidden="true" className="work-chip__share">
-                  <span style={{ transform: `scaleX(${Math.max(0.04, c.share)})` }} />
                 </span>
               </button>
             ))}
@@ -195,8 +191,8 @@ export default function WorkIndex({ cards, groups }: Props) {
               {needle
                 ? `${count} ${count === 1 ? "match" : "matches"} for “${query.trim()}”`
                 : current
-                  ? `${current.label}: ${current.shown} shown, ${formatCount(current.delivered)} delivered`
-                  : `Showing all ${cards.length} selected`}
+                  ? `Showing ${current.label}`
+                  : "Showing the whole selection"}
             </p>
             <div role="group" aria-label="View" className="work-view">
               {(["gallery", "index"] as const).map((v) => (
@@ -213,7 +209,7 @@ export default function WorkIndex({ cards, groups }: Props) {
             <div className="flex flex-col items-start gap-4 border-y border-line py-12">
               <p className="max-w-[48ch] text-lg">
                 {current && current.shown === 0
-                  ? `${formatCount(current.delivered)} delivered on ${current.label}, none in this selection.`
+                  ? `None of my ${current.label} work is in this selection yet.`
                   : `No project in this selection is called “${query.trim()}”${current ? ` on ${current.label}` : ""}.`}
               </p>
               <div className="flex flex-wrap gap-x-6">
@@ -225,7 +221,7 @@ export default function WorkIndex({ cards, groups }: Props) {
                     go({ platform: null });
                   }}
                 >
-                  Show all {cards.length}
+                  Show all projects
                 </button>
                 {platform === "custom" && (
                   <a href="#custom-code" className="link-draw inline-flex min-h-11 items-center text-sm text-muted">
@@ -256,9 +252,6 @@ export default function WorkIndex({ cards, groups }: Props) {
                         {group.label}
                       </h2>
                       <p className={`max-w-[52ch] text-muted ${solo ? "" : "md:col-span-5"}`}>{group.intro}</p>
-                      <p className={`font-mono text-xs text-subtle tabular-nums ${solo ? "" : "md:col-span-3 md:text-right"}`}>
-                        {list.length} shown, {formatCount(group.delivered)} delivered
-                      </p>
                     </div>
                     <ul
                       className={

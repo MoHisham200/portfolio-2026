@@ -119,6 +119,27 @@ html[data-vt="swipe"]::view-transition-new(root) {
   }
 }
 
+/* ---------- fade: reduced motion, a short crossfade and no movement ----------
+ * Declared after the others so it wins, and with explicit durations because the
+ * reduced-motion reset in base.css does not reach the view-transition pseudos. */
+html[data-vt="fade"]::view-transition-old(root) {
+  animation: vt-fade-out 0.22s var(--ease-out) both;
+}
+html[data-vt="fade"]::view-transition-new(root) {
+  box-shadow: none;
+  animation: vt-fade-in 0.28s var(--ease-out) 0.06s both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- In-page anchors: a short highlight where you land ---------- */
 [id] {
   scroll-margin-top: calc(var(--header-h) + 1rem);

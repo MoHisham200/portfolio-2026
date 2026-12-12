@@ -120,8 +120,8 @@ Principles:
 - **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer words and the wave scene.
 - **Reduced motion:**
   - No Lenis, so scrolling is native.
-  - No intro, no custom cursor, no magnetic pull, tilt, zoom or scramble.
-  - Navigation is instant.
+  - Reduced, never removed: the short intro (the panel fades, nothing moves) and a short crossfade between pages (`fade`, 0.22s out / 0.28s in).
+  - No custom cursor, no magnetic pull, tilt, zoom or scramble.
   - Text reveals are skipped and the text is shown.
   - Each background scene is drawn once and stays still.
   - CSS transitions collapse to about 0ms.
@@ -172,7 +172,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas st
 - **Active page:** a lime rule that slides to the current link (measured, then moved with a transform).
 - **Scrolling:** it steps away on a fast scroll down (over 0.9px/ms) and returns on any scroll up, near the top, or on keyboard focus.
 - **Availability:** a still dot with its words, from 1360px wide. A dot alone says nothing, so below that width both are left out.
-- **Mobile menu:** full screen with large staggered links and their paths, "Start a project", "Find a project", social marks, email and the Cairo clock. No blur. The burger folds into a cross. Focus is trapped, `main` and the footer are inert, Esc closes and focus returns to the button.
+- **Mobile menu:** full screen with large staggered links and their paths, "Start a project", "Find a project", social marks, email and "Egypt, working remote". No clock. No blur. The burger folds into a cross. Focus is trapped, `main` and the footer are inert, Esc closes and focus returns to the button.
 
 ### Command palette
 
@@ -181,7 +181,7 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 ### Footer
 
 - **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /about and /contact, which end on their own action.
-- **Columns:** Pages; Work by platform with brand marks and real counts (each opens Work filtered to it); Contact (copy email, social marks); Cairo time and the reply window.
+- **Columns:** Pages; "2,000+ websites" with each platform's brand mark (each opens Work filtered to it, no per-platform counts); Contact (copy email, social marks); where (Egypt, remote) and the reply window. No clock.
 - **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
 - **Last line:** copyright, "built with React Router · GSAP · Lenis" with a link to the source, and back to top.
 
@@ -198,12 +198,18 @@ The View Transitions API around `router.push` (`TransitionProvider.tsx`, `styles
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
 - **Why the browser API, not GSAP Flip or React `<ViewTransition>`:** the old page is held as a picture while React Router renders the new route, so nothing is duplicated in the DOM, and the picture is the size of the screen.
-- **Never animated:** back/forward (it restores the scroll position), reduced motion, and browsers without the API.
+- **Reduced motion:** every kind becomes `fade`, a short crossfade with no movement.
+- **Never animated:** back/forward (it restores the scroll position) and browsers without the API.
 - **Failsafe:** a route that takes over 3s skips the animation.
 
 ### Intro loader
 
-Plays on the first visit in a browser session: the logo draws itself, a lime line fills, and the panel lifts away. It is in the server HTML, so the page never flashes underneath it. An inline head script skips it on repeat visits, under reduced motion and on lite devices (`html[data-lite]`). A CSS failsafe hides it after 4s if JavaScript never runs.
+Two versions, chosen by an inline head script (`html[data-intro]`), and in the server HTML so the page never flashes underneath it:
+
+- `play`: the first desktop visit in a browser session. The logo draws itself, a lime line fills, the panel lifts away (GSAP).
+- `short`: repeat visits, lite devices (`html[data-lite]`) and reduced motion. CSS only, about 0.75s: the line fills, the logo holds a beat, the panel fades. Under reduced motion the line is simply full and only the fade remains.
+
+Lite means a coarse pointer, a viewport under 768px, Save-Data or a 2G connection. Not "3g": Chrome's `effectiveType` is an RTT estimate and reports "3g" on ordinary desktop broadband. Completion is flagged with `html[data-intro-done]`, so `data-intro` keeps the mode while the panel is still fading. A CSS failsafe hides the loader after 4s if JavaScript never runs.
 
 ### Cursor
 
@@ -264,7 +270,7 @@ Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer
 - **Labels:** always visible above the field. Optional groups say so in mono on the right.
 - **Validation:** on blur, then live once a field has been touched, and on submit. Each error sits under its own field and says how to fix it. On submit, focus moves to the first invalid field.
 - **Contact delivery:** there is no backend. A valid form hands a composed message to WhatsApp (wa.me) or to the visitor's email app (mailto). The page says this before and after, shows exactly what was handed over, and never claims the message was sent.
-- **Fields on Contact:** project type (required), platform, budget range, timeline (optional), message and name (required), email (optional).
+- **Fields on Contact:** project type (required), platform, timeline (optional). No budget field: the site names no prices or budgets, message and name (required), email (optional).
 
 ## 13. Performance rules
 
@@ -306,8 +312,8 @@ These were run at 375, 768 and 1440 on a production build:
 ## 16. Work (`/work`, `/work/[slug]`)
 
 - **Data:** `src/lib/work.ts` is the only reader of `data/` for the UI (server side). Cards and rows get the slim `CardData` from `src/lib/work-card.ts`. The order inside a platform is `ORDER`; Home picks are `PICKS` in `home/SelectedWork.tsx`.
-- **Header:** the delivered total and the sentence that the projects below are a selected sample. `totals.since` in `src/lib/stats.ts` switches "in 5+ years" to "since 20XX" once the year is set.
-- **Filter bar:** the delivery split from `stats.ts` as chips (logo, delivered count, share bar). All platforms are listed; one with nothing in the selection says so. WooCommerce is part of WordPress.
+- **Header:** "2,000+ websites and stores in 5+ years" and the sentence that the projects below are a selection.
+- **Filter bar:** every platform from `src/lib/platforms.ts` as a chip (logo and name, no counts). One with nothing in the selection says so. WooCommerce is part of WordPress.
 - **URL:** `?platform=` and `?view=index` are the state (links, back and reload keep it). The footer and Home link to `?platform=`. `#salla`, `#zid` … are the section anchors.
 - **Views:** Gallery (one section per platform with entries, two large cards a row) and Index (a dense table, same groups). Search matches English, Arabic and host names, ignoring accents, hamza and ta marbuta.
 - **Filter motion:** GSAP Flip on platform changes only, with `absolute: false, scale: true`. Typing in the search does not animate, and neither does reduced motion.
@@ -333,13 +339,13 @@ Nine sections, each with its own grid, density and scene.
 | 8 | Portfolio sites | Uneven pair of devices and the offer | none |
 | 9 | Closing call | Footer statement: start a project, WhatsApp, email | footer |
 
-- **Numbers:** delivered totals live only in `src/lib/stats.ts` (Home, Work, About, footer). Selection counts come from the project data and are always worded as a selection.
+- **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Code samples:** `src/lib/snippets.ts`, highlighted at build time by `src/lib/highlight.ts` (no library). A line ending `@@part` is linked to the preview element with that `data-part`. Preview data is labelled as sample data.
 - **Heavy pictures:** rail and board images mount through `useNear`, because native lazy loading started them during the first paint. Mobile Lighthouse performance: 81 (median of 5), CLS 0.
 
 ## 18. About and Contact
 
-- **About is a long read.** Opening spread (full-height portrait, name), the delivery split as a table with bars, story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` and `grid-calm`, no pointer reaction.
+- **About is a long read.** Opening spread (full-height portrait, name), story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` and `grid-calm`, no pointer reaction.
 - **Contact is a tool.** A compact head (`field`, pointer) with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
 - **Closing statement:** left off both pages, which end on their own action.
 - **Contact photo:** cropped in from a 576px source and drawn at 245px at most.

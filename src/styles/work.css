@@ -185,30 +185,6 @@
     color: var(--text);
     background: var(--surface-3);
   }
-  .work-chip__count {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-subtle);
-  }
-  .work-chip[aria-pressed="true"] .work-chip__count {
-    color: var(--accent);
-  }
-  /* Each platform's size beside the largest: the split, readable at a glance. */
-  .work-chip__share {
-    display: block;
-    height: 2px;
-    background: var(--line);
-  }
-  .work-chip__share > span {
-    display: block;
-    height: 100%;
-    background: var(--text-subtle);
-    transform-origin: 0 50%;
-  }
-  .work-chip[aria-pressed="true"] .work-chip__share > span {
-    background: var(--accent);
-  }
   .work-search {
     width: 100%;
     min-height: 2.75rem;

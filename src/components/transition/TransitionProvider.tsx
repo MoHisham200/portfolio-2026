@@ -9,8 +9,9 @@ import { setCovering } from "@/lib/page-events";
  * - back: the reverse, when going up a level.
  * - morph: lift, and the marked image travels into the new page.
  * - swipe: project to next project, sideways.
+ * - fade: reduced motion. A short crossfade, nothing moves.
  */
-export type TransitionKind = "lift" | "back" | "morph" | "swipe";
+export type TransitionKind = "lift" | "back" | "morph" | "swipe" | "fade";
 
 type Options = { kind?: TransitionKind; shared?: Element | null };
 
@@ -43,8 +44,9 @@ export function jumpTo(hash: string): boolean {
 /**
  * Route transitions on the View Transitions API: the browser holds a picture of
  * the old page while the router renders the new one, and CSS (transitions.css)
- * moves the two. Without browser support, or under reduced motion, navigation is
- * instant. Back/forward never animates and returns to the remembered scroll.
+ * moves the two. Under reduced motion every kind becomes a short crossfade (no
+ * movement). Without browser support navigation is instant. Back/forward never
+ * animates and returns to the remembered scroll.
  */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
   const routerNavigate = useNavigate();
@@ -113,7 +115,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       if (busy.current) return;
 
       destination.current = target.hash;
-      if (prefersReducedMotion() || !document.startViewTransition) {
+      if (!document.startViewTransition) {
         void routerNavigate(href);
         return;
       }
@@ -121,9 +123,12 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       busy.current = true;
       setCovering(true);
       const html = document.documentElement;
-      const resolved = kind ?? (depth(target.pathname) < depth(window.location.pathname) ? "back" : "lift");
+      const reduced = prefersReducedMotion();
+      const resolved: TransitionKind = reduced
+        ? "fade"
+        : (kind ?? (depth(target.pathname) < depth(window.location.pathname) ? "back" : "lift"));
       html.dataset.vt = resolved;
-      shared?.setAttribute("data-shared-source", "");
+      if (!reduced) shared?.setAttribute("data-shared-source", "");
 
       const transition = document.startViewTransition(
         () =>

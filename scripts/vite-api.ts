@@ -12,6 +12,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { Readable } from "node:stream";
 import type { Plugin, ViteDevServer } from "vite";
+import { manifestJson } from "../src/lib/manifest.ts";
 
 type Handler = (request: Request) => Response | Promise<Response>;
 
@@ -109,6 +110,20 @@ export function previewNotFound(): Plugin {
         res.statusCode = 404;
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         res.end(readFileSync(path.join(out, "404.html")));
+      });
+    },
+  };
+}
+
+/** `npm run dev` serves the manifest postbuild writes, so the dev console stays clean. */
+export function devManifest(): Plugin {
+  return {
+    name: "mh:dev-manifest",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/manifest.webmanifest", (_req, res) => {
+        res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+        res.end(manifestJson());
       });
     },
   };

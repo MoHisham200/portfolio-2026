@@ -9,7 +9,6 @@ export const site = {
   email: "mohisham260@gmail.com",
   phone: "+20 109 142 6346",
   whatsapp: "https://wa.me/201091426346",
-  timeZone: "Africa/Cairo",
   ogImage: "/images/me/og.jpg",
 } as const;
 

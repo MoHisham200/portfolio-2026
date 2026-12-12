@@ -2,8 +2,8 @@ import Container from "@/components/ui/Container";
 
 /*
  * TODO(Mohamed): every answer below is a generic draft written for you to review.
- * Check in particular: the delivery times, the support window and the payment terms
- * and methods.
+ * Check in particular: the delivery times and the support window. No prices, budgets
+ * or payment terms anywhere on the site, by decision.
  */
 const faq = [
   {
@@ -21,10 +21,6 @@ const faq = [
   {
     q: "What happens after launch?",
     a: "You get a short hand-over so you can add products and edit pages yourself. Faults in what I built are fixed during an agreed period after launch, and ongoing changes can be arranged separately.",
-  },
-  {
-    q: "How does payment work?",
-    a: "The price and the scope are agreed in writing first. Usually part is paid before work starts and the rest on delivery. The method is agreed with you, depending on where you are.",
   },
 ];
 

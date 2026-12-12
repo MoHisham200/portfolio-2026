@@ -2,7 +2,6 @@ import BrandIcon from "@/components/icons/BrandIcon";
 import { External } from "@/components/icons/ui";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import { delivery, formatCount } from "@/lib/stats";
 import { services } from "@/lib/work";
 import DeviceStage from "./DeviceStage";
 
@@ -31,10 +30,7 @@ export default function CustomCode() {
           <h2 id="custom-title" className="text-4xl md:col-span-7">
             {entry.title}
           </h2>
-          <div className="flex flex-col gap-3 md:col-span-5">
-            <p className="max-w-[44ch] text-muted">{entry.summary}</p>
-            <p className="font-mono text-xs text-subtle tabular-nums">{formatCount(delivery("custom").count)} delivered</p>
-          </div>
+          <p className="max-w-[44ch] text-muted md:col-span-5">{entry.summary}</p>
         </div>
 
         <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12 lg:gap-6">

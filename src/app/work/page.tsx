@@ -9,12 +9,12 @@ import { toCard } from "@/lib/work-card";
 export const meta = () =>
   pageMeta({
   title: "Work",
-  description: `${totals.sitesLabel} websites and stores delivered by Mohamed Hisham. ${projects.length} selected ones on Salla, Zid, Shopify and WordPress, each shown in its own colours.`,
+  description: `${totals.sitesLabel} websites and stores delivered by Mohamed Hisham. A selection on Salla, Zid, Shopify and WordPress, each shown in its own colours.`,
   path: "/work",
 });
 
 /**
- * Work: the most important page. The delivery split filters a selected sample,
+ * Work: the most important page. The platform filter narrows a selected sample,
  * shown as a gallery or a dense index; portfolio sites and custom code follow.
  */
 export default function WorkPage() {

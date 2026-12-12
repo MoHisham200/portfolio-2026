@@ -1,7 +1,7 @@
 /*
- * Builds the site's photographs from the originals in raw/ (read only): full
- * colour, the red studio curtain graded to a deep wine. Run scripts/cutout.mts
- * first (the matte tells person from background).
+ * Builds the site's photographs from the originals in raw/ (read only), in full
+ * colour. "mask" shots grade the background found by scripts/cutout.mts (run it
+ * first); "natural" shots lift the shadows and denoise lightly, nothing else.
  *
  *   npm run photos
  */
@@ -60,6 +60,74 @@ const despill = (r: number, g: number) => (r > g * 1.75 ? g * 1.75 + (r - g * 1.
 /** The studio shots are underexposed: lift the midtones without touching black or white. */
 const lift = (v: number) => 255 * Math.pow(v / 255, 0.9);
 
+/** Separable box blur of one channel plane (w*h floats), radius r. */
+function boxBlur(src: Float32Array, w: number, h: number, r: number) {
+  const tmp = new Float32Array(src.length);
+  const out = new Float32Array(src.length);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let sum = 0;
+      let n = 0;
+      for (let k = -r; k <= r; k++) {
+        const xx = x + k;
+        if (xx >= 0 && xx < w) {
+          sum += src[y * w + xx];
+          n++;
+        }
+      }
+      tmp[y * w + x] = sum / n;
+    }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let sum = 0;
+      let n = 0;
+      for (let k = -r; k <= r; k++) {
+        const yy = y + k;
+        if (yy >= 0 && yy < h) {
+          sum += tmp[yy * w + x];
+          n++;
+        }
+      }
+      out[y * w + x] = sum / n;
+    }
+  return out;
+}
+
+/**
+ * Night photos: lift the shadows on luma only (a gamma below 1, black stays black),
+ * keep the colour by scaling the chroma with the lift, and denoise lightly. Chroma
+ * noise (the coloured speckle) is smoothed hard; luma only a touch, so the face and
+ * the hair keep their detail.
+ */
+function gradeNight(data: Buffer, w: number, h: number, gamma: number) {
+  const n = w * h;
+  const Y = new Float32Array(n);
+  const Cb = new Float32Array(n);
+  const Cr = new Float32Array(n);
+  for (let p = 0; p < n; p++) {
+    const [r, g, b] = [data[p * 3], data[p * 3 + 1], data[p * 3 + 2]];
+    Y[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+    Cb[p] = b - Y[p];
+    Cr[p] = r - Y[p];
+  }
+  const cb = boxBlur(Cb, w, h, 2);
+  const cr = boxBlur(Cr, w, h, 2);
+  const soft = boxBlur(Y, w, h, 1);
+  const out = Buffer.alloc(n * 3);
+  for (let p = 0; p < n; p++) {
+    const y0 = Y[p] * 0.72 + soft[p] * 0.28;
+    const y1 = 255 * Math.pow(y0 / 255, gamma);
+    const gain = Math.min(1.6, Math.sqrt((y1 + 1) / (y0 + 1)));
+    const r = y1 + cr[p] * gain;
+    const b = y1 + cb[p] * gain;
+    const g = (y1 - 0.299 * r - 0.114 * b) / 0.587;
+    out[p * 3] = clamp(r);
+    out[p * 3 + 1] = clamp(g);
+    out[p * 3 + 2] = clamp(b);
+  }
+  return out;
+}
+
 await mkdir(OUT, { recursive: true });
 
 // A designed award graphic, not a photograph: resized only, never graded.
@@ -68,6 +136,18 @@ await sharp("raw/WhatsApp Image 2026-12-09 at 9.05.21 PM.jpeg").rotate().webp({ 
 for (const shot of shots) {
   const { data, info } = await rgb(rawPath(shot), shot);
   const { width: w, height: h } = info;
+  if (shot.grade === "natural") {
+    const graded = gradeNight(data, w, h, shot.lift ?? 0.85);
+    for (let y = 0; y < h; y++) {
+      const floor = smooth(0.78, 1, y / h) * 0.75; // melt the bottom edge into the page ground
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 3;
+        for (let k = 0; k < 3; k++) graded[i + k] = clamp(graded[i + k] + (GROUND[k] - graded[i + k]) * floor);
+      }
+    }
+    await save(NAME[shot.id], graded, w, h);
+    continue;
+  }
   const alpha = await alphaOf(shot, w, h);
 
   // Natural colour

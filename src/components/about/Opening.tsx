@@ -8,7 +8,6 @@ import { totals } from "@/lib/stats";
 const aboutMain = "/images/me/about-main.webp";
 
 const contents = [
-  { id: "numbers", label: "The numbers" },
   { id: "story", label: "Story" },
   { id: "experience", label: "Experience" },
   { id: "toolkit", label: "Skills" },
@@ -30,10 +29,10 @@ export default function Opening() {
           <Portrait
             hero
             src={aboutMain}
-            alt="Mohamed Hisham smiling, hands behind his back, in front of a dark curtain"
-            caption="Mohamed, in the studio"
+            alt="Mohamed Hisham in a black suit at an evening event, smiling, with purple-lit arches behind him"
+            caption="Mohamed, at an evening event"
             sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, calc(100vw - 2.5rem)"
-            position="50% 22%"
+            position="50% 20%"
             className="h-full w-full"
           />
         </div>

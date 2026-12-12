@@ -1,5 +1,5 @@
 import type { Project } from "@/types/project";
-import type { DeliveryId } from "@/lib/stats";
+import type { DeliveryId } from "@/lib/platforms";
 import { brandTint, COUNTRY_CODE, hostOf, platformId, platformLabel } from "./work";
 
 /** What a project card or index row needs: built on the server, small enough to send to the client. */

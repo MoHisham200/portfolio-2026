@@ -14,7 +14,7 @@ import { shots, rawPath } from "./lib/photo-shots.mts";
 const out = ".cache/cutouts";
 await mkdir(out, { recursive: true });
 
-for (const shot of shots) {
+for (const shot of shots.filter((s) => s.grade === "mask")) {
   const input = new Blob([await readFile(rawPath(shot))], { type: "image/jpeg" });
   const result = await removeBackground(input, { model: "medium", output: { format: "image/png" } });
   await writeFile(`${out}/${shot.id}.png`, Buffer.from(await result.arrayBuffer()));
