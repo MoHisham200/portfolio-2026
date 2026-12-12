@@ -371,7 +371,16 @@ Ten bands, each with its own grid, density and ground. Idea: the work orbits the
 
 ## 18. About and Contact
 
-- **About is a long read.** Opening spread (full-height portrait, name), story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` on the opening and closing, `grid-calm` on the toolkit; the story and experience are calm.
+- **About is a long read, every block designed.** In order:
+  1. Opening: a portrait sized to the fold (4 of 12 columns, hover zoom and caption), the name, the role line, a short intro. Scene `blueprint`.
+  2. `WorkLoop`: real stores on an endless drift. Drag throws it with velocity; hover slows it; a card lifts and takes its brand colour on its edge; every card opens the live site. Reduced motion: no drift, drag still works.
+  3. `Chapters`: the story. On wide screens the left column stays and shows the current chapter set big, rolling to the next as the text scrolls; each chapter carries a small picture (code, fanned store screenshots). Phones: inline labels.
+  4. `Mosaic`: "2,000+" drawn on a canvas out of tiny real screenshots (one sprite sheet from `scripts/mosaic-atlas.mts`, run by `npm run images`), assembling left to right with the scroll; a fine pointer lifts the tiles. Reduced motion: assembled. No scripts: the figure in type.
+  5. Experience: role cards (wordmark tile, roles, dates, first bullet); hover or focus opens the rest and the platforms; touch shows everything.
+  6. Talk (slides over experience): a 21:9 crop of the closing slide with the title over it, the talk's flow as four steps that light in order, and the Top Achiever announcement in a framed card that opens full size.
+  7. `Toolkit`: three rings of marks (platforms, front-end, tools and AI) that drift and turn with the scroll; pointing at a mark slows them and the centre names it and says what it is for. Phones: cards to swipe. Scene `grid-calm`.
+  8. Education, how I work, the action. Scene `blueprint`.
+- **No numbers per platform and no pull quote** on About.
 - **Contact is a tool.** A compact, calm head with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
 - **Closing statement:** left off both pages, which end on their own action.
 - **Contact photo:** cropped in from a 576px source and drawn at 245px at most.

@@ -1,5 +1,7 @@
 import Opening from "@/components/about/Opening";
-import Story from "@/components/about/Story";
+import WorkLoop from "@/components/about/WorkLoop";
+import Chapters from "@/components/about/Chapters";
+import Mosaic from "@/components/about/Mosaic";
 import Experience from "@/components/about/Experience";
 import Teaching from "@/components/about/Teaching";
 import Toolkit from "@/components/about/Toolkit";
@@ -15,12 +17,18 @@ export const meta = () =>
   path: "/about",
 });
 
-/** A long read. The one layering moment is the talk sliding over the career. */
+/**
+ * A long read: the opening, real stores drifting by, the story as chapters, the
+ * figure built from screenshots, the roles, the talk sliding over them, the
+ * skills as rings, and how I work.
+ */
 export default function AboutPage() {
   return (
     <>
       <Opening />
-      <Story />
+      <WorkLoop />
+      <Chapters />
+      <Mosaic />
       <Stack>
         <StackUnder>
           <Experience />

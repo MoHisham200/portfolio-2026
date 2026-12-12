@@ -3,7 +3,6 @@ import SplitReveal from "@/components/ui/SplitReveal";
 import Portrait from "@/components/media/Portrait";
 import HeroIntro from "@/components/home/HeroIntro";
 import { site } from "@/lib/site";
-import { totals } from "@/lib/stats";
 
 const aboutMain = "/images/me/about-main.webp";
 
@@ -14,52 +13,52 @@ const contents = [
   { id: "how", label: "How I work" },
 ];
 
-/** The opening spread: a full-height photograph on one page, the name on the other. */
+/**
+ * The opening: a photograph sized to the screen (never taller than the fold), the
+ * name, the role and a short intro beside it. Hover the photo: it zooms a little
+ * and its caption rises.
+ */
 export default function Opening() {
   return (
     <section data-scene="blueprint" aria-labelledby="about-title" className="pt-24 pb-(--section-y) md:pt-28">
-      <Container className="about-spread">
-        <div className="about-spread__name">
-          <SplitReveal as="h1" className="about-name">
-            <span id="about-title">{site.name}</span>
-          </SplitReveal>
-        </div>
-
-        <div className="about-spread__photo">
+      <Container className="about-open">
+        <div className="about-open__photo">
           <Portrait
             hero
             src={aboutMain}
-            alt="Mohamed Hisham in a black suit at an evening event, smiling, with purple-lit arches behind him"
+            alt="Mohamed Hisham in a black suit at an evening event, smiling, with lit arches behind him"
             caption="Mohamed, at an evening event"
-            sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, calc(100vw - 2.5rem)"
-            position="50% 20%"
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 360px, calc(100vw - 2.5rem)"
+            position="50% 28%"
             className="h-full w-full"
           />
         </div>
 
-        <HeroIntro className="about-spread__text" delay={0.4}>
-          <p data-hero-item className="text-lg text-muted">
-            WordPress &amp; E-commerce / <span className="whitespace-nowrap">Front-end Developer</span>
-          </p>
-          <p data-hero-item className="max-w-[36ch] text-xl text-text">
-            I build online stores and the front-ends around them. I&apos;ve spent {totals.yearsLabel} years on
-            Salla, Zid, Shopify, WordPress and custom code, and I check every page on a phone first.
-          </p>
-          <p data-hero-item className="text-muted">
-            Based in Egypt, remote for KSA, Egypt and the Gulf.
-          </p>
-          <nav data-hero-item aria-label="On this page" className="border-t border-line pt-3">
-            <ul className="flex flex-wrap gap-x-6">
-              {contents.map((c) => (
-                <li key={c.id}>
-                  <a href={`#${c.id}`} className="flex min-h-11 items-center text-muted hover:text-text">
-                    <span className="link-draw">{c.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </HeroIntro>
+        <div className="about-open__text">
+          <SplitReveal as="h1" className="about-name">
+            <span id="about-title">{site.name}</span>
+          </SplitReveal>
+          <HeroIntro className="flex flex-col gap-6" delay={0.4}>
+            <p data-hero-item className="about-open__role">
+              WordPress &amp; E-commerce Developer <span className="text-subtle">/</span> Vibe coder
+            </p>
+            <p data-hero-item className="max-w-[38ch] text-xl text-text">
+              From Egypt, I build online stores and company sites for brands across Saudi Arabia and the
+              Gulf, and I check every page on a phone first.
+            </p>
+            <nav data-hero-item aria-label="On this page" className="border-t border-line pt-3">
+              <ul className="flex flex-wrap gap-x-6">
+                {contents.map((c) => (
+                  <li key={c.id}>
+                    <a href={`#${c.id}`} className="flex min-h-11 items-center text-muted hover:text-text">
+                      <span className="link-draw">{c.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </HeroIntro>
+        </div>
       </Container>
     </section>
   );
