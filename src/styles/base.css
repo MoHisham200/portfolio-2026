@@ -22,6 +22,12 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* A guard, not a layout tool: `clip` (unlike `hidden`) keeps sticky working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   h1,
   h2,
   h3,
@@ -100,85 +106,10 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-.lenis.lenis-stopped {
+/* Not during a view transition: the scroll jump there stops and starts Lenis, and
+ * WebKit crashes if the root's overflow changes while the transition holds it. */
+.lenis.lenis-stopped:not([data-vt]) {
   overflow: clip;
-}
-
-/* ---------- Liquid glass ----------
- * Layers: tinted translucent fill + backdrop blur/saturate (the "liquid"),
- * a 1px inner rim that is brighter at the top (light hitting the edge),
- * and a soft specular that follows the pointer (--mx/--my set by GlassPanel).
- */
-.glass {
-  position: relative;
-  isolation: isolate;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 0 0 1px var(--glass-border),
-    var(--shadow-md);
-}
-.glass::before {
-  /* rim: a gradient border, bright on top, fading down - reads as refraction on the edge */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.22),
-    rgb(255 255 255 / 0.04) 40%,
-    rgb(185 242 107 / 0.08) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: -1;
-}
-.glass::after {
-  /* specular: follows the pointer, off when the pointer is away */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, -40%),
-    var(--glass-shine),
-    transparent 70%
-  );
-  opacity: var(--shine, 0);
-  transition: opacity var(--dur-base) var(--ease-out-soft);
-  pointer-events: none;
-  z-index: -1;
-}
-.glass--strong {
-  background: var(--glass-bg-strong);
-}
-/* Flat glass: rim, tint and specular without the live blur. For large panels over
- * the animated field, where a backdrop-filter re-renders every frame for almost
- * no visible difference (the field under it is sparse dots). */
-.glass--flat {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgb(20 23 21 / 0.72);
-}
-
-/* A receding stack layer (see Stack.tsx) trades live blur for the dense fill. */
-[data-receding] .glass {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: var(--glass-bg-strong);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--glass-bg-strong);
-  }
 }
 
 /* ---------- Intro loader (first visit per session) ----------
@@ -249,6 +180,7 @@ html[data-js]:not([data-fonts]) .await-fonts {
   box-shadow: inset 0 0 0 1px var(--text-subtle);
 }
 .field:focus-visible {
+  transition: none; /* the ring appears at once */
   outline: none;
   background: var(--surface-3);
   box-shadow:
@@ -257,6 +189,12 @@ html[data-js]:not([data-fonts]) .await-fonts {
 }
 .field[aria-invalid="true"] {
   box-shadow: inset 0 0 0 1px var(--danger);
+}
+/* An invalid field still has to show that it holds the keyboard. */
+.field[aria-invalid="true"]:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--danger),
+    0 0 0 4px color-mix(in oklab, var(--danger) 32%, transparent);
 }
 select.field {
   appearance: none;

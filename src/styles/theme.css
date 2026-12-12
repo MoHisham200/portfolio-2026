@@ -65,5 +65,4 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo out - arrivals */
   --ease-out-soft: cubic-bezier(0.25, 1, 0.5, 1); /* quart out - hovers */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* sheets, crossings */
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45); /* exits only */
 }

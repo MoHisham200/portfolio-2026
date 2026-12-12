@@ -1,16 +1,16 @@
 /*
  * Header (components/layout/Header.tsx). At the top it is a full bar on a fade of
  * the page ground (no live blur). Past 120px it becomes a floating pill, and only
- * the pill uses backdrop-filter: a small area, so scrolling stays smooth.
+ * the pill uses backdrop-filter: a small area, so scrolling stays smooth. The new
+ * size is applied at once and the pill drops in with a transform and opacity, so
+ * no layout property is ever animated.
  */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: var(--z-header);
   view-transition-name: site-header;
-  transition:
-    transform var(--dur-slow) var(--ease-out),
-    padding var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 .site-header[data-hidden] {
   transform: translateY(-110%);
@@ -20,7 +20,7 @@
   position: absolute;
   inset: 0 0 -1.5rem;
   z-index: -1;
-  background: linear-gradient(rgb(11 12 11 / 0.92) 30%, rgb(11 12 11 / 0));
+  background: linear-gradient(color-mix(in srgb, var(--bg) 92%, transparent) 30%, transparent);
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-out-soft);
 }
@@ -35,12 +35,6 @@
   margin-inline: auto;
   padding-inline: var(--gutter);
   border-radius: 999px;
-  transition:
-    max-width var(--dur-slow) var(--ease-out),
-    height var(--dur-base) var(--ease-out),
-    padding var(--dur-base) var(--ease-out),
-    background-color var(--dur-base) var(--ease-out-soft),
-    box-shadow var(--dur-base) var(--ease-out-soft);
 }
 @media (min-width: 768px) {
   .header-shell {
@@ -65,6 +59,17 @@
     inset 0 1px 0 var(--glass-highlight),
     inset 0 0 0 1px var(--glass-border),
     var(--shadow-md);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header[data-compact] .header-shell {
+    animation: pill-in var(--dur-base) var(--ease-out);
+  }
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(1.02);
+  }
 }
 .site-header[data-menu]::before {
   opacity: 0;
@@ -139,7 +144,7 @@
 
 /* Command palette. No open animation: it is a keyboard tool. */
 .palette {
-  width: min(40rem, calc(100vw - 1.5rem));
+  width: min(40rem, calc(100% - 1.5rem));
   max-height: min(34rem, calc(100svh - 6rem));
   margin: 12svh auto 0;
   padding: 0;
@@ -157,11 +162,11 @@
   flex-direction: column;
 }
 .palette::backdrop {
-  background: rgb(11 12 11 / 0.72);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
 }
 .palette [role="option"][aria-selected="true"] {
   background: var(--surface-3);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .palette [role="option"][aria-selected="true"] .brand-icon {
   color: var(--brand-color);

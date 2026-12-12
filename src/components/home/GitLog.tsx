@@ -30,7 +30,7 @@ function Graph({ kind }: { kind: Commit["graph"] }) {
       <i className="log__main" />
       <i className="log__side" />
       {(kind === "fork" || kind === "merge") && (
-        <svg viewBox="0 0 28 32" className="log__curve">
+        <svg viewBox="0 0 28 32" className="log__curve" aria-hidden="true">
           <path d={kind === "fork" ? "M1 0C1 18 27 14 27 32" : "M27 0C27 18 1 14 1 32"} />
         </svg>
       )}

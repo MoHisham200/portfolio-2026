@@ -170,7 +170,7 @@
   opacity: 1;
 }
 .board__row[data-on] {
-  box-shadow: inset 2px 0 0 var(--accent);
+  border-bottom-color: var(--accent);
 }
 .board__row[data-on] .brand-icon {
   color: var(--brand-color);
@@ -456,6 +456,10 @@
 .bench__preview [data-part][data-lit] {
   outline-color: var(--accent);
 }
+/* Focus rings appear at once; only the pointer highlight fades. */
+.bench__preview [data-part]:focus-visible {
+  transition: none;
+}
 .bench__thumb {
   display: block;
   aspect-ratio: 1;
@@ -484,7 +488,10 @@
   inset: -0.375rem;
 }
 .bench__step:disabled {
-  opacity: 0.4;
+  background: var(--surface-1);
+  color: var(--text-subtle);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: not-allowed;
 }
 .bench__input {
   width: 10rem;

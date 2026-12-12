@@ -244,7 +244,7 @@
   overflow: visible;
 }
 .about-lightbox::backdrop {
-  background: rgb(11 12 11 / 0.9);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
 }
 .about-lightbox__img {
   width: auto;

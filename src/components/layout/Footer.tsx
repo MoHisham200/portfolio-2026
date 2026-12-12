@@ -96,8 +96,8 @@ export default function Footer() {
               © <Year /> {site.name}
             </p>
             <p className="font-mono text-xs md:mr-auto">
-              built with Next.js · GSAP · Lenis<span className="max-sm:hidden"> —</span>{" "}
-              <a href={REPO} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1 py-2 text-muted hover:text-text max-sm:flex">
+              built with Next.js · GSAP · Lenis{" "}
+              <a href={REPO} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1 py-2 text-muted hover:text-text max-sm:flex sm:ml-3">
                 <span className="link-draw">view source</span>
                 <External className="size-3" />
               </a>

@@ -4,26 +4,29 @@ The portfolio of Mohamed Hisham, a WordPress, e-commerce and front-end developer
 
 **Live site:** coming soon (Vercel).
 
-![Home page: name, role and portrait on a dark background with a lime accent](docs/readme/home.webp)
+![Home page: headline, portrait and platform marks on a dark background with a lime accent](docs/readme/home.webp)
+
+![Work page: delivery numbers, platform filters and project cards in each store's own colours](docs/readme/work.webp)
 
 ## Features
 
 **Pages**
 
-- Home, Work, a static detail page per project, About and Contact.
+- Home, Work, a static page per project, About and Contact.
 - 404 and error pages with a working terminal (`ls`, `cd`, `help` and more).
+- A command palette (Ctrl+K or ⌘K) that finds pages and projects.
 
-**Work showcase**
+**Work**
 
-- 37 projects at the time of writing, filtered by platform: Salla, WordPress (with a WooCommerce tab), Zid and Shopify.
-- Each project has desktop and mobile screenshots, its brand colours, a live link and its own Open Graph image.
-- Separate sections for portfolio websites and custom code services.
+- 2,000+ sites delivered, shown as a selected sample of live projects, filtered by platform and searchable in English, Arabic or by address. Gallery and Index views, both kept in the URL.
+- Each project has desktop and phone screenshots, its brand colours, a live link and its own Open Graph image.
+- Separate sections for portfolio websites and custom code.
 
 **Motion**
 
 - GSAP with ScrollTrigger and Lenis smooth scroll, loaded after first paint.
-- Sections layer over each other on scroll, and routes change behind a curtain transition.
-- An interactive code-glyph canvas background and a custom cursor (mouse and trackpad only).
+- Sections layer over each other on scroll, and routes change with view transitions.
+- Five canvas background scenes, one per kind of section, and a custom cursor (mouse and trackpad only).
 - Touch screens, small screens and slow connections skip the intro loader and smooth scroll.
 - `prefers-reduced-motion` is respected.
 
@@ -34,7 +37,7 @@ The portfolio of Mohamed Hisham, a WordPress, e-commerce and front-end developer
 
 **Contact form**
 
-There is no backend. A valid form opens a pre-written message in the visitor's email app or in WhatsApp.
+There is no backend. A valid form opens a pre-written message in WhatsApp or in the visitor's email app.
 
 ## Tech stack
 
@@ -129,7 +132,7 @@ Slow hosts can be given longer with the `NAV_TIMEOUT` variable (milliseconds).
 }
 ```
 
-Supported fields: `name`, `nameAr`, `description`, `delivered`, `industry`, `country`, `language`, `platform` and `categories`. After editing only this file, run `npm run build:work`.
+Supported fields: `name`, `nameAr`, `description`, `delivered`, `industry`, `country`, `language`, `platform`, `categories` and `year`. After editing only this file, run `npm run build:work`.
 
 The showcase sources are listed in `scripts/capture-showcase.mts`. One of them is captured from a sibling folder on the author's machine, so `capture:showcase` needs that folder.
 

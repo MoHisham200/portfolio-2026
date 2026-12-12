@@ -16,6 +16,8 @@ const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
 const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
 
 const noop = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
 const shortcut = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K");
 
 /**
@@ -112,7 +114,11 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
     return onIdle(() => setMenuMounted(true), 4000);
   }, []);
 
-  const crumb = pathname === "/" ? "~" : `~${pathname}`;
+  // The 404 page is prerendered once as /_not-found, so an unknown address reads
+  // "~/404" until hydration; the server and first client render must agree.
+  const hydrated = useSyncExternalStore(noop, onClient, onServer);
+  const known = nav.some((n) => n.href === pathname) || projects.some((p) => pathname === `/work/${p.slug}`);
+  const crumb = pathname === "/" ? "~" : known || hydrated ? `~${pathname}` : "~/404";
 
   return (
     <>

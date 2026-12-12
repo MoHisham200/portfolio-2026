@@ -72,9 +72,9 @@ function Salla({ mark }: { mark: Mark }) {
     <>
       <div {...mark("frame")} className="m-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h4 {...mark("title")} className="font-display text-xl font-bold">
+          <h3 {...mark("title")} className="font-display text-xl font-bold">
             New arrivals
-          </h4>
+          </h3>
           <span {...mark("all")} className="text-sm text-muted underline">
             Show all
           </span>
@@ -102,9 +102,9 @@ function Shopify({ mark }: { mark: Mark }) {
   return (
     <>
       <div {...mark("frame")} className="mx-4 my-2 rounded-md" style={{ paddingBlock: padding }}>
-        <h4 {...mark("title")} className="font-display text-xl font-bold break-words">
+        <h3 {...mark("title")} className="font-display text-xl font-bold break-words">
           {heading || " "}
-        </h4>
+        </h3>
         <ul {...mark("grid")} className="mt-3 grid grid-cols-2 gap-3">
           {[1, 2, 3, 4].map((n) => (
             <li key={n}>

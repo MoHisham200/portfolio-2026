@@ -35,13 +35,10 @@
   --danger: #f2b36b; /* 10.6:1 on --bg */
 
   /* ---------- Liquid glass ---------- */
-  --glass-bg: rgb(20 23 21 / 0.55);
   --glass-bg-strong: rgb(20 23 21 / 0.78);
   --glass-border: rgb(242 244 240 / 0.1);
   --glass-highlight: rgb(255 255 255 / 0.14); /* top rim light */
   --glass-shine: rgb(255 255 255 / 0.06); /* pointer-following specular */
-  --glass-blur: 18px;
-  --glass-saturate: 1.6;
 
 
   /* ---------- Fluid type scale: 375px -> 1440px ---------- */

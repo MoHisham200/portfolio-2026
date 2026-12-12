@@ -44,7 +44,7 @@
   z-index: -1;
   background: var(--wipe, var(--surface-3));
   clip-path: circle(0% at var(--mx, 50%) var(--my, 100%));
-  transition: clip-path 0.55s var(--ease-out);
+  transition: clip-path var(--dur-base) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   [data-btn]:hover::before {
@@ -59,7 +59,7 @@
 [data-tilt] {
   position: relative;
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.6s var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
 }
 [data-tilt]::before,
 [data-tilt]::after {
@@ -104,7 +104,7 @@ a:focus-visible [data-tilt]::before {
 
 /* ---------- Images: zoom + caption ---------- */
 .zoom img {
-  transition: transform 0.9s var(--ease-out);
+  transition: transform 0.6s var(--ease-out);
 }
 .zoom__caption {
   transition:

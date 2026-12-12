@@ -74,7 +74,9 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
     const centre = card.offsetLeft - (document.documentElement.clientWidth - card.offsetWidth) / 2;
     const progress = Math.min(1, Math.max(0, centre / travel));
     const top = el.getBoundingClientRect().top + window.scrollY;
-    scrollToTarget(top + progress * (el.offsetHeight - window.innerHeight));
+    // At once, not a glide: a glide still running when Tab leaves the rail would
+    // drag the page back and strand the next control off screen.
+    scrollToTarget(top + progress * (el.offsetHeight - window.innerHeight), true);
   };
 
   // Dragging the pinned rail is dragging the page's scroll.

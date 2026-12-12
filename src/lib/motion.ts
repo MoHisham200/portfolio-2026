@@ -28,10 +28,6 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
-export function hasFinePointer(): boolean {
-  return typeof window !== "undefined" && window.matchMedia(FINE_POINTER_QUERY).matches;
-}
-
 /** Set by the head script on touch / small screens / Save-Data / slow connections. */
 export function isLite(): boolean {
   return typeof document !== "undefined" && "lite" in document.documentElement.dataset;

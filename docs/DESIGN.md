@@ -103,7 +103,6 @@ Rules:
 | `--ease-out` / GSAP `mh-out` | `cubic-bezier(.16,1,.3,1)` | Arrivals (expo out) |
 | `--ease-out-soft` | `cubic-bezier(.25,1,.5,1)` | Hovers |
 | `--ease-in-out` / GSAP `mh-in-out` | `cubic-bezier(.65,0,.35,1)` | Pages and sheets crossing the screen |
-| `--ease-in` | `cubic-bezier(.55,0,1,.45)` | Exits only |
 
 Principles:
 
@@ -115,7 +114,8 @@ Principles:
 - **Never hide what is showing.** Because the runtime arrives late, an entrance runs only if the page is still covered (intro or page transition) or the element is still below the fold. Otherwise it stays as rendered.
 - **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
 - **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
-- **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), and the brand-icon glow (`filter`).
+- **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), the brand-icon glow (`filter`), colour and shadow on hover and focus, the services accordion (`grid-template-rows`, so the page below follows it), the drawn link underline (`background-size`) and the service figure's line (`stroke-dashoffset`). The header does not animate its size: it snaps and drops in.
+- **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 0.75s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
 - **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer words and the wave scene.
 - **Reduced motion:**
@@ -130,15 +130,9 @@ Principles:
 
 ## 6. Liquid glass
 
-`.glass` (in `src/styles/base.css`) is built from three layers:
+One surface is glass: the compact header pill (`styles/header.css`). It is a dense tinted fill (`--glass-bg-strong`), `backdrop-filter: blur(14px) saturate(1.4)`, a 1px inner rim brighter at the top, and the medium shadow. Cards that carry `data-tilt` borrow the same specular (`--glass-shine`) on hover.
 
-1. **Fill:** a translucent tinted fill (`--glass-bg`, 55%) with `backdrop-filter: blur(18px) saturate(1.6)`. The saturate boost makes what passes under the glass look denser and wetter, not just blurred.
-2. **Rim (`::before`):** a 1px gradient border, bright at the top (white 22%) fading to a faint lime at the bottom. It reads as light bending through the edge of the glass, not as a flat outline.
-3. **Specular (`::after`):** a soft radial highlight. It follows the pointer on cards that carry `data-tilt` (see Hover).
-
-A fallback without `backdrop-filter` uses a denser fill (`--glass-bg-strong`). Glass is used only where something floats over moving content: the compact header pill, and small pills. It is never decoration on static blocks.
-
-**Live blur only on small chrome.** `backdrop-filter` over an animated background is re-rendered every frame, and its cost grows with the area it covers. Large panels use `.glass--flat` (`GlassPanel blur={false}`): the same rim, tint and specular, with no live blur. Measured on Home: live blur on the four Service panels alone cost 117 of 298 frames in the first scroll segment, against 22 without it. A smaller radius did not help (86). The scene under a panel is sparse dots, so the visible difference is close to nothing. A layer that is receding in a stack (`[data-receding]`) also drops its blur.
+Glass is used only where something floats over moving content. It is never decoration on static blocks, and `backdrop-filter` stays on small chrome: over an animated background it is re-rendered every frame and its cost grows with the area. (An earlier four-panel version on Home cost 117 of 298 frames in the first scroll segment, against 22 without the blur.)
 
 ## 7. Background scenes
 
@@ -166,10 +160,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas st
 |---|---|
 | `Container` | 1440px max width with fluid gutters. Polymorphic `as`. |
 | `Button` | `primary` (lime fill, one per screen) and `ghost` (1px inset outline). Sizes `sm`/`md`/`lg`, at least 40 to 56px tall. Hover is defined in Hover. Internal links go through the page transition, `http` links open in a new tab, and `mailto:` stays as it is. |
-| `GlassPanel` | Liquid-glass surface (server component). `strong` gives a denser fill; `blur={false}` drops the live blur for large panels (see section 6). |
 | `CopyEmail` / `Toaster` | One way to copy the address, with a short confirmation toast (`src/lib/toast.ts`). |
-
-| `Tag` | Mono chip, neutral or accent (accent marks the one selected chip). |
 | `SplitReveal` | GSAP SplitText masked reveal by line or word. Re-splits on resize and font load. Waits for the intro and transition (`onPageReady`). Triggered on load or on scroll. Includes a failsafe so text is never left hidden. |
 
 ## 9. Layout chrome
@@ -177,7 +168,7 @@ Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas st
 ### Header
 
 - **At the top:** a full-width bar on a fade of the page ground, no live blur. Logo and a mono breadcrumb (`~/work/talapearll`) on the left; the four pages in the centre; search with its shortcut, availability and "Start a project" on the right.
-- **Past 120px:** a floating glass pill. `backdrop-filter` is used only here, on a small area.
+- **Past 120px:** a floating glass pill that drops in. `backdrop-filter` is used only here, on a small area.
 - **Active page:** a lime rule that slides to the current link (measured, then moved with a transform).
 - **Scrolling:** it steps away on a fast scroll down (over 0.9px/ms) and returns on any scroll up, near the top, or on keyboard focus.
 - **Availability:** a still dot with its words, from 1360px wide. A dot alone says nothing, so below that width both are left out.
