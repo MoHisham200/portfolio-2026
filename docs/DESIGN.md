@@ -381,9 +381,12 @@ Ten bands, each with its own grid, density and ground. Idea: the work orbits the
   7. `Toolkit`: three rings of marks (platforms, front-end, tools and AI) that drift and turn with the scroll; pointing at a mark slows them and the centre names it and says what it is for. Phones: cards to swipe. Scene `grid-calm`.
   8. Education, how I work, the action. Scene `blueprint`.
 - **No numbers per platform and no pull quote** on About.
-- **Contact is a tool.** A compact, calm head with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
+- **Contact is a tool** (`/contact`), four bands:
+  1. `Reach`: availability, one line, the reply time, on the pointer-reactive `field` scene, beside big keys to reach me. WhatsApp is the lime key and opens with a message ready; email opens mail or copies; LinkedIn, GitHub, Instagram and Facebook take their brand colour on hover. No photo, no clock.
+  2. `Builder`: three steps (what you need, platform, details) over a blurred giant START with two slow lime glows. Step 1 is frosted glass cards with 2 to 3 real project thumbnails each; the picked card lifts and gets a lime rim. Platform marks allow "Not sure yet". Details: timeline chips, message, name, email or WhatsApp. No prices, no budget. A progress bar you can step back through, focus follows the step, errors sit under their fields. Beside it `brief.txt` writes itself in an editor as you answer (the same lines the email carries, from `src/lib/brief.ts`). Sending posts to `/api/contact` (Resend). Success shows what was sent; failure offers the same brief on WhatsApp.
+  3. `Examples`: tabs (store, landing page, company site, portfolio), each a real project in desktop and phone, linked.
+  4. `Faq`: a chat. Question chips; the answer types into a conversation panel (whole for screen readers and under reduced motion).
 - **Closing statement:** left off both pages, which end on their own action.
-- **Contact photo:** cropped in from a 576px source and drawn at 245px at most.
 - **Open facts:** marked `TODO(Mohamed)` in `components/about` and `components/contact`.
 
 ## Open items

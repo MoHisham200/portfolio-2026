@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { Readable } from "node:stream";
-import type { Plugin, ViteDevServer } from "vite";
+import { loadEnv, type Plugin, type ViteDevServer } from "vite";
 import { manifestJson } from "../src/lib/manifest.ts";
 
 type Handler = (request: Request) => Response | Promise<Response>;
@@ -53,6 +53,11 @@ export function vercelApi(): Plugin {
     apply: "serve",
     configureServer(server: ViteDevServer) {
       const root = server.config.root;
+      // Functions read secrets from process.env, as on Vercel: load .env / .env.local
+      // (every key, not only VITE_ ones) without overriding the real environment.
+      for (const [k, v] of Object.entries(loadEnv(server.config.mode, root, ""))) {
+        if (!k.startsWith("VITE_") && process.env[k] === undefined) process.env[k] = v;
+      }
       server.middlewares.use(async (req, res, next) => {
         const pathname = (req.url ?? "").split("?")[0];
         if (!pathname.startsWith("/api/")) return next();

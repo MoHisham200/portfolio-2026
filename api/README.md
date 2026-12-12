@@ -19,4 +19,17 @@ Named method exports (`export function POST(request: Request)`) work too.
   `.env.local` (read with `process.env.NAME`; never prefix them with `VITE_`,
   which would put them in the browser bundle).
 
-Planned: the contact form and the assistant.
+## Endpoints
+
+- **`/api/contact`** (POST): the Contact brief, emailed with [Resend](https://resend.com).
+  - Env: `RESEND_API_KEY` (required), `CONTACT_TO` (default the site email),
+    `CONTACT_FROM` (default `onboarding@resend.dev`, which only delivers to the
+    Resend account's own email; set it to an address on a verified domain later).
+  - Checks: the same validation as the page (`src/lib/brief.ts`), a honeypot field
+    (`website`) and a 3-second minimum fill time (bots get a quiet `200`), and
+    5 messages per IP per 10 minutes (in memory, per instance).
+  - Answers: `200 {ok, id}`, `400` invalid, `405` not POST, `429` too many,
+    `502` Resend refused, `503` no key. The reply-to is the sender when they gave an email.
+- **`/api/health`**: a liveness check.
+
+Planned: the assistant.
