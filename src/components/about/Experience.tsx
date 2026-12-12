@@ -38,7 +38,7 @@ const roles = [
 
 export default function Experience() {
   return (
-    <section id="experience" data-scene="blueprint" aria-labelledby="xp-title" className="scroll-mt-24 py-(--section-y)">
+    <section id="experience" aria-labelledby="xp-title" className="scroll-mt-24 py-(--section-y)">
       <Container>
         <h2 id="xp-title" className="text-4xl">
           Experience

@@ -173,7 +173,7 @@ export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props
       aria-label="Menu"
       aria-hidden={!open}
       inert={!open}
-      className="invisible fixed inset-0 z-(--z-menu) flex flex-col bg-bg pt-24 pb-8 md:hidden"
+      className="invisible fixed inset-0 z-(--z-menu) menu-sheet flex flex-col pt-24 pb-8 md:hidden"
       style={{ clipPath: "inset(0% 0% 100% 0%)" }}
       data-lenis-prevent
     >
@@ -242,7 +242,7 @@ export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props
             <Copy className="size-4 text-subtle" />
           </CopyEmail>
           <p data-menu-meta className="text-sm text-subtle">
-            Egypt, working remote. Replies within 24h
+            Egypt, working remote
           </p>
         </div>
       </Container>

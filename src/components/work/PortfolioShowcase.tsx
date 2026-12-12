@@ -17,7 +17,7 @@ const BUILT_WITH = [
  */
 export default function PortfolioShowcase() {
   return (
-    <section id="portfolios" data-scene="rain" aria-labelledby="portfolios-title" className="border-t border-line py-(--section-y)">
+    <section id="portfolios" aria-labelledby="portfolios-title" className="border-t border-line py-(--section-y)">
       <Container>
         <div className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
           <h2 id="portfolios-title" className="text-4xl md:col-span-7">

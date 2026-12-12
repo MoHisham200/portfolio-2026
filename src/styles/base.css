@@ -106,17 +106,17 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-/* Not during a view transition: the scroll jump there stops and starts Lenis, and
- * WebKit crashes if the root's overflow changes while the transition holds it. */
-.lenis.lenis-stopped:not([data-vt]) {
+/* Menus, the intro and page transitions stop Lenis: no wheel scroll underneath. */
+.lenis.lenis-stopped {
   overflow: clip;
 }
 
-/* ---------- Intro loader ----------
+/* ---------- Intro loader (components/transition/IntroLoader.tsx) ----------
  * Visible in the server HTML so there is no flash of the page before it.
- * data-intro="play": the full GSAP intro (first desktop visit per session).
- * data-intro="short": repeat visits, lite devices and reduced motion. CSS only: the
- * bar fills, the logo holds a beat, the panel fades. No movement under reduced motion.
+ * data-intro="play": the full preloader, GSAP (first visit this session).
+ * data-intro="short": first visit with reduced motion. CSS only: the frame is shown
+ * complete for a beat, then the panel fades. No movement.
+ * data-intro="skip": later visits. Not shown at all.
  * Safety net: if JS never runs, the loader hides itself after 4s.
  */
 .intro-loader {
@@ -125,21 +125,63 @@ html.lenis body {
 html[data-intro="skip"] .intro-loader {
   display: none;
 }
+.intro-slats {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.intro-slat {
+  background: var(--bg);
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.intro-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  height: 100%;
+  padding-inline: var(--gutter);
+}
+.intro-boot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: min(100%, 26rem);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.intro-line:last-child {
+  color: var(--accent);
+}
+.intro-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.intro-skip {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  font-size: var(--step--1);
+  color: var(--text-subtle);
+}
+html[data-intro="play"] .intro-line {
+  clip-path: inset(0 100% 0 0);
+}
+html[data-intro="short"] :is(.intro-count, .intro-skip) {
+  visibility: hidden;
+}
 html[data-intro="short"] .intro-loader {
   animation: intro-fade 0.4s var(--ease-out) 0.35s forwards;
-}
-html[data-intro="short"] .intro-loader__bar {
-  animation: intro-bar 0.35s var(--ease-in-out) forwards;
 }
 @keyframes intro-fade {
   to {
     visibility: hidden;
     opacity: 0;
-  }
-}
-@keyframes intro-bar {
-  to {
-    scale: 1 1;
   }
 }
 /* The logo draws itself in as soon as the motion runtime arrives: start it blank. */
@@ -248,13 +290,8 @@ textarea.field {
     visibility: visible;
     animation: none;
   }
-  /* Reduced, not removed: the short intro keeps its fade (no movement) and the
-   * bar is simply full. */
+  /* Reduced, not removed: the short intro keeps its fade (no movement). */
   html[data-intro="short"] .intro-loader {
     animation-duration: 0.4s !important;
-  }
-  html[data-intro="short"] .intro-loader__bar {
-    animation: none !important;
-    scale: 1 1;
   }
 }

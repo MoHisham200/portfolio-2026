@@ -7,6 +7,7 @@ import ServiceList from "@/components/home/ServiceList";
 import GitLog from "@/components/home/GitLog";
 import PortfolioTeaser from "@/components/home/PortfolioTeaser";
 import { Stack, StackOver, StackUnder } from "@/components/motion/Stack";
+import { PlatformBand } from "@/components/ui/Bands";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -15,8 +16,8 @@ export const meta = () =>
 
 /**
  * Home. Each section has its own grid, density and background so the page never
- * repeats itself: offer, proof, platforms, work, code, services, process,
- * portfolios, then the closing call in the footer.
+ * repeats itself: offer, proof, platforms, a moving band of the platforms, work,
+ * code, services, process, portfolios, then the closing call in the footer.
  */
 export default function HomePage() {
   return (
@@ -31,6 +32,7 @@ export default function HomePage() {
         </StackOver>
       </Stack>
 
+      <PlatformBand className="my-[clamp(1rem,3vw,2.5rem)]" />
       <SelectedWork />
       <UnderTheHood />
       <div className="bg-surface-1">

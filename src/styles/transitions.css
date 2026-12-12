@@ -1,143 +1,90 @@
 /*
- * Route transitions. TransitionProvider sets html[data-vt] to the kind while a
- * view transition runs. The header and the cursor are named separately so they
- * stay put while the page moves under them.
+ * Route transitions (components/transition/TransitionProvider.tsx), driven by GSAP.
+ * [data-page-sheet] holds the page (main + footer). While a transition runs,
+ * html[data-transition] names its kind. Three fixed layers live above the sheet:
+ *   .page-dim    darkens the receding sheet (under the header)
+ *   .page-panel  the slatted glass panel with the destination's name (over the header)
+ *   .page-clone  the travelling copy of a project card's frame (morph)
+ * All three are hidden at rest and only ever moved with transform and opacity.
  */
-::view-transition {
+[data-page-sheet] {
+  position: relative;
   background: var(--bg);
+}
+html[data-transition] [data-page-sheet] {
+  box-shadow: 0 -1px 0 var(--line-strong);
+}
+html[data-transition] {
+  cursor: progress;
+}
+
+.page-dim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-header) - 1);
+  background: var(--panel-dim);
+  opacity: 0;
   pointer-events: none;
 }
-::view-transition-old(*),
-::view-transition-new(*) {
-  mix-blend-mode: normal;
+
+.page-panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-panel);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
-::view-transition-group(site-header) {
-  animation: none;
-  z-index: 10;
+.page-panel__slat {
+  /* Glass over code: a panel ground with a fine vertical grain, a lime leading edge
+   * and a hairline seam between slats. */
+  background:
+    linear-gradient(var(--accent), var(--accent)) top / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--slat-grain) 0 1px, transparent 1px 6px),
+    var(--surface-1);
+  box-shadow: inset -1px 0 0 var(--line);
+  will-change: transform;
 }
-::view-transition-group(site-cursor) {
-  animation: none;
-  z-index: 20;
+html[data-transition="back"] .page-panel__slat {
+  background-position: bottom, 0 0, 0 0;
 }
-::view-transition-old(site-header),
-::view-transition-old(site-cursor) {
-  display: none;
+html[data-transition="swipe"] .page-panel__slat {
+  background:
+    linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--slat-grain) 0 1px, transparent 1px 6px),
+    var(--surface-1);
 }
-::view-transition-new(site-header),
-::view-transition-new(site-cursor) {
-  animation: none;
+.page-panel__label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  max-width: calc(100% - 2 * var(--gutter));
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+.page-panel__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--step-display);
+  font-weight: 700;
+  font-variation-settings: "opsz" 96;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ---------- lift (and morph): the old page recedes, the next slides over it ---------- */
-html[data-vt]::view-transition-old(root) {
-  transform-origin: 50% 0;
-  animation: vt-recede 0.72s var(--ease-in-out) both;
-}
-html[data-vt]::view-transition-new(root) {
-  animation: vt-lift 0.78s var(--ease-in-out) both;
-  box-shadow:
-    0 -1px 0 var(--line-strong),
-    0 -2rem 5rem -1rem rgb(0 0 0 / 0.8);
-}
-@keyframes vt-recede {
-  to {
-    transform: translateY(-3%) scale(0.92);
-    opacity: 0.3;
-  }
-}
-@keyframes vt-lift {
-  from {
-    transform: translateY(100%);
-    border-radius: 2rem 2rem 0 0;
-  }
-  80% {
-    border-radius: 1.25rem 1.25rem 0 0;
-  }
-  to {
-    transform: none;
-    border-radius: 0;
-  }
-}
-
-/* ---------- back: the current sheet drops away, the earlier page comes forward ---------- */
-html[data-vt="back"]::view-transition-old(root) {
-  z-index: 2;
-  animation: vt-drop 0.68s var(--ease-in-out) both;
-}
-html[data-vt="back"]::view-transition-new(root) {
-  transform-origin: 50% 0;
-  box-shadow: none;
-  animation: vt-forward 0.72s var(--ease-in-out) both;
-}
-@keyframes vt-drop {
-  to {
-    transform: translateY(100%);
-    border-radius: 2rem 2rem 0 0;
-  }
-}
-@keyframes vt-forward {
-  from {
-    transform: translateY(-3%) scale(0.92);
-    opacity: 0.3;
-  }
-}
-
-/* ---------- morph: the card image grows into the project hero ---------- */
-html[data-vt="morph"] [data-shared-source],
-html[data-vt="morph"] [data-shared-target] {
-  view-transition-name: project-media;
-}
-::view-transition-group(project-media) {
-  animation-duration: 0.82s;
-  animation-timing-function: var(--ease-in-out);
-  z-index: 5;
-}
-::view-transition-old(project-media),
-::view-transition-new(project-media) {
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-/* ---------- swipe: next case ---------- */
-html[data-vt="swipe"]::view-transition-old(root) {
-  animation: vt-swipe-out 0.7s var(--ease-in-out) both;
-}
-html[data-vt="swipe"]::view-transition-new(root) {
-  box-shadow: -2rem 0 5rem -1rem rgb(0 0 0 / 0.8);
-  animation: vt-swipe-in 0.7s var(--ease-in-out) both;
-}
-@keyframes vt-swipe-out {
-  to {
-    transform: translateX(-28%);
-    opacity: 0.3;
-  }
-}
-@keyframes vt-swipe-in {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-/* ---------- fade: reduced motion, a short crossfade and no movement ----------
- * Declared after the others so it wins, and with explicit durations because the
- * reduced-motion reset in base.css does not reach the view-transition pseudos. */
-html[data-vt="fade"]::view-transition-old(root) {
-  animation: vt-fade-out 0.22s var(--ease-out) both;
-}
-html[data-vt="fade"]::view-transition-new(root) {
-  box-shadow: none;
-  animation: vt-fade-in 0.28s var(--ease-out) 0.06s both;
-}
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
+.page-clone {
+  position: fixed;
+  z-index: calc(var(--z-panel) + 1);
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
 }
 
 /* ---------- In-page anchors: a short highlight where you land ---------- */

@@ -93,7 +93,7 @@ export default function GitLog() {
   );
 
   return (
-    <section ref={root} data-scene="rain" aria-labelledby="log-title" className="py-(--section-y)">
+    <section ref={root} aria-labelledby="log-title" className="py-(--section-y)">
       <Container className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 id="log-title" className="max-w-[12ch] text-4xl lg:sticky lg:top-32">

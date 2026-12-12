@@ -143,7 +143,7 @@ export default function WorkIndex({ cards, groups }: Props) {
   let rendered = 0;
 
   return (
-    <section data-scene="rain" aria-labelledby="work-title" className="pt-28 pb-(--section-y) md:pt-36">
+    <section aria-labelledby="work-title" className="pt-28 pb-(--section-y) md:pt-36">
       <Container>
         <header className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
           <h1 id="work-title" className="work-title md:col-span-8">

@@ -17,7 +17,7 @@ const profiles = ["LinkedIn", "GitHub", "Instagram", "Facebook"].map((l) => soci
  */
 export default function Intro() {
   return (
-    <section data-scene="field" data-pointer aria-labelledby="contact-title" className="pt-24 pb-8 md:pt-32 md:pb-12">
+    <section aria-labelledby="contact-title" className="pt-24 pb-8 md:pt-32 md:pb-12">
       <Container className="flex flex-col gap-8">
         <div className="contact-head">
           {/* Cropped in on a small source (576px wide): the picture is drawn 245px at most. */}

@@ -115,12 +115,13 @@ Principles:
 - **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
 - **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
 - **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), the brand-icon glow (`filter`), colour and shadow on hover and focus, the services accordion (`grid-template-rows`, so the page below follows it), the drawn link underline (`background-size`) and the service figure's line (`stroke-dashoffset`). The header does not animate its size: it snaps and drops in.
-- **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 0.75s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
+- **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 0.8s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
-- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer words and the wave scene.
+- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer wordmark, the blueprint lines and the wave scene.
 - **Reduced motion:**
   - No Lenis, so scrolling is native.
-  - Reduced, never removed: the short intro (the panel fades, nothing moves) and a short crossfade between pages (`fade`, 0.22s out / 0.28s in).
+  - Reduced, never removed: the short intro on a first visit (the frame shown still, then the panel fades) and a short crossfade between pages (`fade`, 0.18s out / 0.26s in).
+  - Marquee bands stand still; the header changes shape without the morph.
   - No custom cursor, no magnetic pull, tilt, zoom or scramble.
   - Text reveals are skipped and the text is shown.
   - Each background scene is drawn once and stays still.
@@ -130,9 +131,16 @@ Principles:
 
 ## 6. Liquid glass
 
-One surface is glass: the compact header pill (`styles/header.css`). It is a dense tinted fill (`--glass-bg-strong`), `backdrop-filter: blur(14px) saturate(1.4)`, a 1px inner rim brighter at the top, and the medium shadow. Cards that carry `data-tilt` borrow the same specular (`--glass-shine`) on hover.
+One surface is glass: the header (`Header.tsx`, `styles/header.css`). It is a full-width layer whose parts are clipped to the header's current shape by CSS variables (`--gt --gr --gb --gl` insets, `--grad` radius, `--go` opacity) that one GSAP tween writes, so a change of shape moves no layout.
 
-Glass is used only where something floats over moving content. It is never decoration on static blocks, and `backdrop-filter` stays on small chrome: over an animated background it is re-rendered every frame and its cost grows with the area. (An earlier four-panel version on Home cost 117 of 298 frames in the first scroll segment, against 22 without the blur.)
+- **Body:** `--glass-tint` with a faint top shine, `backdrop-filter: blur(14px) saturate(1.7)`.
+- **Refracting edge (Chromium only):** `backdrop-filter: url(#mh-refract) blur(10px) saturate(1.7)`. The SVG filter displaces the backdrop with a map drawn on a canvas for the pill's resting shape: neutral inside, red and green pushing inward along a 14px band at the rim. Other engines get the plain blur.
+- **Rim:** an SVG rect moved by the same tween, a 1px stroke lit at the top (`--glass-rim-top` to `--glass-border`).
+- **Specular:** a radial highlight that follows the pointer (`--sx`, `--sy`), resting dim at the top left.
+- **Progress:** a 1.5px lime line along the bottom of the shape, filled to the page scrolled.
+- **No `mix-blend-mode`, opacity or transform on the glass or its ancestors.** In Chromium a blending sibling or a translucent ancestor cuts the backdrop off and the blur silently disappears (found and fixed in V2-03).
+
+Glass is used only where something floats over moving content. The mobile menu is the same glass as a full-screen sheet; it exists only while open. Cards with `data-tilt` borrow the specular (`--glass-shine`) on hover. Scrolling with the pill over the page measured 130 to 141fps on a 144Hz screen (95th percentile frame 7 to 14ms).
 
 ## 7. Background scenes
 
@@ -140,17 +148,19 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 
 | Scene | Where | Motion |
 |---|---|---|
-| `field` | Home hero, Contact hero, system pages | Pixels that turn into code near a light |
-| `grid-calm` | Reading sections | The grid drifting very slowly |
-| `rain` | The whole Work page | A few slow columns of glyphs, quieter in the middle |
-| `wave` | Hand-overs (Home proof strip, footer statement) | Moves only with scroll |
-| `blueprint` | About | Still construction lines with the real measurements of the screen |
+| `field` | Home hero (pointer), system pages | Pixels that turn into code near a light |
+| `wave` | Home proof strip | Rows of dots carrying a wave that moves only with scroll |
+| `blueprint` | Home services, About opening and closing | Construction lines that draw themselves as the section scrolls in, then stay |
+| `rain` | Home "Under the hood", Work custom code | A few slow columns of glyphs, quieter in the middle |
+| `grid-calm` | Platforms, About toolkit | A still dot grid |
 
-- **Pointer reaction only in the Home hero and the Contact hero** and Home "Under the hood". Everywhere else the background does not follow the mouse.
+The footer's closing call has its own ground in CSS: a still film grain (`--grain`) over a slow lime glow.
+
+- **Only the Home hero reacts to the pointer.** Every other section is calm, and reading sections (Work index, portfolios, the git log, About story and experience, the Contact head) have no scene at all.
 - **Why a canvas per section, not one fixed canvas:** the layers that slide over each other are opaque, so a single canvas behind the page would be hidden by them. Each section that is on screen gets a screen-sized sticky canvas; sections off screen have none.
 - **Cross-fade:** the section covering most of the screen is at full strength, the others at 0.4, with soft top and bottom edges.
 - **Budget:** one rAF loop. Still and scroll-only scenes redraw only when something changes. Covered stack layers are skipped. Device pixel ratio capped at 1.5. Touch and low-end devices get wider grids, no glyphs in the field and 30fps. Started on idle.
-- **Reduced motion:** one still frame per section.
+- **Reduced motion:** one still frame per section (the blueprint drawn complete).
 
 Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas stays within the CPU cost of the old background. Code glyphs come from the owner's own world.
 
@@ -161,55 +171,65 @@ Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas st
 | `Container` | 1440px max width with fluid gutters. Polymorphic `as`. |
 | `Button` | `primary` (lime fill, one per screen) and `ghost` (1px inset outline). Sizes `sm`/`md`/`lg`, at least 40 to 56px tall. Hover is defined in Hover. Internal links go through the page transition, `http` links open in a new tab, and `mailto:` stays as it is. |
 | `CopyEmail` / `Toaster` | One way to copy the address, with a short confirmation toast (`src/lib/toast.ts`). |
+| `Marquee` / `Bands` | A band of names that moves by itself (two identical groups, the track slides one group's width and wraps). Scroll speeds it up and turns it with the scroll direction; hover holds it; a stop switch appears on keyboard focus (WCAG 2.2.2); paused off screen; still under reduced motion; read once by screen readers. `PlatformBand` (Home, after the hero) and `ServiceBand` (footer), copy from the site's own service names. |
 | `SplitReveal` | GSAP SplitText masked reveal by line or word. Re-splits on resize and font load. Waits for the intro and transition (`onPageReady`). Triggered on load or on scroll. Includes a failsafe so text is never left hidden. |
 
 ## 9. Layout chrome
 
 ### Header
 
-- **At the top:** a full-width bar on a fade of the page ground, no live blur. Logo and a mono breadcrumb (`~/work/talapearll`) on the left; the four pages in the centre; search with its shortcut, availability and "Start a project" on the right.
-- **Past 120px:** a floating glass pill that drops in. `backdrop-filter` is used only here, on a small area.
-- **Active page:** a lime rule that slides to the current link (measured, then moved with a transform).
-- **Scrolling:** it steps away on a fast scroll down (over 0.9px/ms) and returns on any scroll up, near the top, or on keyboard focus.
-- **Availability:** a still dot with its words, from 1360px wide. A dot alone says nothing, so below that width both are left out.
-- **Mobile menu:** full screen with large staggered links and their paths, "Start a project", "Find a project", social marks, email and "Egypt, working remote". No clock. No blur. The burger folds into a cross. Focus is trapped, `main` and the footer are inert, Esc closes and focus returns to the button.
+One piece of liquid glass that changes shape (`html .site-header[data-state]`):
+
+- **`hero`:** over the first screen (until 60% of the viewport, at most 560px, with 40px of hysteresis). Wide and nearly invisible: no glass, a fade of the page ground behind it. Logo and the mono breadcrumb (`~/work/talapearll`), the pages, search with its shortcut, "Start a project".
+- **`pill`:** past the hero, the same content in a centred pill of glass, 56px tall, up to 58rem wide. One continuous morph: the content groups (`[data-flip]`) move with GSAP Flip from where they were while the glass clip tweens to the new shape (0.6s, `mh-in-out`). Never a swap.
+- **`tab`:** a fast scroll down (over 2px/ms) tucks the pill up into a small tab with the mark and the current section's heading. Any scroll up, or keyboard focus inside it, brings the pill back.
+- **Active page:** a lime blob behind the current link, clipped to the link, with the labels drawn again on it in ink. It follows the pointer (and keyboard focus) to other links and returns on leave; the leading edge moves first and the trailing edge catches up, so it stretches on the way. Clip-path only, no layout.
+- **Hover:** the label resolves out of code characters once (`data-scramble`), on the label and its ink copy together.
+- **Right side:** the ⌘K / Ctrl K palette trigger and a magnetic "Start a project". Availability is not in the bar: it is in the palette and on Contact.
+- **Mobile:** logo, search and the burger; the pill opens into a full-screen glass sheet with large staggered links and their paths, "Start a project", "Find a project", social marks, email and "Egypt, working remote". The burger folds into a cross. Focus is trapped, `main` and the footer are inert, Esc closes and focus returns to the button.
+- **Reduced motion:** the shape changes at once; the blob jumps.
 
 ### Command palette
 
-Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal `<dialog>` with a combobox over a list: pages, copy email, open WhatsApp, and every project by name or platform. Arrows move, Enter opens, Esc closes, Tab stays inside. It has no open animation because it is a keyboard tool.
+Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal `<dialog>` with a combobox over a list: pages, "Available for new projects" (to Contact), copy email, open WhatsApp, and every project by name or platform. Arrows move, Enter opens, Esc closes, Tab stays inside. It has no open animation because it is a keyboard tool.
 
 ### Footer
 
-- **Closing statement:** "Have a store to launch or a site to fix?" with Start a project and WhatsApp, on the wave scene. Its words light as you scroll in. Hidden on /about and /contact, which end on their own action.
-- **Columns:** Pages; "2,000+ websites" with each platform's brand mark (each opens Work filtered to it, no per-platform counts); Contact (copy email, social marks); where (Egypt, remote) and the reply window. No clock.
-- **Wordmark:** the name set to the full width, revealed letter by letter on scroll.
-- **Last line:** copyright, "built with React Router · GSAP · Lenis" with a link to the source, and back to top.
+- **Closing call (`FooterCta`):** "Let's build your next store" with Start a project, WhatsApp and the email. Under the pointer a lime light with a thin electric rim moves across the letters (two masked copies of the same text, so nothing reflows). Its ground is the grain and slow lime glow. Hidden on /about and /contact, which end on their own action.
+- **Band:** the services, moving (`ServiceBand`).
+- **Columns:** Pages; Work by platform (brand marks and names, each opens Work filtered to it, no numbers); Contact (copy email with a toast, WhatsApp, social icon buttons that take their brand colour on hover).
+- **Wordmark:** "Mohamed Hisham" as wide as the page, cut into fine horizontal slats; under the pointer the letters close up solid with a lime edge. Its letters rise one by one, scrubbed to the scroll. Touch: slats only.
+- **Last line:** © year, "Built with React · Vite · GSAP · Lenis" (wording chosen by Mohamed: a recorded waiver of Hallmark gate 63), and back to top with a ring that fills as the page is read.
+- **Left out on purpose:** no clock, no time zone, no reply-time line.
 
 ### Page transitions
 
-The View Transitions API around `router.push` (`TransitionProvider.tsx`, `styles/transitions.css`). The header and cursor are named separately, so they stay put.
+GSAP, not the View Transitions API (`TransitionProvider.tsx`, `styles/transitions.css`). The page (main + footer) is one sheet, `[data-page-sheet]`; the header stays put.
 
 | Kind | When | What moves |
 |---|---|---|
-| `lift` | Page to page | The old page recedes, the next slides over it |
-| `back` | Going up a level | The reverse |
-| `morph` | Work card to project | The card's image grows into the project hero |
-| `swipe` | Project to next project | Sideways, from the sticky "Next project" block |
+| `lift` | Page to page | The sheet recedes (scale 0.94, rounded, dimmed) while six slats of the glass panel sweep up over it carrying the destination's name in Bricolage; the route swaps under the panel; the panel lifts away as the new sheet rises from 10vh |
+| `back` | Going up a level | The same, mirrored: the panel falls in from above |
+| `swipe` | Project to next project | The panel crosses sideways |
+| `morph` | Work card to project | The card's browser frame flies into the project hero (`Flip.fit` on a copy), the rest of the page fades through the ground |
+| `fade` | Reduced motion | A crossfade, nothing moves |
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
-- **Why the browser API, not GSAP Flip or React `<ViewTransition>`:** the old page is held as a picture while React Router renders the new route, so nothing is duplicated in the DOM, and the picture is the size of the screen.
-- **Reduced motion:** every kind becomes `fade`, a short crossfade with no movement.
-- **Never animated:** back/forward (it restores the scroll position) and browsers without the API.
-- **Failsafe:** a route that takes over 3s skips the animation.
+- **Timing:** about 0.36s to cover, the swap, 0.4s to reveal; measured 790 to 840ms end to end on the production build (907ms on a cold first visit to /work). Entrances on the new page start while it is still rising.
+- **Every link goes through it:** header, footer, palette, mobile menu, cards and buttons (`TransitionLink`, `Button href`, `usePageTransition().navigate`).
+- **Never animated:** back/forward (it restores the scroll position).
+- **Focus:** after a transition, focus moves to `main` (or to the anchor named by the link).
+- **Failsafe:** a route that takes over 3s to commit is shown without waiting further.
 
-### Intro loader
+### Preloader (`IntroLoader`)
 
-Two versions, chosen by an inline head script (`html[data-intro]`), and in the server HTML so the page never flashes underneath it:
+Chosen by an inline head script (`html[data-intro]`), and in the server HTML so the page never flashes underneath it:
 
-- `play`: the first desktop visit in a browser session. The logo draws itself, a lime line fills, the panel lifts away (GSAP).
-- `short`: repeat visits, lite devices (`html[data-lite]`) and reduced motion. CSS only, about 0.75s: the line fills, the logo holds a beat, the panel fades. Under reduced motion the line is simply full and only the fade remains.
+- `play`: the first visit in a browser session (any device without Save-Data / 2G). About 1.8s: the `<MH/>` mark draws itself (at 1.5x), a mono boot log types three lines, a counter runs 000 to 100; then the frame fades and seven slats lift from the centre outward, handing over to the hero entrance (released at 1.3s). Any click or key skips straight to the split.
+- `short`: a first visit with reduced motion (or Save-Data / 2G). The frame shown still, then the panel fades (CSS only).
+- `skip`: every later visit in the session. No loader.
 
-Lite means a coarse pointer, a viewport under 768px, Save-Data or a 2G connection. Not "3g": Chrome's `effectiveType` is an RTT estimate and reports "3g" on ordinary desktop broadband. Completion is flagged with `html[data-intro-done]`, so `data-intro` keeps the mode while the panel is still fading. A CSS failsafe hides the loader after 4s if JavaScript never runs.
+Lite (`html[data-lite]`) still means a coarse pointer, a viewport under 768px, Save-Data or a 2G connection: no Lenis, motion code loaded late. Completion is flagged with `html[data-intro-done]`. A CSS failsafe hides the loader after 4s if JavaScript never runs.
 
 ### Cursor
 
@@ -331,13 +351,14 @@ Nine sections, each with its own grid, density and scene.
 | --- | --- | --- | --- |
 | 1 | Hero | Headline and actions on 8 columns, cut-out portrait on 4; phone: portrait beside the name | `field`, pointer |
 | 2 | Proof | Ruled 5/2/3/2 figures that roll like an odometer | `wave` |
-| 3 | Platforms | List with share bars beside a detail panel; phone: two columns | `grid-calm` |
+| 3 | Platforms | List beside a detail panel; phone: two columns | `grid-calm` (still) |
+| – | Platform band | The platforms and their marks, moving (`PlatformBand`) | none |
 | 4 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
-| 5 | Under the hood | Editor with a live preview; a line and its output light together | `field`, pointer |
-| 6 | Services | Expanding rows, one open, own line drawings | `blueprint` |
-| 7 | Process | `git log --graph` drawn by the scroll | `rain` |
+| 5 | Under the hood | Editor with a live preview; a line and its output light together | `rain` |
+| 6 | Services | Expanding rows, one open, own line drawings | `blueprint`, drawn on scroll |
+| 7 | Process | `git log --graph` drawn by the scroll | none |
 | 8 | Portfolio sites | Uneven pair of devices and the offer | none |
-| 9 | Closing call | Footer statement: start a project, WhatsApp, email | footer |
+| 9 | Closing call | Footer call: "Let's build your next store" | grain (CSS) |
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Code samples:** `src/lib/snippets.ts`, highlighted at build time by `src/lib/highlight.ts` (no library). A line ending `@@part` is linked to the preview element with that `data-part`. Preview data is labelled as sample data.
@@ -345,8 +366,8 @@ Nine sections, each with its own grid, density and scene.
 
 ## 18. About and Contact
 
-- **About is a long read.** Opening spread (full-height portrait, name), story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` and `grid-calm`, no pointer reaction.
-- **Contact is a tool.** A compact head (`field`, pointer) with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
+- **About is a long read.** Opening spread (full-height portrait, name), story chapters with margin notes and one pull quote, experience, the talk and award, a skills glossary, education and principles. One layering moment: the talk slides over experience. Scenes: `blueprint` on the opening and closing, `grid-calm` on the toolkit; the story and experience are calm.
+- **Contact is a tool.** A compact, calm head with the fast ways to reach me, then the form beside a live `message.txt` preview of exactly what will be handed over, then a native `<details>` FAQ.
 - **Closing statement:** left off both pages, which end on their own action.
 - **Contact photo:** cropped in from a 576px source and drawn at 245px at most.
 - **Open facts:** marked `TODO(Mohamed)` in `components/about` and `components/contact`.

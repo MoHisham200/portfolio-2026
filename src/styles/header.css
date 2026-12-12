@@ -1,30 +1,87 @@
 /*
- * Header (components/layout/Header.tsx). At the top it is a full bar on a fade of
- * the page ground (no live blur). Past 120px it becomes a floating pill, and only
- * the pill uses backdrop-filter: a small area, so scrolling stays smooth. The new
- * size is applied at once and the pill drops in with a transform and opacity, so
- * no layout property is ever animated.
+ * Header (components/layout/Header.tsx): one piece of liquid glass that changes
+ * shape. html > .site-header[data-state="hero | pill | tab"].
+ * The glass is a full-width layer whose parts are clipped to the shape by CSS
+ * variables (--gt --gr --gb --gl: insets, --grad: radius, --go: opacity) written by
+ * one GSAP tween; the rim is an SVG rect moved by the same tween. Nothing in the
+ * morph animates layout. The header itself never takes a transform or opacity:
+ * either would cut the backdrop-filter off from the page behind it.
  */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: var(--z-header);
-  view-transition-name: site-header;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.site-header[data-hidden] {
-  transform: translateY(-110%);
+  height: calc(var(--header-h) + 0.75rem);
+  pointer-events: none;
 }
 .site-header::before {
+  /* Over the hero: a fade of the page ground keeps the bar legible without glass. */
   content: "";
   position: absolute;
   inset: 0 0 -1.5rem;
   z-index: -1;
-  background: linear-gradient(color-mix(in srgb, var(--bg) 92%, transparent) 30%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent) 25%, transparent);
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-out-soft);
 }
-.header-shell {
+.site-header:not([data-state="hero"])::before,
+.site-header[data-menu]::before {
+  opacity: 0;
+}
+
+/* ---------- Glass ---------- */
+.glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --clip: inset(var(--gt, 0) var(--gr, 0) var(--gb, 0) var(--gl, 0) round var(--grad, 18px));
+}
+.glass > * {
+  position: absolute;
+  inset: 0;
+  opacity: var(--go, 0);
+}
+.glass__body {
+  clip-path: var(--clip);
+  background:
+    linear-gradient(var(--glass-shine), transparent 55%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
+}
+/* Chromium draws the refracting edge: the backdrop bends along the rim. */
+.glass[data-refract] .glass__body {
+  backdrop-filter: url(#mh-refract) blur(10px) saturate(1.7);
+}
+.glass__spec {
+  clip-path: var(--clip);
+  background: radial-gradient(circle 9rem at var(--sx, 30%) var(--sy, 0%), var(--glass-spec), transparent 70%);
+  /* No mix-blend-mode here: in Chromium a blending sibling cuts the body's
+   * backdrop-filter off from the page (the blur silently disappears). */
+  transition: opacity var(--dur-base) var(--ease-out-soft);
+}
+.glass:not([data-lit]) .glass__spec {
+  opacity: calc(var(--go, 0) * 0.45);
+}
+.glass__rim {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.glass__progress {
+  /* A 1.5px line along the bottom of the shape, filled to the page scrolled (--p). */
+  clip-path: inset(
+    calc(100% - var(--gb, 0px) - 2px) calc(var(--gr, 0px) + var(--grad, 0px)) calc(var(--gb, 0px) + 0.5px)
+      calc(var(--gl, 0px) + var(--grad, 0px))
+  );
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat;
+  background-position: calc(var(--gl, 0px) + var(--grad, 0px)) 0;
+  background-size: calc((100% - var(--gl, 0px) - var(--gr, 0px) - 2 * var(--grad, 0px)) * var(--p, 0)) 100%;
+}
+
+/* ---------- Row: the content, laid out per shape ---------- */
+.header-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -34,59 +91,157 @@
   height: var(--header-h);
   margin-inline: auto;
   padding-inline: var(--gutter);
-  border-radius: 999px;
+  pointer-events: auto;
 }
 @media (min-width: 768px) {
-  .header-shell {
+  .header-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
-.site-header[data-compact] {
-  padding: 0.625rem 0.625rem 0;
-}
-.site-header[data-compact]::before {
-  opacity: 0;
-}
-.site-header[data-compact] .header-shell {
-  max-width: 76rem;
+.site-header[data-state="pill"] .header-row {
+  width: min(100% - 1rem, 58rem);
   height: 3.5rem;
-  padding-inline: 1.25rem 0.5rem;
-  background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 0 0 1px var(--glass-border),
-    var(--shadow-md);
+  margin-top: 0.5rem;
+  padding-inline: 1rem 0.5rem;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .site-header[data-compact] .header-shell {
-    animation: pill-in var(--dur-base) var(--ease-out);
+.site-header[data-state="tab"] .header-row {
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  height: 2.75rem;
+  margin-top: 0.5rem;
+  padding-inline: 0.75rem 1rem;
+}
+.header-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+.header-crumb,
+.header-section {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-subtle);
+}
+.header-section {
+  display: none;
+  max-width: 24ch;
+  color: var(--text-muted);
+}
+.site-header[data-state="pill"] .header-crumb,
+.site-header[data-state="tab"] .header-crumb {
+  display: none;
+}
+.site-header[data-state="tab"] .header-section {
+  display: block;
+}
+.site-header[data-state="tab"] :is(.header-nav, .header-actions) {
+  display: none;
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .header-crumb {
+    display: none;
   }
 }
-@keyframes pill-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem) scale(1.02);
-  }
+.site-header[data-state="tab"] .header-brand :is(a) {
+  min-height: 2.25rem;
 }
-.site-header[data-menu]::before {
-  opacity: 0;
+.site-header[data-state="tab"] .header-brand svg {
+  height: 1.25rem;
 }
 
-.header-rule {
-  position: absolute;
-  left: 0;
-  bottom: 0.25rem;
-  width: 100px;
-  height: 2px;
-  background: var(--accent);
-  transform-origin: 0 50%;
-  opacity: 0;
+.header-nav {
+  display: none;
+}
+@media (min-width: 768px) {
+  .header-nav {
+    display: block;
+  }
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.header-search {
+  display: flex;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
   transition:
-    transform 0.55s var(--ease-out),
-    opacity var(--dur-fast) linear;
+    color var(--dur-fast) var(--ease-out-soft),
+    transform var(--dur-instant) var(--ease-out);
+}
+.header-search:hover {
+  color: var(--text);
+}
+.header-search:active {
+  transform: scale(0.97);
+}
+@media (min-width: 768px) {
+  .header-search {
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+}
+
+/* ---------- Nav: labels, and the lime blob that carries the current one ---------- */
+.header-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  transition: color var(--dur-fast) var(--ease-out-soft);
+}
+@media (min-width: 1024px) {
+  .header-link {
+    padding-inline: 1rem;
+  }
+}
+a.header-link:hover,
+a.header-link[aria-current="page"] {
+  color: var(--text);
+}
+.nav-blob {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: var(--accent);
+  clip-path: inset(0.5rem var(--br, 100%) 0.5rem var(--bl, 0) round 999px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) linear;
+}
+.nav-blob .header-link {
+  color: var(--accent-ink);
+}
+
+/* Mobile menu: the pill opens into a full-screen sheet of the same glass. */
+.menu-sheet {
+  background:
+    linear-gradient(var(--glass-shine), transparent 30%),
+    color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 /* Burger: three rules that fold into a cross. */
@@ -170,25 +325,4 @@
 }
 .palette [role="option"][aria-selected="true"] .brand-icon {
   color: var(--brand-color);
-}
-
-/* Footer wordmark: sized to the width of its container. */
-.wordmark {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-variation-settings: "opsz" 96;
-  font-size: 23cqi;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  color: var(--text);
-}
-@container (min-width: 40rem) {
-  .wordmark {
-    flex-direction: row;
-    justify-content: space-between;
-    font-size: 13.2cqi;
-  }
 }

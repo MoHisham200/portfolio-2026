@@ -21,7 +21,7 @@ function Chapter({ title, note, children }: { title: string; note: ReactNode; ch
 
 export default function Story() {
   return (
-    <section id="story" data-scene="grid-calm" aria-labelledby="story-title" className="scroll-mt-24 py-(--section-y)">
+    <section id="story" aria-labelledby="story-title" className="scroll-mt-24 py-(--section-y)">
       <Container>
         <h2 id="story-title" className="sr-only">
           Story

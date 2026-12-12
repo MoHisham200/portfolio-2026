@@ -22,7 +22,8 @@ const SCRAMBLE_MS = 280;
 const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 const running = new WeakSet<HTMLElement>();
 
-function scramble(el: HTMLElement) {
+/** Resolve a label out of code characters, once (a second call while running is ignored). */
+export function scramble(el: HTMLElement) {
   const text = el.textContent ?? "";
   if (running.has(el) || !text.trim() || el.children.length) return;
   running.add(el);

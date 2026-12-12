@@ -5,7 +5,7 @@ import Workbench from "./Workbench";
 /** The programmer section: real code per platform beside what it renders. */
 export default function UnderTheHood() {
   return (
-    <section data-scene="field" data-pointer aria-labelledby="hood-title" className="py-(--section-y)">
+    <section data-scene="rain" aria-labelledby="hood-title" className="py-(--section-y)">
       <Container>
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 id="hood-title" className="text-4xl">

@@ -94,11 +94,11 @@ function field({ ctx, w, h, t, scroll, rich, font, pointer, state }: Frame) {
   }
 }
 
-/** Reading sections: the same grid, drifting very slowly, no reaction. */
-function gridCalm({ ctx, w, h, t, scroll, rich }: Frame) {
+/** Reading sections: the same grid, still. Nothing moves under text that is read. */
+function gridCalm({ ctx, w, h, rich }: Frame) {
   const spacing = rich ? 36 : 44;
-  const dx = (t * 2.2) % spacing;
-  const dy = (t * 1.4 + scroll * 0.08) % spacing;
+  const dx = 0;
+  const dy = 0;
   ctx.fillStyle = rgba(WHITE, 0.07);
   ctx.beginPath();
   for (let y = -spacing; y < h + spacing; y += spacing) {
@@ -149,8 +149,15 @@ function wave({ ctx, w, h, scroll, rich }: Frame) {
   }
 }
 
-/** Construction lines and the real measurements of the screen they are drawn on. */
-function blueprint({ ctx, w, h, font }: Frame) {
+/**
+ * Construction lines and the real measurements of the screen they are drawn on.
+ * They draw themselves as the section scrolls in (columns first, then the rows,
+ * then the dimension line), and stay drawn. Reduced motion: drawn complete.
+ */
+function blueprint({ ctx, w, h, font, scroll }: Frame) {
+  // scroll is 0 under reduced motion (and off screen, where nothing is drawn).
+  const p = scroll <= 0 ? 1 : Math.min(1, scroll / (h * 0.85));
+  const ease = (v: number) => 1 - (1 - Math.min(1, Math.max(0, v))) ** 3;
   const container = Math.min(w, 1440);
   const gutter = Math.max(20, Math.min(40, w * 0.019 + 13));
   const left = Math.round((w - container) / 2 + gutter) + 0.5;
@@ -160,17 +167,23 @@ function blueprint({ ctx, w, h, font }: Frame) {
   ctx.lineWidth = 1;
   ctx.strokeStyle = rgba(WHITE, 0.035);
   ctx.beginPath();
-  for (let x = left; x <= right + 1; x += column) {
+  let i = 0;
+  for (let x = left; x <= right + 1; x += column, i++) {
+    const k = ease(p * 1.8 - i * 0.05);
+    if (k <= 0) continue;
     ctx.moveTo(Math.round(x) + 0.5, 0);
-    ctx.lineTo(Math.round(x) + 0.5, h);
+    ctx.lineTo(Math.round(x) + 0.5, h * k);
   }
-  for (let y = 120.5; y < h; y += 240) {
+  const rows = ease(p * 1.6 - 0.3);
+  for (let y = 120.5; y < h && rows > 0; y += 240) {
     ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
+    ctx.lineTo(w * rows, y);
   }
   ctx.stroke();
 
-  // Dimension line across the content, with its ticks.
+  // Dimension line across the content, with its ticks: the last to arrive.
+  if (p < 0.6) return;
+  ctx.globalAlpha = ease((p - 0.6) / 0.4);
   const dim = h - 36.5;
   ctx.strokeStyle = rgba(LIME, 0.22);
   ctx.fillStyle = rgba(LIME, 0.45);
@@ -196,12 +209,13 @@ function blueprint({ ctx, w, h, font }: Frame) {
   ctx.fillText(`${Math.round(right - left)}`, w / 2, dim - 4);
   ctx.textAlign = "left";
   ctx.fillText(`${Math.round(column)}`, left + 4, 118);
+  ctx.globalAlpha = 1;
 }
 
 export const scenes: Record<SceneName, { paint: (f: Frame) => void; animates: boolean; scrollOnly?: boolean }> = {
   field: { paint: field, animates: true },
-  "grid-calm": { paint: gridCalm, animates: true },
+  "grid-calm": { paint: gridCalm, animates: false },
   rain: { paint: rain, animates: true },
   wave: { paint: wave, animates: true, scrollOnly: true },
-  blueprint: { paint: blueprint, animates: false },
+  blueprint: { paint: blueprint, animates: true, scrollOnly: true },
 };

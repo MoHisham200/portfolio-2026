@@ -39,6 +39,18 @@
   --glass-border: rgb(242 244 240 / 0.1);
   --glass-highlight: rgb(255 255 255 / 0.14); /* top rim light */
   --glass-shine: rgb(255 255 255 / 0.06); /* pointer-following specular */
+  --glass-tint: rgb(14 16 15 / 0.52); /* liquid header body */
+  --glass-rim-top: rgb(255 255 255 / 0.22); /* liquid header rim, lit edge */
+  --glass-spec: rgb(255 255 255 / 0.1); /* liquid header specular */
+
+  /* ---------- Masks: opaque ink for mask-image gradients (only its alpha counts) ---------- */
+  --mask: #000;
+
+  /* ---------- Transitions ---------- */
+  --panel-dim: #000; /* the receding page darkens toward black */
+  /* Film grain for the closing call: SVG noise, alpha only. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --slat-grain: rgb(242 244 240 / 0.025); /* fine vertical grain on the transition slats */
 
 
   /* ---------- Fluid type scale: 375px -> 1440px ---------- */
@@ -64,6 +76,7 @@
   --z-base: 1;
   --z-header: 50;
   --z-menu: 40; /* under the header bar, so the menu button stays on top */
+  --z-panel: 80; /* page transition panel: over the header, under the intro */
   --z-loader: 90;
   --z-cursor: 100;
 

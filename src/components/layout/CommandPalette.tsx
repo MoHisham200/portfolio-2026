@@ -54,6 +54,16 @@ export default function CommandPalette({ open, onClose, projects }: Props) {
         run: go(n.href),
       })),
       {
+        // Availability lives here and on Contact, not in the header bar.
+        id: "available",
+        group: "Actions" as const,
+        label: "Available for new projects",
+        meta: "Start a project",
+        words: "available availability hire work with start project free book",
+        icon: <ArrowRight />,
+        run: go("/contact"),
+      },
+      {
         id: "copy-email",
         group: "Actions" as const,
         label: "Copy email address",

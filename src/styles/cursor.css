@@ -18,7 +18,6 @@ html.has-cursor dialog * {
   inset: 0;
   z-index: var(--z-cursor);
   pointer-events: none;
-  view-transition-name: site-cursor;
 }
 .cur > * {
   position: absolute;

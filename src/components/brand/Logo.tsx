@@ -11,6 +11,8 @@ type LogoProps = {
   replayOnHover?: boolean;
   /** Delay before the intro starts, in seconds */
   delay?: number;
+  /** Playback speed of the draw-in (the preloader draws it faster) */
+  speed?: number;
 };
 
 const ACCENT = "#B9F26B";
@@ -28,6 +30,7 @@ export default function Logo({
   animate = true,
   replayOnHover = true,
   delay = 0,
+  speed = 1,
 }: LogoProps) {
   const root = useRef<SVGSVGElement>(null);
   const draw = useRef<gsap.core.Timeline | null>(null);
@@ -56,7 +59,8 @@ export default function Logo({
               { strokeDashoffset: 1.05, opacity: 0 },
               { strokeDashoffset: 0, opacity: 1, duration: 0.45, ease: "power2.inOut" },
               0.9,
-            );
+            )
+            .timeScale(speed);
         }
         // The hover: a state, not a replay. The brackets open and the slash lights up
         // on enter, and the same timeline reverses on leave from wherever it is, so
@@ -73,7 +77,7 @@ export default function Logo({
         hover.current = null;
       };
     },
-    [animate, delay],
+    [animate, delay, speed],
     root,
   );
 
