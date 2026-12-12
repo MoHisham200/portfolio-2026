@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
 import Button from "@/components/ui/Button";
 import SystemPage from "@/components/system/SystemPage";
+import { pageMeta } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Page not found",
-  robots: { index: false },
-  // Otherwise the root layout's canonical (the home page) is inherited.
-  alternates: { canonical: null },
-};
+/** No canonical, not indexed. Prerendered at /404 and copied to /404.html. */
+export const meta = () => pageMeta({ title: "Page not found", noindex: true });
 
 export default function NotFound() {
   return (

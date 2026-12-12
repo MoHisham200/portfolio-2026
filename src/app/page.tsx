@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import Proof from "@/components/home/Proof";
 import Platforms from "@/components/home/Platforms";
@@ -8,10 +7,11 @@ import ServiceList from "@/components/home/ServiceList";
 import GitLog from "@/components/home/GitLog";
 import PortfolioTeaser from "@/components/home/PortfolioTeaser";
 import { Stack, StackOver, StackUnder } from "@/components/motion/Stack";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({ description: site.description, path: "/" });
+export const meta = () =>
+  pageMeta({ description: site.description, path: "/" });
 
 /**
  * Home. Each section has its own grid, density and background so the page never

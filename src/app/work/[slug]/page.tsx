@@ -1,35 +1,27 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
+import type { Route } from "./+types/page";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import TransitionLink from "@/components/transition/TransitionLink";
+import Img from "@/components/media/Img";
 import CaseDevices from "@/components/work/CaseDevices";
 import NextCase from "@/components/work/NextCase";
 import PlatformMark from "@/components/work/PlatformMark";
 import { ArrowLeft, ArrowRight, External } from "@/components/icons/ui";
 import ProjectName from "@/components/work/ProjectName";
+import NotFound from "@/app/not-found";
 import { arabic } from "@/lib/arabic-font";
-import { pageMetadata } from "@/lib/metadata";
-import { builtOn, getProject, heroTheme, hostOf, neighbours, platformLabel, projects } from "@/lib/work";
+import { pageMeta } from "@/lib/metadata";
+import { builtOn, getProject, heroTheme, hostOf, neighbours, platformLabel } from "@/lib/work";
 
 /*
- * Every block on this page is the project's own (name, colours, screenshots), so
- * there is no shared shell worth prefetching across projects; the page transition
- * covers the navigation. Each page is still prerendered from generateStaticParams.
+ * Every project in data/projects.json is prerendered at build time
+ * (react-router.config.ts). An unknown slug renders the 404 page.
  */
-export const instant = false;
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const p = getProject(slug);
-  if (!p) return {};
-  return pageMetadata({
+export function meta({ params }: Route.MetaArgs) {
+  const p = getProject(params.slug);
+  if (!p) return pageMeta({ title: "Page not found", noindex: true });
+  return pageMeta({
     title: p.name,
     description: p.description,
     path: `/work/${p.slug}`,
@@ -42,10 +34,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
  * the brand's darkest colour, the home page on a desktop and a phone (scroll them),
  * the facts, what was built, the palette and fonts, then the next project.
  */
-export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
-  const { slug } = await params;
-  const p = getProject(slug);
-  if (!p) notFound();
+export default function ProjectPage({ params }: Route.ComponentProps) {
+  const p = getProject(params.slug);
+  if (!p) return <NotFound />;
 
   const theme = heroTheme(p);
   const { prev, next } = neighbours(p.slug);
@@ -207,7 +198,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 </span>
               </span>
               <span className="zoom relative block aspect-[16/10] overflow-hidden rounded-lg shadow-lg md:col-span-5 md:col-start-8">
-                <Image src={next.thumbs.desktop} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover object-top" />
+                <Img src={next.thumbs.desktop} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover object-top" />
               </span>
             </TransitionLink>
             <p className="mt-10">

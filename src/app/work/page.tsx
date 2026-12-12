@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import CustomCode from "@/components/work/CustomCode";
 import PortfolioShowcase from "@/components/work/PortfolioShowcase";
 import WorkIndex from "@/components/work/WorkIndex";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMeta } from "@/lib/metadata";
 import { totals } from "@/lib/stats";
 import { platformGroups, projects } from "@/lib/work";
 import { toCard } from "@/lib/work-card";
 
-export const metadata: Metadata = pageMetadata({
+export const meta = () =>
+  pageMeta({
   title: "Work",
   description: `${totals.sitesLabel} websites and stores delivered by Mohamed Hisham. ${projects.length} selected ones on Salla, Zid, Shopify and WordPress, each shown in its own colours.`,
   path: "/work",

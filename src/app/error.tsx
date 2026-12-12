@@ -1,10 +1,9 @@
-"use client";
-
 import { useEffect } from "react";
 import Button from "@/components/ui/Button";
 import SystemPage from "@/components/system/SystemPage";
 
-export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+/** Rendered by the root ErrorBoundary (src/app/root.tsx) for anything but a 404. */
+export default function ErrorPage({ error }: { error: unknown }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -16,7 +15,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
       lead="It is on my side, not yours. Try once more; if it keeps happening, the rest of the site still works."
       actions={
         <>
-          <Button size="lg" onClick={() => retry()} arrow>
+          <Button size="lg" onClick={() => window.location.reload()} arrow>
             Try again
           </Button>
           <Button href="/" variant="ghost" size="lg">

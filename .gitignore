@@ -13,9 +13,6 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
 
 # production
 /build
@@ -39,7 +36,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # personal originals (never push)
 /raw/
@@ -66,3 +62,11 @@ next-env.d.ts
 
 # graphify knowledge graph (generated)
 /graphify-out/
+/docs/parity/
+
+# React Router / Vite
+/.react-router/
+/build/
+
+# build-time image variants (npm run images)
+/public/_img/
