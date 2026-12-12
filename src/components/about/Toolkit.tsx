@@ -29,7 +29,7 @@ const groups: { name: string; items: Skill[] }[] = [
       ["javascript", "JavaScript", "Theme tweaks and storefront behaviour"],
       ["typescript", "TypeScript", "Custom builds that stay maintainable"],
       ["react", "React", "Interfaces with real state"],
-      ["nextjs", "Next.js", "Custom sites, this one included"],
+      ["nextjs", "Next.js", "Custom sites and web apps"],
     ],
   },
   {
