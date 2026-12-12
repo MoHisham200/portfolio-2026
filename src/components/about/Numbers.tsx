@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, type CSSProperties } from "react";
 import Container from "@/components/ui/Container";
 import BrandIcon, { brandColor, type BrandName } from "@/components/icons/BrandIcon";

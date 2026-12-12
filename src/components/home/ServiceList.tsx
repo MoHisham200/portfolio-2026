@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, useState, type PointerEvent } from "react";
 import Container from "@/components/ui/Container";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";

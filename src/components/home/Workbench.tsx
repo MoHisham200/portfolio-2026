@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import type { Snippet, SnippetId } from "@/lib/snippets";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
 import Container from "@/components/ui/Container";

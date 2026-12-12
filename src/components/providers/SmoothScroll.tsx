@@ -1,5 +1,3 @@
-﻿"use client";
-
 import { useEffect, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { REDUCED_MOTION_QUERY, isLite, onMotion } from "@/lib/motion";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import { ArrowRight, Close, Copy, External, Search } from "@/components/icons/ui";

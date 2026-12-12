@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, type DependencyList, type RefObject } from "react";
 
 /**

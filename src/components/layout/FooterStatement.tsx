@@ -1,7 +1,5 @@
-"use client";
-
 import { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import Button from "@/components/ui/Button";
 import CopyEmail from "@/components/ui/CopyEmail";
 import { Copy } from "@/components/icons/ui";
@@ -16,7 +14,7 @@ import { site } from "@/lib/site";
  * the motion runtime arrives, or reduced motion: shown at full strength.
  */
 export default function FooterStatement() {
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
   const text = useRef<HTMLHeadingElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const hidden = pathname === "/contact" || pathname === "/about";

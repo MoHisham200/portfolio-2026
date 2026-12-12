@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { nav, site } from "@/lib/site";

@@ -1,15 +1,14 @@
-"use client";
-
-import Link from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
+import { Link } from "react-router";
 import { usePageTransition, type TransitionKind } from "./TransitionProvider";
 
-type Props = ComponentProps<typeof Link> & { href: string; kind?: TransitionKind };
+type Props = Omit<ComponentProps<typeof Link>, "to"> & { href: string; kind?: TransitionKind };
 
 /**
- * next/link that routes through the page transition. A link that contains a
- * [data-shared] image morphs it into the destination's [data-shared-target].
- * Modified clicks behave natively.
+ * React Router <Link> that routes through the page transition. A link that contains
+ * a [data-shared] image morphs it into the destination's [data-shared-target].
+ * Modified clicks behave natively. The next route's code is fetched on hover or
+ * focus (prefetch="intent"), so the transition rarely waits for it.
  */
 export default function TransitionLink({ href, kind, onClick, target, ...rest }: Props) {
   const { navigate } = usePageTransition();
@@ -31,5 +30,5 @@ export default function TransitionLink({ href, kind, onClick, target, ...rest }:
     navigate(href, { kind: shared ? "morph" : kind, shared });
   };
 
-  return <Link href={href} target={target} onClick={handleClick} {...rest} />;
+  return <Link to={href} prefetch="intent" target={target} onClick={handleClick} {...rest} />;
 }

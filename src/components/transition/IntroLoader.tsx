@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
 import { loadMotion } from "@/lib/motion";
@@ -44,7 +42,9 @@ export default function IntroLoader() {
           onComplete: () => {
             try {
               sessionStorage.setItem(INTRO_KEY, "1");
-            } catch {}
+            } catch {
+              // Storage blocked (private mode): the intro simply plays again next visit.
+            }
             setGone(true);
           },
         })

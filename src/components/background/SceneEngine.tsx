@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
 import { newState, scenes, type SceneName, type SceneState } from "./scenes";
@@ -29,7 +27,7 @@ type Layer = {
 };
 
 export default function SceneEngine() {
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
 
   useEffect(() => {
     const fine = window.matchMedia(FINE_POINTER_QUERY).matches;

@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useRef, type RefObject } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import Container from "@/components/ui/Container";
 import CairoClock from "./CairoClock";
 import Button from "@/components/ui/Button";
@@ -33,7 +31,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  */
 export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
   const { navigate } = usePageTransition();
   const tl = useRef<gsap.core.Timeline | null>(null);
   const isOpen = useRef(false);

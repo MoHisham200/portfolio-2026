@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import Container from "@/components/ui/Container";
 import { useMotion } from "@/lib/motion";

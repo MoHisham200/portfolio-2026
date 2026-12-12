@@ -1,7 +1,5 @@
-"use client";
-
 import { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router";
 import { inView, useMotion } from "@/lib/motion";
 import { site } from "@/lib/site";
 
@@ -11,7 +9,7 @@ import { site } from "@/lib/site";
  */
 export default function Wordmark() {
   const root = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
 
   useMotion(
     ({ gsap, SplitText }) => {

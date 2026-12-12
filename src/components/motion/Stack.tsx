@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useMotion } from "@/lib/motion";
 

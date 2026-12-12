@@ -1,7 +1,5 @@
-"use client";
-
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocation, useNavigate } from "react-router";
 import { getMotion, prefersReducedMotion } from "@/lib/motion";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
@@ -49,8 +47,8 @@ export function jumpTo(hash: string): boolean {
  * instant. Back/forward never animates and returns to the remembered scroll.
  */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const routerNavigate = useNavigate();
+  const { pathname } = useLocation();
   const busy = useRef(false);
   const committed = useRef<(() => void) | null>(null);
   const destination = useRef("");
@@ -67,8 +65,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        // The router scrolls to the top after the URL has changed but before the new
-        // path is recorded here: that scroll must not overwrite the page being left.
+        // Between the URL changing and the new path being recorded here, a scroll
+        // (the layout settling) must not overwrite the page being left.
         if (popping.current || window.location.pathname !== currentPath.current) return;
         positions.current.set(currentPath.current, window.scrollY);
       });
@@ -116,7 +114,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
 
       destination.current = target.hash;
       if (prefersReducedMotion() || !document.startViewTransition) {
-        router.push(href);
+        void routerNavigate(href);
         return;
       }
 
@@ -131,7 +129,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
         () =>
           new Promise<void>((resolve) => {
             committed.current = resolve;
-            router.push(href);
+            void routerNavigate(href);
           }),
       );
       // A route that takes too long (cold dev server, dead network) gets no animation.
@@ -154,7 +152,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
           setCovering(false);
         });
     },
-    [router],
+    [routerNavigate],
   );
 
   // The new route is in the DOM: put it at the right scroll before it is shown.

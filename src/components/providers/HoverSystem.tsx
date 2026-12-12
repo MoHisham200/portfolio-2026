@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 

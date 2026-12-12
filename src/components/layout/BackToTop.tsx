@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowUp } from "@/components/icons/ui";
 import { scrollToTarget } from "@/lib/lenis";
 

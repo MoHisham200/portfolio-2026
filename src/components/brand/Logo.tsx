@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import { useMotion } from "@/lib/motion";
 import { isCovered } from "@/lib/page-events";

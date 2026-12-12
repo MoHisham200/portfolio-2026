@@ -1,5 +1,3 @@
-﻿"use client";
-
 /**
  * The motion runtime chunk. NEVER import this file statically: it is loaded on
  * demand by `loadMotion()` in `@/lib/motion` (use `useMotion` / `onMotion`), so

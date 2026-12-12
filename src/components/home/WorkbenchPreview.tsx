@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { getMotion, loadMotion, prefersReducedMotion } from "@/lib/motion";
 import type { SnippetId } from "@/lib/snippets";

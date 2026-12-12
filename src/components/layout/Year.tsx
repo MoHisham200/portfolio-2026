@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 
 /** Current year, set on the client (no request-time data in the prerendered shell). */

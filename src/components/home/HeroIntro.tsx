@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef, type ReactNode } from "react";
 import { useMotion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";

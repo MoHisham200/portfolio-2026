@@ -1,8 +1,5 @@
-"use client";
-
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation } from "react-router";
 import Logo from "@/components/brand/Logo";
 import Button from "@/components/ui/Button";
 import { Search } from "@/components/icons/ui";
@@ -12,8 +9,9 @@ import { onIdle } from "@/lib/idle";
 import type { PaletteProject } from "./CommandPalette";
 
 // Not part of the first load: each arrives when it is first wanted (or at idle).
-const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
-const CommandPalette = dynamic(() => import("./CommandPalette"), { ssr: false });
+// Both are only mounted after a user action or idle, so never in the prerendered HTML.
+const MobileMenu = lazy(() => import("./MobileMenu"));
+const CommandPalette = lazy(() => import("./CommandPalette"));
 
 const noop = () => () => {};
 const onClient = () => true;
@@ -27,7 +25,7 @@ const shortcut = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "C
  * slides to the current one. Right: search, availability, the one action.
  */
 export default function Header({ projects }: { projects: PaletteProject[] }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const [hidden, setHidden] = useState(false);
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -114,8 +112,8 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
     return onIdle(() => setMenuMounted(true), 4000);
   }, []);
 
-  // The 404 page is prerendered once as /_not-found, so an unknown address reads
-  // "~/404" until hydration; the server and first client render must agree.
+  // The 404 page is prerendered once (as /404, served as /404.html), so an unknown
+  // address reads "~/404" until hydration; the prerender and first client render agree.
   const hydrated = useSyncExternalStore(noop, onClient, onServer);
   const known = nav.some((n) => n.href === pathname) || projects.some((p) => pathname === `/work/${p.slug}`);
   const crumb = pathname === "/" ? "~" : known || hydrated ? `~${pathname}` : "~/404";
@@ -203,8 +201,10 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
           </div>
         </div>
       </header>
-      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} onSearch={openPalette} toggleRef={toggleRef} />}
-      {paletteMounted && <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} />}
+      <Suspense fallback={null}>
+        {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} onSearch={openPalette} toggleRef={toggleRef} />}
+        {paletteMounted && <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} />}
+      </Suspense>
     </>
   );
 }
