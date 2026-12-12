@@ -50,6 +50,10 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 /.lighthouseci/
+/.playwright-mcp/
+
+# machine-local Claude Code settings
+/.claude/settings.local.json
 
 # local QA evidence (screenshots)
 /docs/qa/
@@ -59,3 +63,6 @@ next-env.d.ts
 
 # design linter output
 /.hallmark/
+
+# graphify knowledge graph (generated)
+/graphify-out/

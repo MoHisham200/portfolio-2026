@@ -1,7 +1,7 @@
 ﻿# Mohamed Hisham - Portfolio
 
-Personal portfolio. Next.js (App Router) + TypeScript + Tailwind CSS, `src/` dir, npm.
-See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `node_modules/next/dist/docs/` before writing Next code.
+Personal portfolio. React 19 + Vite + React Router v7 (framework mode, pre-rendered pages) + TypeScript + Tailwind 4, `src/` dir, npm. Serverless endpoints in `/api` as Vercel Functions.
+**Migration in progress:** the current code is still the old Next.js (App Router) build. All new work targets React + Vite. Do not write new Next.js code; port what exists to the new stack. Until the migration is done, [AGENTS.md](AGENTS.md) and `node_modules/next/dist/docs/` only matter for reading the old code.
 
 ## PERMANENT DECISIONS (never change without Mohamed's explicit approval)
 
@@ -13,17 +13,30 @@ See [AGENTS.md](AGENTS.md): this Next.js version has breaking changes - read `no
 - **Pages:** Home, Work, About, Contact + premium header & footer.
 - **Work is the MOST important part:** grouped by platform (Salla, Zid, Shopify, WordPress, EasyOrder, Rekaz, Custom code, Vibe coding). Each project is shown in its own brand identity with desktop + mobile previews and a live link.
 - **Responsive:** Fully responsive, mobile-first quality.
-- **Design skills:** Use the installed design skills (emil, taste, impeccable in `.claude/skills/`) for every UI decision.
+- **Design skills are MANDATORY.** These rules apply to every section you build or change. Skipping a step is only allowed if you say why in the report.
+  - **Before building or changing ANY section:**
+    1. Read `graphify-out/GRAPH_REPORT.md` to see where things live (use `graphify query` / `graphify def` / `graphify importers` for details). Run `graphify update .` after code changes.
+    2. Run `/hallmark` in custom mode with our tokens to set the direction.
+    3. Find 2-3 starting points and say which one you adapt and why. Search **21st** (21st MCP `search`) and the references: reactbits.dev, aceternity.com, magicui.design, 21st.dev. Also check Mohamed's Pinterest board of ideas: https://www.pinterest.com/search/pins/?q=interactive%20web%20design%20portfolio. Open it with the Playwright MCP, skim 20-30 pins and note which idea you take. If Pinterest needs a login, say so and continue.
+    4. Use **Context7** for any library API (Vite, React Router v7, GSAP, Lenis, Tailwind 4, Resend, ...). Never write library code from memory.
+  - **While building:** gsap-skills for every GSAP line. Emil skills (emil-design-eng, animate, choreograph, interrupt-ui, ...) for motion and hover timing. taste-skill + impeccable for layout and typography. hairline only where a line figure earns its place.
+  - **After building:** run `/unslop` on the changed page, then `/hallmark audit`, then `web-design-guidelines`, then take Playwright MCP screenshots at 1440px and 390px. Fix everything flagged before saying it is done.
+  - **Reporting:** Every report to Mohamed ends with a "Skills used" list (skill -> what it changed). A step with no skill used must say why.
+  - **Never paste** a 21st / React Bits / Aceternity / Magic UI component as-is: restyle it fully to our tokens.
+  - Astryx is reference only (global CLI): never install its packages here.
+- **Stack (decided by Mohamed):** React 19 + Vite + React Router v7 (framework mode, pre-rendered pages) + TypeScript + Tailwind 4 + GSAP + ScrollTrigger + Lenis. Serverless endpoints live in `/api` as Vercel Functions.
 - **React Bits Pro is NOT available:** rebuild premium effects from scratch. React Bits free components are copied (TS + Tailwind) into `src/components/reactbits` only when needed.
 - **Hosting:** GitHub now, Vercel later.
 
 ## Stack & conventions
 
+Paths below describe the current code. Keep the same structure and names when porting to React + Vite unless Mohamed approves a change. Check APIs with Context7.
+
 - Animation: GSAP + ScrollTrigger, registered globally in `src/lib/gsap.ts` (import `gsap`, `ScrollTrigger`, `useGSAP` from `@/lib/gsap`). Use `useGSAP` in React components and `gsap.matchMedia()` / `prefersReducedMotion()` for reduced-motion handling.
 - Smooth scroll: Lenis via `src/components/providers/SmoothScroll.tsx`, driven by `gsap.ticker` and synced with ScrollTrigger. Disabled when reduced motion is preferred.
 - Design system: tokens in `src/styles/` (tokens.css, theme.css, base.css), decisions in `docs/DESIGN.md`. Primitives in `src/components/ui`. Tailwind's default colour palette is removed - use system colours only.
 - Page transitions: link internally with `TransitionLink` / `Button href` (routes through a view transition). Entrance animations wait for `onPageReady()` from `src/lib/page-events.ts`.
-- Images: `sharp` is installed for Next image optimization.
+- Images: `sharp` is installed. In the old build it powered Next image optimization; on Vite, optimize images at build time instead (no `next/image`).
 - Work data: `npm run scrape:projects` (Playwright) reads `data/project-links.txt` and writes `data/projects.json` (grouped by platform, typed by `src/types/project.ts`), `data/excluded.json` and screenshots in `public/projects/<slug>/`. Hand-written names, industries and descriptions live in `data/project-overrides.json` and win over scraped fields. Pass a substring to re-scrape one site. `npm run capture:showcase` does the same for the portfolio showcase (`data/showcase.json`, `public/showcase/`). Services live in `data/services.json`.
 - Ask Mohamed before adding any new library.
 - `raw/` holds Mohamed's original photos. NEVER delete or modify it.

@@ -1,0 +1,10 @@
+node_modules/
+.next/
+raw/
+public/projects/
+public/showcase/
+graphify-out/
+.cache/
+docs/qa/
+.playwright-mcp/
+.claude/
