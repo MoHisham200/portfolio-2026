@@ -29,12 +29,14 @@ const FORCE = process.argv.includes("--force");
  * WebP ones by PSNR on our own images (65 ~ WebP 85, 72 ~ WebP 90) while being
  * 25-30% smaller.
  */
-const QUALITY = { ui: { webp: 85, avif: 65 }, photo: { webp: 90, avif: 72 } };
+const QUALITY = { ui: { webp: 85, avif: 65 }, photo: { webp: 90, avif: 72 }, cutout: { webp: 95, avif: 84 } };
 
 /** The listing hover-scroll image is already sized for its slot and used as a plain <img>. */
 const isSkipped = (src: string) => /-full-800\.webp$/.test(src);
 /** Photographs of people get a higher quality and a blur placeholder. */
 const isPhoto = (src: string) => src.startsWith("/images/");
+/** Transparent cut-outs: the highest quality (they are small and sit on top of everything), no blur. */
+const isCutout = (src: string) => /-cutout\.webp$/.test(src);
 
 async function walk(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
@@ -69,7 +71,7 @@ async function processOne(file: string): Promise<[string, ImageEntry] | null> {
   const meta = await sharp(file).metadata();
   const w = meta.width!;
   const h = meta.height!;
-  const q = isPhoto(src) ? QUALITY.photo : QUALITY.ui;
+  const q = isCutout(src) ? QUALITY.cutout : isPhoto(src) ? QUALITY.photo : QUALITY.ui;
 
   for (const width of variantWidths(w)) {
     for (const format of formatsFor(src)) {
@@ -78,11 +80,11 @@ async function processOne(file: string): Promise<[string, ImageEntry] | null> {
       await mkdir(path.dirname(out), { recursive: true });
       const pipeline = sharp(file).resize(width === w ? undefined : width);
       if (format === "avif") await pipeline.avif({ quality: q.avif, effort: 3 }).toFile(out);
-      else await pipeline.webp({ quality: q.webp, effort: 5 }).toFile(out);
+      else await pipeline.webp({ quality: q.webp, alphaQuality: 100, effort: 5 }).toFile(out);
       encoded++;
     }
   }
-  return [src, isPhoto(src) ? [w, h, await blur(file, w, h)] : [w, h]];
+  return [src, isPhoto(src) && !isCutout(src) ? [w, h, await blur(file, w, h)] : [w, h]];
 }
 
 const started = performance.now();

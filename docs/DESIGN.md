@@ -26,6 +26,7 @@ A dark, calm, code-flavoured studio site for one developer. The work (Work page)
 | `--accent` | `#B9F26B` | The logo's lime: primary button, active state, cursor, focus ring | 14.9:1 |
 | `--accent-ink` | `#0B0C0B` | Text on lime | 14.9:1 |
 | `--accent-soft` | lime at 12% | Selected chips, hover washes | — |
+| `--rim` | lime at 55% | The rim light on the hero cut-out only | — |
 | `--danger` | `#F2B36B` | Form errors only (field ring, error text, terminal errors) | 10.6:1 |
 
 Why:
@@ -150,8 +151,8 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 |---|---|---|
 | `field` | Home hero (pointer), system pages | Pixels that turn into code near a light |
 | `wave` | Home proof strip | Rows of dots carrying a wave that moves only with scroll |
-| `blueprint` | Home services, About opening and closing | Construction lines that draw themselves as the section scrolls in, then stay |
-| `rain` | Home "Under the hood", Work custom code | A few slow columns of glyphs, quieter in the middle |
+| `blueprint` | About opening and closing | Construction lines that draw themselves as the section scrolls in, then stay |
+| `rain` | Work custom code | A few slow columns of glyphs, quieter in the middle |
 | `grid-calm` | Platforms, About toolkit | A still dot grid |
 
 The footer's closing call has its own ground in CSS: a still film grain (`--grain`) over a slow lime glow.
@@ -345,24 +346,28 @@ These were run at 375, 768 and 1440 on a production build:
 
 ## 17. Home (`/`)
 
-Nine sections, each with its own grid, density and scene.
+Ten bands, each with its own grid, density and ground. Idea: the work orbits the person who builds it, and every section shows the real store, not a promise.
 
-| # | Section | Composition | Scene |
+| # | Section | Composition | Ground |
 | --- | --- | --- | --- |
-| 1 | Hero | Headline and actions on 8 columns, cut-out portrait on 4; phone: portrait beside the name | `field`, pointer |
-| 2 | Proof | Ruled 5/2/3/2 figures that roll like an odometer | `wave` |
-| 3 | Platforms | List beside a detail panel; phone: two columns | `grid-calm` (still) |
+| 1 | Hero (`Orbit`) | Headline and actions on 6 columns; on 6, the cut-out portrait inside a tilted ring of eight glass cards (screenshots, platform marks, a code card, a vibe card), two side cards tied to the ring by drawn lines, a turning `<MH/>` badge. Phone: six cards, ring at the shoulders, no side cards or pointer | `field`, pointer |
+| 2 | Proof | Ruled figures that roll like an odometer | `wave` |
+| 3 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
 | – | Platform band | The platforms and their marks, moving (`PlatformBand`) | none |
 | 4 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
-| 5 | Under the hood | Editor with a live preview; a line and its output light together | `rain` |
-| 6 | Services | Expanding rows, one open, own line drawings | `blueprint`, drawn on scroll |
-| 7 | Process | `git log --graph` drawn by the scroll | none |
-| 8 | Portfolio sites | Uneven pair of devices and the offer | none |
+| 5 | What I can build for you (`LiveSamples`) | A device frame (desktop / phone) running four small working sites in their own brands (store, product page, landing page, portfolio); "View code" turns it over to a real Twig / Liquid / PHP / TSX snippet. Auto-plays every 9s when idle | none |
+| – | Stack band | Twig, Liquid, PHP, React… moving the other way (`StackBand`) | none |
+| 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" and two slow lime glows | CSS |
+| 7 | Process (`GitLog`) | `git log --graph`: branches draw on scroll, a HEAD tag travels with the scroll, a commit opens its `git show` (side pane on desktop, inline on phones) | none |
+| 8 | Portfolio sites | Carousel of device mockups with drag, arrows and keys, ending on the offer | none |
 | 9 | Closing call | Footer call: "Let's build your next store" | grain (CSS) |
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
-- **Code samples:** `src/lib/snippets.ts`, highlighted at build time by `src/lib/highlight.ts` (no library). A line ending `@@part` is linked to the preview element with that `data-part`. Preview data is labelled as sample data.
-- **Heavy pictures:** rail and board images mount through `useNear`, because native lazy loading started them during the first paint. Mobile Lighthouse performance: 81 (median of 5), CLS 0.
+- **Auto-advance (`useCycle`, `src/lib/use-cycle.ts`):** a CSS timer bar drives the next step; hover and focus hold it, a pause button stops it (WCAG 2.2.2), it runs only in view and never under reduced motion.
+- **Hero cut-out:** `npm run hero:cutout` (`scripts/hero-cutout.mts`) cuts the figure out of the beach photo in `raw/` with `@imgly/background-removal-node`, cleans the edge colour and writes `public/images/me/hero-cutout.webp`; `npm run images` keeps its alpha at full quality. The source photo is small, so a larger original would make it sharper.
+- **Sample code:** `src/lib/sample-code.ts`, highlighted at build time by `src/lib/highlight.ts`. The sample sites use `.example` hosts and their forms post nowhere.
+- **Heavy pictures:** rail and switcher images mount through `useNear`, because native lazy loading started them during the first paint.
+- **Reduced motion:** the ring is a still composition placed by CSS trig, the deck does not stack, the git log is drawn complete with HEAD on the top commit, the carousel and samples do not auto-move.
 
 ## 18. About and Contact
 

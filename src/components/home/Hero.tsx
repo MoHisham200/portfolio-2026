@@ -1,64 +1,82 @@
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-import Portrait from "@/components/media/Portrait";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
-import TransitionLink from "@/components/transition/TransitionLink";
+import { getProject } from "@/lib/work";
+import { totals } from "@/lib/stats";
 import HeroIntro from "./HeroIntro";
 import TypedPlatform from "./TypedPlatform";
+import Orbit, { type OrbitCard } from "./Orbit";
 
-const hero = "/images/me/hero.webp";
+const shot = (slug: string, platform: string): OrbitCard[] => {
+  const p = getProject(slug);
+  return p ? [{ kind: "shot", key: slug, src: p.thumbs.desktop, name: p.name, platform }] : [];
+};
 
-const marks: [BrandName, string, string][] = [
-  ["salla", "Salla", "salla"],
-  ["zid", "Zid", "zid"],
-  ["shopify", "Shopify", "shopify"],
-  ["wordpress", "WordPress", "wordpress"],
-  ["woocommerce", "WooCommerce", "woocommerce"],
-  ["easyorder", "EasyOrder", "easyorder"],
-  ["rekaz", "Rekaz", "rekaz"],
-  ["claudecode", "Claude Code", "custom"],
+/** Eight from 768px up, the first six on a phone. */
+const cards: OrbitCard[] = [
+  { kind: "brand", key: "salla", brand: "salla", label: "Salla" },
+  ...shot("mujaddid", "Salla"),
+  { kind: "brand", key: "wordpress", brand: "wordpress", label: "WordPress" },
+  { kind: "vibe", key: "vibe" },
+  { kind: "brand", key: "shopify", brand: "shopify", label: "Shopify" },
+  ...shot("elovyn", "WordPress"),
+  { kind: "brand", key: "zid", brand: "zid", label: "Zid" },
+  { kind: "code", key: "code" },
+];
+
+const platforms: [BrandName, string][] = [
+  ["salla", "Salla"],
+  ["zid", "Zid"],
+  ["shopify", "Shopify"],
+  ["wordpress", "WordPress"],
+  ["easyorder", "EasyOrder"],
+  ["rekaz", "Rekaz"],
 ];
 
 /**
- * Home hero. Desktop: the offer on the left, the portrait on the right. Phone:
- * a small portrait beside the name, then the offer, so the face and the action
- * are both on the first screen.
+ * Home hero: the offer on the left, and on the right the cut-out portrait with the
+ * work orbiting him. Phone: the stage first (smaller ring, six cards), then the
+ * offer, so the face and the action are both on the first screen.
  */
 export default function Hero() {
   return (
-    <section data-scene="field" data-pointer className="flex min-h-svh flex-col justify-center pt-24 pb-6 md:pt-28">
-      <Container className="hero-grid">
-        <p className="hero-grid__who">
-          <span className="block font-display text-xl font-bold">Mohamed Hisham</span>
-          <span className="block text-sm text-muted">WordPress, e-commerce and front-end developer</span>
-          <span className="hero-chip">
-            <span aria-hidden="true" className="size-1.5 bg-accent" />
-            Egypt · Remote
-          </span>
-        </p>
-
-        <div className="hero-grid__photo">
-          <Portrait
-            hero
-            src={hero}
-            alt="Mohamed Hisham smiling on a beach at dusk, in a black T-shirt, the sea behind him"
-            caption="By the sea, at dusk"
-            sizes="(min-width: 1440px) 520px, (min-width: 1024px) 36vw, 112px"
-            position="50% 15%"
-            className="h-full w-full max-lg:[&_figcaption]:hidden"
+    <section data-scene="field" data-pointer aria-labelledby="hero-title" className="hero flex min-h-svh flex-col justify-center pt-20 pb-8 md:pt-28">
+      <Container className="hero__grid">
+        <div className="hero__stage">
+          <Orbit
+            cards={cards}
+            side={{
+              left: (
+                <>
+                  <p className="font-display text-3xl leading-none font-bold tracking-[-0.02em] tabular-nums">{totals.sitesLabel}</p>
+                  <p className="mt-1 text-sm text-muted">websites and stores delivered</p>
+                </>
+              ),
+              right: (
+                <>
+                  <p className="text-sm text-muted">Built on</p>
+                  <ul aria-label="Platforms" className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                    {platforms.map(([brand, label]) => (
+                      <li key={brand} className="flex items-center gap-1.5 text-sm whitespace-nowrap">
+                        <BrandIcon name={brand} className="size-3.5" />
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ),
+            }}
           />
         </div>
 
-        <h1 className="hero-grid__title">
-          Stores that sell,
-          <br />
-          built on <TypedPlatform />
-        </h1>
-
-        <HeroIntro className="hero-grid__rest">
-          <p data-hero-item className="max-w-[44ch] text-lg text-muted">
-            For brands in Saudi Arabia, Egypt and the Gulf. Fast pages, clean theme code, custom work where the
-            platform stops.
+        <HeroIntro className="hero__copy" delay={0.1}>
+          <h1 id="hero-title" data-hero-item className="hero__title">
+            Stores that sell,
+            <br />
+            built on <TypedPlatform />
+          </h1>
+          <p data-hero-item className="max-w-[42ch] text-lg text-muted">
+            I&rsquo;m Mohamed Hisham: stores and company sites for brands in Saudi Arabia, Egypt and the Gulf.
           </p>
           <div data-hero-item className="flex flex-wrap items-center gap-3">
             <Button href="/contact" size="lg" arrow>
@@ -68,19 +86,6 @@ export default function Hero() {
               See the work
             </Button>
           </div>
-          <ul data-hero-item aria-label="Platforms" className="grid grid-cols-8 items-center sm:flex sm:gap-1">
-            {marks.map(([brand, label, id]) => (
-              <li key={brand}>
-                <TransitionLink
-                  href={`/work?platform=${id}`}
-                  title={label}
-                  className="group flex h-11 w-full items-center justify-center rounded-md sm:w-11"
-                >
-                  <BrandIcon name={brand} label={label} className={brand === "woocommerce" ? "size-8" : "size-6"} />
-                </TransitionLink>
-              </li>
-            ))}
-          </ul>
         </HeroIntro>
       </Container>
     </section>

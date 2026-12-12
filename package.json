@@ -14,7 +14,8 @@
     "scrape:projects": "tsx scripts/scrape-projects.mts && npm run -s build:work",
     "build:work": "tsx scripts/build-work-data.mts",
     "capture:showcase": "tsx scripts/capture-showcase.mts && npm run -s build:work",
-    "photos": "tsx scripts/cutout.mts && tsx scripts/photos.mts"
+    "photos": "tsx scripts/cutout.mts && tsx scripts/photos.mts",
+    "hero:cutout": "tsx scripts/hero-cutout.mts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

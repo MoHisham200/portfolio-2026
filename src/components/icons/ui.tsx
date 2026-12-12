@@ -74,3 +74,28 @@ export const Search = (p: Props) => (
     <path d="m10 10 3.5 3.5" />
   </Icon>
 );
+export const Pause = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5.5 3.5v9M10.5 3.5v9" />
+  </Icon>
+);
+export const Play = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5 3.5v9l7-4.5z" />
+  </Icon>
+);
+export const Desktop = (p: Props) => (
+  <Icon {...p}>
+    <path d="M2 3.5h12v8H2zM6 14h4M8 11.5V14" />
+  </Icon>
+);
+export const Phone = (p: Props) => (
+  <Icon {...p}>
+    <path d="M4.5 1.5h7v13h-7zM7 12.5h2" />
+  </Icon>
+);
+export const Code = (p: Props) => (
+  <Icon {...p}>
+    <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" />
+  </Icon>
+);
