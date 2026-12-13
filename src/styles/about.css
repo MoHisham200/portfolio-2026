@@ -400,9 +400,25 @@
 .mosaic {
   padding-block: var(--section-y);
 }
+/* The figure holds on screen while the scroll assembles it (CSS sticky, so no
+ * pin spacer and no layout jump). */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .mosaic {
+    height: 220svh;
+    padding-block: 0;
+  }
+  html[data-js] .mosaic__pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: 100svh;
+    padding-top: var(--header-h);
+  }
+}
 .mosaic__stage {
   position: relative;
-  height: clamp(9rem, 30vw, 26rem);
+  height: clamp(10rem, 32vw, 28rem);
 }
 .mosaic__type,
 .mosaic__canvas {
