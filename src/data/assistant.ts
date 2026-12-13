@@ -60,12 +60,13 @@ export const ui = {
   /** The first line of a WhatsApp message started from the chat. */
   whatsappText: t("Hi Mohamed, I found you through your portfolio.", "هلا محمد، وصلت لك من موقعك."),
   form: {
-    title: t("Leave Mohamed a message", "اترك رسالة لمحمد"),
+    title: t("Ask Mohamed directly", "اسأل محمد مباشرة"),
+    whatsapp: t("Send on WhatsApp", "أرسل على الواتساب"),
     name: t("Your name", "اسمك"),
     contact: t("Email or WhatsApp number", "الإيميل أو رقم الواتساب"),
     contactHint: t("WhatsApp with the country code, like +966…", "الواتساب مع رمز الدولة، مثل ‎+966…"),
-    message: t("Message", "الرسالة"),
-    submit: t("Send message", "أرسل الرسالة"),
+    message: t("Your question", "سؤالك"),
+    submit: t("Email it to Mohamed", "أرسله لمحمد بالإيميل"),
     sending: t("Sending…", "جاري الإرسال…"),
     cancel: t("Cancel", "إلغاء"),
     errors: {
@@ -91,7 +92,7 @@ const chip = {
   },
   email: { label: t("Copy email", "انسخ الإيميل"), action: { type: "email" } },
   message: {
-    label: t("Leave a message", "اترك رسالة"),
+    label: t("Ask Mohamed directly", "اسأل محمد مباشرة"),
     action: { type: "message" },
   },
   home: { label: t("Something else", "شي ثاني"), action: to("start") },
@@ -109,6 +110,9 @@ const chip = {
     action: go("/#process"),
   },
 } satisfies Record<string, Chip>;
+
+/** Offered after any typed question. */
+export const forward: Chip = chip.message;
 
 /** A recommendation: the platform, why, an example, then the next step. */
 const rec = (lines: Text[], example: { href: string; label: Text }, start: Action, mark?: BrandName): Node => ({
@@ -136,17 +140,45 @@ const nodeTable = {
       ),
     ],
     chips: [
-      chip.work,
-      {
-        label: t("What do you build?", "وش يسوّي محمد؟"),
-        action: to("services"),
-      },
+      { label: t("What do you build?", "وش يسوّي محمد؟"), action: to("services") },
       chip.quiz,
-      chip.process,
-      chip.start,
+      { label: t("Platforms", "المنصات"), action: to("platforms") },
+      { label: t("How long does it take?", "كم ياخذ وقت؟"), action: to("time") },
+      { label: t("Arabic, right-to-left stores?", "متاجر عربي من اليمين؟"), action: to("arabic") },
+      { label: t("Support after launch?", "فيه دعم بعد الإطلاق؟"), action: to("support") },
+      { label: t("Portfolio sites", "مواقع بورتفوليو"), action: to("svc-portfolio") },
+      { label: t("Custom or vibe-coded apps", "تطبيقات مخصصة و Vibe coding"), action: to("svc-custom") },
+      { label: t("How do I start?", "كيف أبدأ؟"), action: to("start-how") },
+      { label: t("See work by platform", "الأعمال حسب المنصة"), action: to("work") },
+      chip.message,
       chip.whatsapp,
       chip.email,
     ],
+  },
+
+  platforms: {
+    say: [t("Which one do you want to hear about?", "عن أي منصة تبي تعرف؟")],
+    chips: [
+      { label: t("Salla", "سلة"), action: to("salla"), mark: "salla" },
+      { label: t("Zid", "زد"), action: to("zid"), mark: "zid" },
+      { label: t("Shopify", "شوبيفاي"), action: to("shopify"), mark: "shopify" },
+      { label: t("WordPress", "ووردبريس"), action: to("wordpress"), mark: "wordpress" },
+      { label: t("EasyOrder", "إيزي أوردر"), action: to("easyorder"), mark: "easyorder" },
+      { label: t("Rekaz", "ركاز"), action: to("rekaz"), mark: "rekaz" },
+      { label: t("Custom code", "برمجة خاصة"), action: to("custom"), mark: "claudecode" },
+      chip.quiz,
+      chip.home,
+    ],
+  },
+
+  "start-how": {
+    say: [
+      t(
+        "Send a few lines: what you sell or do, the platform if you have one, and when you need it. Mohamed replies with a plan and a quote.",
+        "أرسل كم سطر: وش تبيع أو تقدّم، والمنصة لو عندك، ومتى تحتاجه. ومحمد يرد عليك بخطة وعرض سعر.",
+      ),
+    ],
+    chips: [chip.start, chip.message, chip.whatsapp, chip.process, chip.home],
   },
 
   /* ---------------------------------------------------------------- work */
@@ -629,7 +661,12 @@ const nodeTable = {
     chips: [chip.work, chip.start, chip.whatsapp],
   },
   unknown: {
-    say: [t("I'm a simple assistant, Mohamed answers this himself.", "أنا مساعد بسيط، هذا السؤال محمد يجاوبه بنفسه.")],
+    say: [
+      t(
+        "I can't answer that from my script. Send it to Mohamed: by email here, or on WhatsApp.",
+        "هذا ما عندي له رد جاهز. أرسله لمحمد: بالإيميل من هنا، أو على الواتساب.",
+      ),
+    ],
     chips: [chip.whatsapp, chip.email, chip.message, chip.home],
   },
 

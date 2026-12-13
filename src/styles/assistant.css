@@ -1,148 +1,300 @@
 /*
- * Mini Mohamed (components/assistant): the bubble docked bottom-left, the one-time
- * greeting, and the chat panel that grows out of the bubble's corner.
+ * Mini Mohamed (components/assistant): the walking character, his speech bubble,
+ * and the chat panel.
  */
 .mm {
   --mm-edge: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
-  --mm-bubble: 3.75rem;
+}
+
+/* ---------- The walker ---------- */
+.mm-walker {
+  position: fixed;
+  z-index: var(--z-assistant);
+  left: 0;
+  bottom: env(safe-area-inset-bottom, 0px);
+  width: 3.25rem;
+  height: 4.96rem;
+  /* Only the man himself takes clicks. */
+  pointer-events: none;
+  visibility: hidden;
+}
+.mm-walker[data-ready] {
+  visibility: visible;
+}
+.mm-man {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  pointer-events: auto;
+}
+.mm-man:focus-visible,
+.mm-chipback:focus-visible,
+.mm-hide:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mm-hide {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.75rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out-soft);
+}
+.mm-walker:hover .mm-hide,
+.mm-walker:focus-within .mm-hide {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .mm-hide {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.mm-chipback {
   position: fixed;
   z-index: var(--z-assistant);
   left: var(--mm-edge);
   bottom: calc(var(--mm-edge) + env(safe-area-inset-bottom, 0px));
-  pointer-events: none;
-}
-.mm > * {
-  pointer-events: auto;
-}
-
-/* ---------- Bubble ---------- */
-.mm-bubble {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--mm-bubble);
-  height: var(--mm-bubble);
-  border-radius: 999px;
-  background: linear-gradient(var(--glass-shine), transparent 60%), color-mix(in srgb, var(--bg) 70%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 0 0 1px var(--glass-border),
-    0 12px 30px -12px rgb(0 0 0 / 0.7);
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out-soft),
-    opacity var(--dur-fast) linear;
-}
-.mm-bubble__face {
-  display: block;
-  width: 100%;
-  height: 100%;
+  width: 3rem;
+  height: 3rem;
   overflow: hidden;
-  border-radius: inherit;
-}
-.mm-bubble__face canvas {
-  display: block;
-}
-@media (hover: hover) and (pointer: fine) {
-  .mm-bubble:hover {
-    transform: translateY(-2px) scale(1.04);
-    box-shadow:
-      inset 0 1px 0 var(--glass-highlight),
-      0 0 0 1px var(--rim),
-      0 16px 34px -12px rgb(0 0 0 / 0.75);
-  }
-}
-.mm-bubble:active {
-  transform: scale(0.96);
-  transition-duration: var(--dur-instant);
-}
-.mm-bubble:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.mm-bubble__wave {
-  position: absolute;
-  inset-inline-end: -0.35rem;
-  top: -0.2rem;
-  padding: 0.3rem 0.35rem;
   border-radius: 999px;
   background: var(--surface-2);
   box-shadow: 0 0 0 1px var(--line-strong);
+  padding: 0.125rem;
+}
+
+/* The speech bubble: beside him, on whichever side has room. */
+.mm-say {
+  position: absolute;
+  top: 0.5rem;
+  right: calc(100% + 0.75rem);
+  width: max-content;
+  max-width: min(15rem, 62vw);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--text);
   opacity: 0;
-  transform: scale(0.6);
+  transform: scale(0.96);
+  transform-origin: right center;
   transition:
-    opacity var(--dur-fast) linear,
+    opacity var(--dur-fast) var(--ease-out-soft),
     transform var(--dur-base) var(--ease-out);
 }
-.mm-bubble__wave[data-on] {
+.mm-walker[data-lane="floor"] .mm-say {
+  right: auto;
+  left: calc(100% + 0.5rem);
+  transform-origin: left center;
+}
+.mm-say[data-on] {
   opacity: 1;
   transform: none;
 }
-.mm-bubble__dot {
-  position: absolute;
-  top: 0.15rem;
-  inset-inline-end: 0.15rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--bg);
+.mm-say:empty {
+  opacity: 0;
+}
+.mm[data-open] .mm-say {
+  display: none;
 }
 
-/* Phones: the closed bubble rests half behind the left edge, a tab that stays
- * clear of the content gutter; focus brings it all the way out. */
-@media (max-width: 39.99rem) {
-  .mm:not([data-open]) .mm-bubble:not(:focus-visible) {
-    transform: translateX(-50%);
+/* ---------- The drawing ---------- */
+.toon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.toon-floor {
+  fill: var(--panel-dim);
+}
+.toon-skin {
+  fill: var(--toon-skin);
+}
+.toon-shade {
+  fill: var(--toon-shade);
+}
+.toon-hair {
+  fill: var(--toon-hair);
+}
+.toon-beard {
+  fill: var(--toon-hair);
+  opacity: 0.88;
+}
+.toon-curl {
+  fill: none;
+  stroke: var(--toon-curl);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.toon-shirt {
+  fill: var(--toon-shirt);
+  stroke: var(--toon-curl);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.toon-jeans {
+  fill: var(--toon-jeans);
+}
+.toon-shoe {
+  fill: var(--accent);
+}
+.toon-mark,
+.toon-line,
+.toon-brows {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toon-mark {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.toon-line {
+  stroke: var(--toon-hair);
+  stroke-width: 1.3;
+}
+.toon-brows {
+  stroke: var(--toon-hair);
+  stroke-width: 2.2;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.toon-white {
+  fill: var(--text);
+}
+.toon-ink {
+  fill: var(--toon-hair);
+}
+.toon-mouth__a,
+.toon-mouth__o,
+.toon-mouth__m {
+  opacity: 0;
+}
+.mm-man:hover .toon-brows,
+.mm-walker[data-wave] .toon-brows {
+  transform: translateY(-2px);
+}
+.toon-leg,
+.toon-arm,
+.toon-upper,
+.toon-eyes {
+  transform-box: view-box;
+}
+.toon-leg--l {
+  transform-origin: 35px 88px;
+}
+.toon-leg--r {
+  transform-origin: 45px 88px;
+}
+.toon-arm--l {
+  transform-origin: 28px 66px;
+}
+.toon-arm--r {
+  transform-origin: 52px 66px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.toon-eyes {
+  transform-origin: 40px 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toon-eyes {
+    animation: toon-blink 4.6s infinite;
+  }
+  .mm-walker[data-walk] .toon-leg--l,
+  .mm-walker[data-walk] .toon-arm--r {
+    animation: toon-swing 0.62s var(--ease-in-out) infinite alternate;
+  }
+  .mm-walker[data-walk] .toon-leg--r,
+  .mm-walker[data-walk] .toon-arm--l {
+    animation: toon-swing 0.62s var(--ease-in-out) infinite alternate-reverse;
+  }
+  .mm-walker[data-walk] .toon-upper {
+    animation: toon-bob 0.31s var(--ease-in-out) infinite alternate;
+  }
+  .mm-walker[data-wave] .toon-arm--r {
+    animation: toon-wave 0.4s var(--ease-in-out) infinite alternate;
+  }
+  .mm-walker[data-talk] .toon-mouth__smile {
+    animation: toon-say-smile 0.54s steps(1) infinite;
+  }
+  .mm-walker[data-talk] .toon-mouth__a {
+    animation: toon-say-a 0.54s steps(1) infinite;
+  }
+  .mm-walker[data-talk] .toon-mouth__o {
+    animation: toon-say-o 0.54s steps(1) infinite;
   }
 }
-
-/* ---------- Greeting ---------- */
-.mm-greet {
-  position: absolute;
-  bottom: calc(var(--mm-bubble) / 2 - 1.3rem);
-  inset-inline-start: calc(var(--mm-bubble) + 0.75rem);
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  width: max-content;
-  max-width: min(19rem, calc(100vw - var(--mm-bubble) - 3rem));
-  padding: 0.25rem 0.25rem 0.25rem 1rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  box-shadow:
-    0 0 0 1px var(--line-strong),
-    0 14px 30px -14px rgb(0 0 0 / 0.7);
-  animation: mm-greet-in var(--dur-slow) var(--ease-out) both;
+@keyframes toon-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  96.5% {
+    transform: scaleY(0.08);
+  }
 }
-.mm-greet__text {
-  min-height: 2.25rem;
-  font-size: var(--step--1);
-  text-align: start;
-  color: var(--text);
-}
-.mm-greet__close {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  color: var(--text-muted);
-  transition:
-    background-color var(--dur-fast) var(--ease-out-soft),
-    color var(--dur-fast) var(--ease-out-soft);
-}
-.mm-greet__close:hover {
-  background: var(--surface-3);
-  color: var(--text);
-}
-@keyframes mm-greet-in {
+@keyframes toon-swing {
   from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes toon-bob {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes toon-wave {
+  from {
+    transform: rotate(-125deg);
+  }
+  to {
+    transform: rotate(-158deg);
+  }
+}
+@keyframes toon-say-smile {
+  0% {
+    opacity: 1;
+  }
+  33%,
+  100% {
     opacity: 0;
-    transform: translateX(-0.5rem) scale(0.96);
+  }
+}
+@keyframes toon-say-a {
+  0% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0;
+  }
+}
+@keyframes toon-say-o {
+  0% {
+    opacity: 0;
+  }
+  66% {
+    opacity: 1;
   }
 }
 
@@ -184,13 +336,14 @@
 
 /* ---------- Panel ---------- */
 .mm-panel {
-  position: absolute;
-  bottom: calc(var(--mm-bubble) + 0.75rem);
-  left: 0;
+  position: fixed;
+  z-index: var(--z-assistant);
+  right: var(--mm-edge);
+  bottom: calc(var(--mm-edge) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   width: min(24.5rem, calc(100vw - 2 * var(--mm-edge)));
-  height: min(37rem, calc(100dvh - var(--mm-bubble) - var(--header-h) - 2.5rem));
+  height: min(38rem, calc(100dvh - var(--header-h) - 2.5rem));
   border-radius: 1.25rem;
   overflow: hidden;
   background: linear-gradient(var(--glass-shine), transparent 30%), color-mix(in srgb, var(--bg) 82%, transparent);
@@ -200,8 +353,7 @@
     inset 0 1px 0 var(--glass-highlight),
     0 0 0 1px var(--glass-border),
     0 30px 70px -24px rgb(0 0 0 / 0.8);
-  /* Grows out of the bubble's corner. */
-  transform-origin: bottom left;
+  transform-origin: bottom right;
   opacity: 0;
   transform: translateY(0.5rem) scale(0.94);
   visibility: hidden;
@@ -549,25 +701,19 @@
 
 /* ---------- Phones: the panel is a sheet over the bottom of the screen ---------- */
 @media (max-width: 39.99rem) {
-  .mm {
-    --mm-bubble: 3rem;
-    left: 0;
+  .mm-walker {
+    width: 2.75rem;
+    height: 4.2rem;
   }
   .mm-panel {
-    position: fixed;
-    inset-inline: 0.5rem;
     left: 0.5rem;
     right: 0.5rem;
     bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     width: auto;
     height: min(40rem, calc(100dvh - 1rem - env(safe-area-inset-bottom, 0px)));
-    transform-origin: bottom left;
   }
-  .mm[data-open] .mm-bubble {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .mm-greet {
+  .mm[data-open] .mm-walker,
+  .mm[data-open] .mm-chipback {
     display: none;
   }
 }
@@ -577,10 +723,12 @@
   .mm-panel[data-open] {
     transform: none;
   }
-  .mm-bubble {
-    transition: opacity var(--dur-fast) linear;
+  .mm-say,
+  .toon-brows,
+  .toon-arm--r {
+    transition: none;
+    transform: none;
   }
-  .mm-greet,
   .mm-chips > li {
     animation: none;
   }

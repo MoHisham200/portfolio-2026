@@ -13,7 +13,7 @@ import {
 import BrandIcon from "@/components/icons/BrandIcon";
 import { ArrowRight, Close } from "@/components/icons/ui";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
-import { isArabic, isNode, match, nodes, ui, type Chip, type Lang, type NodeId, type Text } from "@/data/assistant";
+import { forward, isArabic, isNode, match, nodes, ui, type Chip, type Lang, type NodeId, type Text } from "@/data/assistant";
 import { arabic } from "@/lib/arabic-font";
 import { EMAIL, PHONE, MIN_NOTE } from "@/lib/brief";
 import { lockScroll } from "@/lib/lenis";
@@ -21,7 +21,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { site } from "@/lib/site";
 import { toast } from "@/lib/toast";
 import { store } from "@/lib/storage";
-import AssistantAvatar from "./AssistantAvatar";
+import MiniMohamed from "./MiniMohamed";
 import Wave from "./Wave";
 
 type Msg = { id: number; from: "bot"; text: Text } | { id: number; from: "you"; text: Text | string };
@@ -58,6 +58,8 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
   const [node, setNode] = useState<NodeId>("start");
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState("");
+  /** The last thing the visitor typed: it goes with them to the form and to WhatsApp. */
+  const [asked, setAsked] = useState("");
   const [formState, setFormState] = useState<FormState>("closed");
   const [form, setForm] = useState<Form>(emptyForm);
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof Form, boolean>>>({});
@@ -252,6 +254,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
       onClose(false);
       navigate(a.href);
     } else if (a.type === "message") {
+      setForm((f) => (f.message ? f : { ...f, message: asked }));
       flush();
       setReady(false);
       onTalking(false);
@@ -267,9 +270,17 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     if (!text) return;
     if (isArabic(text) && langRef.current === "en") setLang("ar");
     setDraft("");
-    setFormState("closed");
+    setAsked(text);
     you(text);
-    goTo(match(text));
+    const found = match(text);
+    goTo(found);
+    // No scripted answer: offer to forward it, already filled in.
+    if (found === "unknown") {
+      setForm((f) => ({ ...f, message: text }));
+      setFormErrors({});
+      setFormState("open");
+      started.current = clock();
+    } else setFormState("closed");
   };
 
   const formProblems = (f: Form) => ({
@@ -310,8 +321,10 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
       ok = false;
     }
     setFormState("closed");
+    setAsked(form.message.trim());
     if (ok) {
-      setForm(emptyForm);
+      // Name and contact are kept for the next question.
+      setForm((f) => ({ ...f, message: "" }));
       setFormErrors({});
       say([ui.form.sent], "thanks");
     } else say([ui.form.failed], "contact");
@@ -320,14 +333,20 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
   const restart = () => {
     flush();
     setMsgs([]);
+    setAsked("");
+    setForm(emptyForm);
     setFormState("closed");
     goTo("start");
   };
 
   /* -------------------------------------------------------------- render */
 
-  const chips = nodes[node].chips;
-  const wa = `${site.whatsapp}?text=${encodeURIComponent(L(ui.whatsappText))}`;
+  // A typed question can always be forwarded, whatever answer it got.
+  const own = nodes[node].chips;
+  const chips = asked && !own.some((c) => c.action.type === "message") ? [...own, forward] : own;
+  const waLink = (...lines: string[]) =>
+    `${site.whatsapp}?text=${encodeURIComponent([L(ui.whatsappText), ...lines].filter(Boolean).join("\n"))}`;
+  const wa = waLink(asked);
   const field = (
     k: keyof Form,
     label: Text,
@@ -377,7 +396,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     >
       <header className="mm-head">
         <span className="mm-head__face">
-          <AssistantAvatar size={40} talking={talking} />
+          <MiniMohamed head />
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={`${uid}-title`} className="mm-head__name">
@@ -477,6 +496,16 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
               <button type="submit" className="mm-send-btn" disabled={formState === "sending"}>
                 {L(formState === "sending" ? ui.form.sending : ui.form.submit)}
               </button>
+              <a
+                className="mm-chip"
+                href={waLink(form.message.trim(), form.name.trim())}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="link"
+              >
+                <BrandIcon name="whatsapp" className="size-3.5 shrink-0" />
+                {L(ui.form.whatsapp)}
+              </a>
               <button
                 type="button"
                 className="mm-chip"

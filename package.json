@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint",
-    "images": "tsx scripts/build-images.mts && tsx scripts/mosaic-atlas.mts && tsx scripts/assistant-avatar.mts",
+    "images": "tsx scripts/build-images.mts && tsx scripts/mosaic-atlas.mts",
     "scrape:projects": "tsx scripts/scrape-projects.mts && npm run -s build:work",
     "build:work": "tsx scripts/build-work-data.mts",
     "capture:showcase": "tsx scripts/capture-showcase.mts && npm run -s build:work",
