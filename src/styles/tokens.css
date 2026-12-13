@@ -30,6 +30,8 @@
   --accent-ink: #0b0c0b; /* text on accent - 14.9:1 */
   --accent-soft: rgb(185 242 107 / 0.12); /* tints, selection, hover washes */
   --accent-glow: rgb(185 242 107 / 0.35);
+  --mask: #000; /* alpha only, for mask-image */
+  --contact-shadow: rgb(0 0 0 / 0.75);
   --rim: rgb(185 242 107 / 0.55); /* lime rim light on the hero cut-out's lit edge */
 
   /* ---------- Feedback: form errors only. Amber, not red (red is not part of the identity) ---------- */

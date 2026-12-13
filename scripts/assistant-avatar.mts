@@ -12,8 +12,8 @@ import { writeFile } from "node:fs/promises";
 const SRC = "public/images/me/hero-cutout.webp";
 const OUT = "src/generated/avatar.json";
 const N = 40;
-// Head and shoulders in the 644x760 cut-out (face centred).
-const CROP = { left: 0, top: 0, width: 500, height: 500 };
+// Head and shoulders in the 765x1700 cut-out (face centred).
+const CROP = { left: 100, top: 0, width: 500, height: 500 };
 
 // 4x4 Bayer matrix, 0..15.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

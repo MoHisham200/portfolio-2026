@@ -1,21 +1,25 @@
 /*
- * The Home hero cut-out: the beach photo (black T-shirt) with its background
- * removed, waist up, at the source's own resolution (never upscaled).
+ * The Home hero portrait: the studio photo (black T-shirt, hands in pockets) with
+ * its background removed, in full colour, graded for the dark page.
  *
  *   npm run hero:cutout
  *
  * raw/ is read only. The matte comes from @imgly/background-removal-node with the
- * largest model the Node package ships ("medium"); it is cached in .cache/cutouts
- * so re-grading does not re-run the model. The package is AGPL and a
- * devDependency only: it runs here and is never bundled.
+ * largest model the Node package ships ("medium"), cached in .cache/cutouts so a
+ * re-grade does not re-run the model. The package is AGPL and a devDependency
+ * only: it runs here and is never bundled.
+ *
+ * Writes public/images/me/hero-cutout.webp (the master, at the source's own pixels,
+ * never upscaled). `npm run images` makes the AVIF + WebP widths from it.
  */
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import sharp from "sharp";
 import { removeBackground } from "@imgly/background-removal-node";
 
-const RAW = "raw/WhatsApp Image 2026-12-09 at 9.08.51 PM.jpeg";
-const CACHE = ".cache/cutouts/hero-beach.png";
+const RAW = "raw/WhatsApp Image 2026-12-09 at 9.05.22 PM (1).jpeg";
+const CACHE = ".cache/cutouts/hero-studio.png";
 const OUT = "public/images/me/hero-cutout.webp";
+const MAX_H = 1700; // never shown taller than this on a 2x screen
 const FORCE = process.argv.includes("--force");
 
 await mkdir(".cache/cutouts", { recursive: true });
@@ -27,51 +31,123 @@ if (FORCE || !cached) {
   console.log("matte: model run");
 }
 
-const { data, info } = await sharp(CACHE).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const { data: matte, info } = await sharp(CACHE).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
 
 // The figure's box, from the matte.
-let top = H, left = W, right = 0;
+let top = H, left = W, right = 0, bottom = 0;
 for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++)
-    if (data[(y * W + x) * 4 + 3] > 128) {
+    if (matte[(y * W + x) * 4 + 3] > 128) {
       if (y < top) top = y;
+      if (y > bottom) bottom = y;
       if (x < left) left = x;
       if (x > right) right = x;
     }
-
-// Waist up: the ring wraps the head and shoulders, the CSS fades the bottom edge.
-const pad = Math.round((right - left) * 0.04);
+const pad = 16;
 const box = {
   left: Math.max(0, left - pad),
   top: Math.max(0, top - pad),
-  width: Math.min(W, right + pad) - Math.max(0, left - pad),
+  width: 0,
   height: 0,
 };
-box.height = Math.min(H - box.top, Math.round(box.width * 1.18));
+box.width = Math.min(W, right + pad) - box.left;
+box.height = Math.min(H, bottom + 1) - box.top;
+const w = box.width;
+const h = box.height;
+
+// Colour from the original photo (the matte file's colour is re-encoded), alpha from the matte.
+const rgb = await sharp(RAW).rotate().extract(box).removeAlpha().toColourspace("srgb").raw().toBuffer();
+const alpha = new Float32Array(w * h);
+for (let y = 0; y < h; y++)
+  for (let x = 0; x < w; x++) alpha[y * w + x] = matte[((y + box.top) * W + x + box.left) * 4 + 3] / 255;
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v);
 
-const { data: px } = await sharp(CACHE)
-  .extract(box)
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
+/** 3x3 pass over one plane: "min" chokes the edge by 1px, "mean" feathers it. */
+function pass(src: Float32Array, mode: "min" | "mean") {
+  const out = new Float32Array(src.length);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let min = 1, sum = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const a = src[yy * w + xx];
+          if (a < min) min = a;
+          sum += a;
+          n++;
+        }
+      out[y * w + x] = mode === "min" ? min : sum / n;
+    }
+  return out;
+}
+const tight = alpha.map((a) => smooth(0.12, 0.92, a));
+const edge = pass(pass(tight, "min"), "mean");
 
-const w = box.width;
-const h = box.height;
-for (let i = 0; i < px.length; i += 4) {
-  // Night shot: lift the midtones without touching black or white.
-  for (let c = 0; c < 3; c++) px[i + c] = Math.round(255 * Math.pow(px[i + c] / 255, 0.82));
-  // Tighten the soft matte: the faint sky and sea go, the hair keeps its wisps.
-  px[i + 3] = Math.round(255 * smooth(0.22, 0.92, px[i + 3] / 255));
+/*
+ * Grade. The curtain throws hard red light on one side. Skin keeps its warmth; only
+ * red far above green is pulled back, more strongly near the edge, where it is
+ * spill and not the person's own colour.
+ */
+const depth = (() => {
+  // 0 at the silhouette's edge, 1 about 24px inside it.
+  let a: Float32Array = edge.map((v) => (v > 0.95 ? 1 : 0));
+  const R = 24;
+  const tmp = new Float32Array(a.length);
+  const out = new Float32Array(a.length);
+  for (let y = 0; y < h; y++) {
+    let sum = 0;
+    for (let x = -R; x < w; x++) {
+      if (x + R < w) sum += a[y * w + x + R];
+      if (x - R - 1 >= 0) sum -= a[y * w + x - R - 1];
+      if (x >= 0) tmp[y * w + x] = sum / (2 * R + 1);
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let y = -R; y < h; y++) {
+      if (y + R < h) sum += tmp[(y + R) * w + x];
+      if (y - R - 1 >= 0) sum -= tmp[(y - R - 1) * w + x];
+      if (y >= 0) out[y * w + x] = sum / (2 * R + 1);
+    }
+  }
+  a = out;
+  return a.map((v) => smooth(0.5, 0.95, v));
+})();
+
+const px = Buffer.alloc(w * h * 4);
+for (let p = 0; p < w * h; p++) {
+  let r = rgb[p * 3], g = rgb[p * 3 + 1], b = rgb[p * 3 + 2];
+  const inside = depth[p];
+  // Spill: allow red up to `limit` x green, keep a fraction of the rest.
+  const limit = 1.18 + 0.27 * inside;
+  const keep = 0.08 + 0.17 * inside;
+  const max = Math.max(g, b) * limit + 6;
+  if (r > max) {
+    const cut = (r - max) * (1 - keep);
+    r -= cut;
+    g += cut * 0.22; // give the lost luminance back
+    b += cut * 0.16;
+  }
+  // Lift the midtones and add a touch of contrast; black and white stay put.
+  const tone = (v: number) => {
+    const t = Math.pow(clamp(v) / 255, 0.9);
+    return 255 * (t + 0.12 * (t * t * (3 - 2 * t) - t));
+  };
+  px[p * 4] = Math.round(tone(r));
+  px[p * 4 + 1] = Math.round(tone(g));
+  px[p * 4 + 2] = Math.round(tone(b));
+  px[p * 4 + 3] = Math.round(255 * edge[p]);
 }
 
-// Edge pixels still carry the blue sky. Give every see-through pixel the colour of
-// the solid figure next to it (the mean of opaque neighbours within 4px).
+// See-through pixels still carry the curtain's red: give them the colour of the
+// solid figure next to them (mean of opaque neighbours within 4px).
 const src = Buffer.from(px);
 const R = 4;
 for (let y = 0; y < h; y++)
@@ -95,18 +171,15 @@ for (let y = 0; y < h; y++)
     }
   }
 
-// The source is small (the figure is ~320px wide in a 960px WhatsApp photo). Lanczos
-// 2x with a light denoise first, so the browser never stretches JPEG blocks itself.
-const SCALE = 2;
+const out = await sharp(px, { raw: { width: w, height: h, channels: 4 } })
+  .resize({ height: Math.min(MAX_H, h), kernel: "lanczos3" })
+  .sharpen({ sigma: 0.6, m1: 0.3, m2: 1.2 })
+  .webp({ quality: 94, alphaQuality: 100, effort: 6, smartSubsample: true })
+  .toBuffer();
+await writeFile(OUT, out);
+const meta = await sharp(out).metadata();
+console.log(`${OUT} ${meta.width}×${meta.height} (figure ${w}×${h} in the source)`);
 
-await writeFile(
-  OUT,
-  await sharp(
-    await sharp(px, { raw: { width: w, height: h, channels: 4 } }).blur(0.45).png().toBuffer(),
-  )
-    .resize(w * SCALE, h * SCALE, { kernel: "lanczos3" })
-    .sharpen({ sigma: 0.9, m1: 0.4, m2: 1.6 })
-    .webp({ quality: 96, alphaQuality: 100, effort: 6, smartSubsample: true })
-    .toBuffer(),
-);
-console.log(`${OUT} ${w * SCALE}×${h * SCALE} (source ${w}×${h})`);
+// A tiny see-through placeholder, inlined into the hero until the portrait arrives.
+const tiny = await sharp(out).resize(18).webp({ quality: 40, alphaQuality: 50 }).toBuffer();
+await writeFile("src/generated/hero-blur.json", JSON.stringify(`data:image/webp;base64,${tiny.toString("base64")}`) + "\n");

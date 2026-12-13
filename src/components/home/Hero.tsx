@@ -1,93 +1,185 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Button from "@/components/ui/Button";
-import Container from "@/components/ui/Container";
-import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
-import { getProject } from "@/lib/work";
+import Img from "@/components/media/Img";
+import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
+import blur from "@/generated/hero-blur.json";
+import { onSettled } from "@/lib/idle";
 import { totals } from "@/lib/stats";
-import HeroIntro from "./HeroIntro";
-import TypedPlatform from "./TypedPlatform";
-import Orbit, { type OrbitCard } from "./Orbit";
+import { getProject, heroTheme, hostOf, platformLabel, projects } from "@/lib/work";
+import { useHeroMotion } from "./hero-motion";
 
-const shot = (slug: string, platform: string): OrbitCard[] => {
-  const p = getProject(slug);
-  return p ? [{ kind: "shot", key: slug, src: p.thumbs.desktop, name: p.name, platform }] : [];
-};
+/** The screenshot that grows at the end and lands as Selected Work's first card. */
+export const FEATURED = "mujaddid";
 
-/** Eight from 768px up, the first six on a phone. */
-const cards: OrbitCard[] = [
-  { kind: "brand", key: "salla", brand: "salla", label: "Salla" },
-  ...shot("mujaddid", "Salla"),
-  { kind: "brand", key: "wordpress", brand: "wordpress", label: "WordPress" },
-  { kind: "vibe", key: "vibe" },
-  { kind: "brand", key: "shopify", brand: "shopify", label: "Shopify" },
-  ...shot("elovyn", "WordPress"),
-  { kind: "brand", key: "zid", brand: "zid", label: "Zid" },
-  { kind: "code", key: "code" },
+/*
+ * Where each screenshot rests: [x, y] is where it APPEARS, in % of the screen from
+ * the centre, z its depth in px, then whether it is a phone shot. The first eight
+ * are the ones a phone keeps.
+ */
+const PLACES: [number, number, number, boolean][] = [
+  [-38, -27, -500, false],
+  [37, -30, -900, false],
+  [-30, 17, -1100, true],
+  [33, 10, -350, true],
+  [-44, 2, -1500, false],
+  [45, -4, -1300, false],
+  [-17, -34, -1900, false],
+  [19, 27, -1600, false],
+  [-27, -19, -800, false],
+  [31, -17, -600, false],
+  [8, -37, -2100, false],
+  [-23, -12, -2300, true],
+  [25, -15, -1800, true],
+  [-12, 34, -2000, false],
+  [30, -39, -1700, true],
+  [-33, -38, -1400, true],
+  [47, 18, -2200, false],
+  [-48, -15, -1000, true],
+  [14, 4, -2400, false],
+  [-9, -22, -2500, false],
+  [23, 22, -1200, true],
+  [-21, 25, -1750, false],
 ];
+const PERSPECTIVE = 1200;
 
-const platforms: [BrandName, string][] = [
-  ["salla", "Salla"],
-  ["zid", "Zid"],
-  ["shopify", "Shopify"],
-  ["wordpress", "WordPress"],
-  ["easyorder", "EasyOrder"],
-  ["rekaz", "Rekaz"],
-];
+const cards = projects
+  .filter((p) => p.slug !== FEATURED)
+  .slice(0, PLACES.length)
+  .map((p, i) => {
+    const [sx, sy, z, phone] = PLACES[i];
+    const spread = (PERSPECTIVE - z) / PERSPECTIVE;
+    return {
+      slug: p.slug,
+      name: p.name,
+      brand: brandFor(platformLabel(p)),
+      color: heroTheme(p).glow,
+      src: phone ? p.thumbs.mobile : p.thumbs.desktop,
+      phone,
+      x: sx * spread,
+      y: sy * spread,
+      z,
+      sx,
+      sy,
+    };
+  });
 
 /**
- * Home hero: the offer on the left, and on the right the cut-out portrait with the
- * work orbiting him. Phone: the stage first (smaller ring, six cards), then the
- * offer, so the face and the action are both on the first screen.
+ * Home hero, "through the work": the name set across the screen with the portrait
+ * in front of it and real project screenshots hanging in depth behind. Desktop:
+ * the screen holds while the scroll flies through them, and the last one lands as
+ * the first card of Selected Work (hero-motion.ts). Phone: no hold. Reduced
+ * motion: the first frame, still.
  */
 export default function Hero() {
+  const root = useRef<HTMLElement>(null);
+  const me = useRef<HTMLDivElement>(null);
+  // The screenshots wait until the page has loaded, so they never compete with the portrait.
+  const [ready, setReady] = useState(false);
+  const featured = getProject(FEATURED);
+
+  useEffect(() => onSettled(() => setReady(true), 1500), []);
+
+  useEffect(() => {
+    const box = me.current;
+    const img = box?.querySelector("img");
+    if (!box || !img) return;
+    const done = () => box.setAttribute("data-loaded", "");
+    if (img.complete) done();
+    else img.addEventListener("load", done, { once: true });
+    return () => img.removeEventListener("load", done);
+  }, []);
+
+  useHeroMotion(root);
+
   return (
-    <section data-scene="field" data-pointer aria-labelledby="hero-title" className="hero flex min-h-svh flex-col justify-center pt-20 pb-8 md:pt-28">
-      <Container className="hero__grid">
-        <div className="hero__stage">
-          <Orbit
-            cards={cards}
-            side={{
-              left: (
-                <>
-                  <p className="font-display text-3xl leading-none font-bold tracking-[-0.02em] tabular-nums">{totals.sitesLabel}</p>
-                  <p className="mt-1 text-sm text-muted">websites and stores delivered</p>
-                </>
-              ),
-              right: (
-                <>
-                  <p className="text-sm text-muted">Built on</p>
-                  <ul aria-label="Platforms" className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-                    {platforms.map(([brand, label]) => (
-                      <li key={brand} className="flex items-center gap-1.5 text-sm whitespace-nowrap">
-                        <BrandIcon name={brand} className="size-3.5" />
-                        {label}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ),
-            }}
-          />
+    <section ref={root} aria-labelledby="hero-title" className="hero">
+      <div className="hero__stage">
+        <div className="hero__ground" data-scene="field" data-pointer aria-hidden="true" />
+
+        <div className="hero__field" data-ready={ready ? "" : undefined} aria-hidden="true">
+          <div className="hero__tilt">
+            {cards.map((c) => (
+              <div
+                key={c.slug}
+                className={`hero__card${c.phone ? " hero__card--phone" : ""}`}
+                data-x={c.x}
+                data-y={c.y}
+                data-z={c.z}
+                style={
+                  {
+                    "--x": `${c.x}vw`,
+                    "--y": `${c.y}svh`,
+                    "--z": `${c.z}px`,
+                    "--sx": c.sx,
+                    "--sy": c.sy,
+                    "--brand": c.color,
+                  } as CSSProperties
+                }
+              >
+                <div className="hero__face">
+                  <div className="hero__shot">{ready && <Img src={c.src} alt="" fill sizes={c.phone ? "(min-width: 1024px) 128px, 17vw" : "(min-width: 1024px) 320px, 34vw"} className="object-cover object-top" />}</div>
+                  {c.brand && (
+                    <span className="hero__mark">
+                      <BrandIcon name={c.brand} className="size-3.5" />
+                    </span>
+                  )}
+                  <span className="hero__label" translate="no">{c.name}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <HeroIntro className="hero__copy" delay={0.1}>
-          <h1 id="hero-title" data-hero-item className="hero__title">
-            Stores that sell,
-            <br />
-            built on <TypedPlatform />
-          </h1>
-          <p data-hero-item className="max-w-[42ch] text-lg text-muted">
-            I&rsquo;m Mohamed Hisham: stores and company sites for brands in Saudi Arabia, Egypt and the Gulf.
-          </p>
-          <div data-hero-item className="flex flex-wrap items-center gap-3">
-            <Button href="/contact" size="lg" arrow>
-              Start a project
-            </Button>
-            <Button href="/work" variant="ghost" size="lg">
-              See the work
-            </Button>
+        <h1 id="hero-title" className="hero__name" translate="no">
+          <span className="hero__word" data-word="first">
+            Mohamed
+          </span>{" "}
+          <span className="hero__word" data-word="last">
+            Hisham
+          </span>
+        </h1>
+
+        {featured && (
+          <div className="hero__feature device-browser" aria-hidden="true">
+            <div className="device-browser__bar">
+              <i />
+              <i />
+              <i />
+              <span className="hero__host">{hostOf(featured.url)}</span>
+            </div>
+            <div className="device-browser__screen">{ready && <Img src={featured.images.desktop} alt="" fill sizes="100vw" className="object-cover object-top" />}</div>
           </div>
-        </HeroIntro>
-      </Container>
+        )}
+
+        <div className="hero__frame" aria-hidden="true" />
+
+        <div ref={me} className="hero__me" style={{ "--blur": `url("${blur}")` } as CSSProperties}>
+          <div className="hero__me-in">
+            <Img
+              src="/images/me/hero-cutout.webp"
+              alt="Mohamed Hisham, smiling, hands in his pockets, in a black T-shirt"
+              priority
+              sizes="(min-width: 1024px) 380px, 72vw"
+              className="hero__portrait"
+            />
+          </div>
+        </div>
+
+        <div className="hero__copy hero__copy--who">
+          <p className="hero__role">WordPress &amp; E-commerce Developer · Vibe&nbsp;coder</p>
+          <p className="hero__count">
+            <strong>{totals.sitesLabel}</strong> websites built
+          </p>
+        </div>
+        <div className="hero__copy hero__copy--act">
+          <Button href="/contact" size="lg" arrow>
+            Start a project
+          </Button>
+          <Button href="/work" variant="ghost" size="lg">
+            See the work
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,390 @@
+/*
+ * Home hero, "through the work" (components/home/Hero.tsx, hero-motion.ts).
+ * Layers, back to front: ground, screenshots in depth, the name, the featured
+ * screenshot, the glass frame, the portrait, the copy.
+ */
+.hero {
+  position: relative;
+}
+.hero__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: calc(var(--header-h) + 0.5rem) var(--gutter) 2rem;
+  overflow: clip;
+}
+.hero__ground {
+  position: absolute !important;
+  inset: 0;
+  background: var(--bg);
+}
+/* A soft shade under the header, so its links stay readable over any screenshot. */
+.hero__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: calc(var(--header-h) + 2rem);
+  background: linear-gradient(color-mix(in oklab, var(--bg) 80%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* ---------- Screenshots in depth ---------- */
+.hero__field {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+}
+.hero__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.hero__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(15rem, 22vw, 22rem);
+  aspect-ratio: 16 / 10;
+  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z));
+  opacity: 0.55;
+}
+.hero__card--phone {
+  width: clamp(6rem, 8.5vw, 9rem);
+  aspect-ratio: 390 / 844;
+}
+.hero__face {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity var(--dur-page) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.hero__field[data-ready] .hero__face {
+  opacity: 1;
+}
+.hero__shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.hero__card:nth-child(3n) .hero__shot {
+  filter: blur(1.5px);
+}
+.hero__mark {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bg) 85%, transparent);
+}
+.hero__label {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.5rem);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0;
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .hero__card:hover {
+    opacity: 1 !important;
+  }
+  .hero__card:hover .hero__face {
+    transform: scale(1.12);
+  }
+  .hero__card:hover .hero__shot {
+    filter: none;
+    box-shadow:
+      0 0 0 2px var(--brand),
+      var(--shadow-lg);
+  }
+  .hero__card:hover .hero__label {
+    opacity: 1;
+  }
+}
+
+/* ---------- Name ---------- */
+.hero__name {
+  position: relative;
+  z-index: 1;
+  order: 2;
+  margin-top: -2.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 18.5vw, 9rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.hero__word {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ---------- Featured screenshot (desktop flight only) ---------- */
+.hero__feature {
+  display: none;
+}
+.hero__frame {
+  display: none;
+}
+
+/* ---------- Portrait ---------- */
+.hero__me {
+  position: relative;
+  order: 1;
+  align-self: center;
+  width: min(72vw, 20rem);
+  height: 46svh;
+  transform-origin: 0 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(var(--mask) 72%, transparent);
+  mask-image: linear-gradient(var(--mask) 72%, transparent);
+}
+.hero__me-in {
+  background: var(--blur) 50% 0 / 100% auto no-repeat;
+}
+.hero__me[data-loaded] .hero__me-in {
+  background: none;
+}
+/* Contact shadow: the figure sits on the dark, not on top of it. */
+.hero__me::before {
+  content: "";
+  position: absolute;
+  inset: 8% -18% 0;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--contact-shadow), transparent);
+}
+.hero__portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Lime rim on the lit edge. */
+  filter: drop-shadow(-1.5px -0.5px 1px var(--rim));
+}
+
+/* ---------- Copy ---------- */
+.hero__copy {
+  position: relative;
+  z-index: 2;
+}
+.hero__copy--who {
+  order: 3;
+  margin-top: 1rem;
+  text-align: center;
+}
+.hero__copy--act {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.hero__role {
+  font-size: var(--step-1);
+  color: var(--text);
+  text-wrap: balance;
+}
+.hero__count {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+}
+.hero__count strong {
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Phone and tablet: eight screenshots, a slow CSS drift ---------- */
+@media (max-width: 1023px) {
+  .hero__field {
+    bottom: auto;
+    height: 58svh;
+    perspective: none;
+  }
+  .hero__card {
+    width: 34vw;
+    max-width: 14rem;
+    transform: translate(-50%, -50%) translate(calc(var(--sx) * 1vw), calc(var(--sy) * 0.55svh));
+    opacity: 0.4;
+  }
+  .hero__card--phone {
+    width: 17vw;
+    max-width: 7rem;
+  }
+  .hero__card:nth-child(n + 9) {
+    display: none;
+  }
+  .hero__label {
+    display: none;
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .hero__card:nth-child(odd) .hero__shot,
+  .hero__card:nth-child(even) .hero__shot {
+    animation: hero-drift 2.5s var(--ease-in-out) 2 alternate;
+  }
+  .hero__card:nth-child(even) .hero__shot {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes hero-drift {
+  to {
+    transform: translate3d(0, -0.75rem, 0);
+  }
+}
+
+/* ---------- Desktop composition ---------- */
+@media (min-width: 1024px) {
+  .hero__stage {
+    display: block;
+    height: 100svh;
+    min-height: 40rem;
+    padding: 0;
+  }
+  .hero__name {
+    position: absolute;
+    inset: 17svh 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 7vw;
+    margin: 0;
+    font-size: 10.2vw;
+  }
+  .hero__word {
+    display: inline-block;
+  }
+  .hero__me {
+    --me-w: min(27vw, 23.75rem, 48svh);
+    position: absolute;
+    z-index: 2;
+    top: 14svh;
+    /* The head stands in the gap between the two words, which falls right of centre
+       (the first name is the longer one). The head is at 46% of the file's width. */
+    left: calc(55.5vw - var(--me-w) * 0.46);
+    width: var(--me-w);
+    height: calc(var(--me-w) * 1700 / 765);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .hero__portrait {
+    -webkit-mask-image: linear-gradient(var(--mask) 70%, transparent 96%);
+    mask-image: linear-gradient(var(--mask) 70%, transparent 96%);
+  }
+  .hero__copy {
+    position: absolute;
+    /* Above the assistant, which lives in the bottom-left corner. */
+    bottom: 6rem;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .hero__stage {
+    --edge: max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter));
+  }
+  .hero__copy--who {
+    left: var(--edge);
+    max-width: 18rem;
+    text-align: left;
+  }
+  .hero__copy--act {
+    right: var(--edge);
+    justify-content: flex-end;
+    max-width: 24rem;
+  }
+  /* The ghost button can sit over a screenshot: give it a ground of its own. */
+  .hero__copy--act > :last-child {
+    background-color: color-mix(in oklab, var(--bg) 85%, transparent);
+  }
+}
+
+/* Held: the hero's height is 250vh of scroll plus the screen, from CSS alone. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html[data-js] .hero {
+    z-index: 10;
+    height: 350svh;
+    pointer-events: none;
+  }
+  html[data-js] .hero__stage {
+    position: sticky;
+    top: 0;
+  }
+  .hero__ground,
+  .hero__card,
+  .hero__copy {
+    pointer-events: auto;
+  }
+  .hero__stage[data-live] :is(.hero__card, .hero__me, .hero__feature, .hero__word) {
+    will-change: transform, opacity;
+  }
+  .hero[data-handoff] + .rail {
+    margin-top: -100svh;
+  }
+  .hero__feature {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    overflow: hidden;
+    visibility: hidden;
+    border-radius: calc(var(--radius-md) * var(--k, 1));
+  }
+  .hero__feature .device-browser__bar {
+    height: var(--bar);
+    gap: calc(0.3rem * var(--k, 1));
+    padding-inline: calc(0.6rem * var(--k, 1));
+  }
+  .hero__feature .device-browser__bar > i {
+    width: calc(0.375rem * var(--k, 1));
+    height: calc(0.375rem * var(--k, 1));
+  }
+  .hero__host {
+    margin-left: calc(0.5rem * var(--k, 1));
+    font-family: var(--font-mono);
+    font-size: calc(10px * var(--k, 1));
+    line-height: 1;
+    color: var(--text-subtle);
+  }
+  .hero__frame {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    right: var(--edge);
+    bottom: var(--gutter);
+    width: 12.5rem;
+    height: 11.25rem;
+    visibility: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--glass-border);
+    background: color-mix(in oklab, var(--surface-2) 82%, transparent);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__stage {
+    animation: hero-fade var(--dur-base) var(--ease-out) backwards;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}

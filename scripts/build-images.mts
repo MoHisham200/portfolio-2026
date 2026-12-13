@@ -29,7 +29,7 @@ const FORCE = process.argv.includes("--force");
  * WebP ones by PSNR on our own images (65 ~ WebP 85, 72 ~ WebP 90) while being
  * 25-30% smaller.
  */
-const QUALITY = { ui: { webp: 85, avif: 65 }, photo: { webp: 90, avif: 72 }, cutout: { webp: 95, avif: 84 } };
+const QUALITY = { ui: { webp: 85, avif: 65 }, photo: { webp: 90, avif: 72 }, cutout: { webp: 90, avif: 66 } };
 
 /** The listing hover-scroll image is already sized for its slot and used as a plain <img>. */
 const isSkipped = (src: string) => /-full-800\.webp$/.test(src);

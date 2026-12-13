@@ -345,15 +345,15 @@ These were run at 375, 768 and 1440 on a production build:
 
 ## 17. Home (`/`)
 
-Ten bands, each with its own grid, density and ground. Idea: the work orbits the person who builds it, and every section shows the real store, not a promise.
+Ten bands, each with its own grid, density and ground. Idea: the visitor flies through the work into the work, and every section shows the real store, not a promise.
 
 | # | Section | Composition | Ground |
 | --- | --- | --- | --- |
-| 1 | Hero (`Orbit`) | Headline and actions on 6 columns; on 6, the cut-out portrait inside a tilted ring of eight glass cards (screenshots, platform marks, a code card, a vibe card), two side cards tied to the ring by drawn lines, a turning `<MH/>` badge. Phone: six cards, ring at the shoulders, no side cards or pointer | `field`, pointer |
-| 2 | Proof | Ruled figures that roll like an odometer | `wave` |
-| 3 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
+| 1 | Hero (`Hero`, "through the work") | The name across the screen, the colour studio cut-out in front of it, 22 real screenshots in CSS 3D depth behind. Desktop: the stage is sticky for 250vh; the name parts, the portrait steps into a glass frame, the camera flies through the screenshots, and the last one fills the screen and lands as the first card of Selected work. Phone: no hold, eight screenshots, no pointer | `field`, pointer |
+| 2 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
+| 3 | Proof | Ruled figures that roll like an odometer | `wave` |
+| 4 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
 | – | Platform band | The platforms and their marks, moving (`PlatformBand`) | none |
-| 4 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
 | 5 | What I can build for you (`LiveSamples`) | A device frame (desktop / phone) running four small working sites in their own brands (store, product page, landing page, portfolio); "View code" turns it over to a real Twig / Liquid / PHP / TSX snippet. Auto-plays every 9s when idle | none |
 | – | Stack band | Twig, Liquid, PHP, React… moving the other way (`StackBand`) | none |
 | 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" (the two slow lime glows were removed in the final pass: generic blobs) | CSS |
@@ -363,10 +363,10 @@ Ten bands, each with its own grid, density and ground. Idea: the work orbits the
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Auto-advance (`useCycle`, `src/lib/use-cycle.ts`):** a CSS timer bar drives the next step; hover and focus hold it, a pause button stops it (WCAG 2.2.2), it runs only in view and never under reduced motion.
-- **Hero cut-out:** `npm run hero:cutout` (`scripts/hero-cutout.mts`) cuts the figure out of the beach photo in `raw/` with `@imgly/background-removal-node`, cleans the edge colour and writes `public/images/me/hero-cutout.webp`; `npm run images` keeps its alpha at full quality. The source photo is small, so a larger original would make it sharper.
+- **Hero cut-out:** `npm run hero:cutout` (`scripts/hero-cutout.mts`) cuts the figure out of the studio portrait in `raw/` with `@imgly/background-removal-node`, chokes and feathers the edge 1px, pulls back the curtain's red spill and writes `public/images/me/hero-cutout.webp` (1700px tall) and the placeholder `src/generated/hero-blur.json`.
 - **Sample code:** `src/lib/sample-code.ts`, highlighted at build time by `src/lib/highlight.ts`. The sample sites use `.example` hosts and their forms post nowhere.
 - **Heavy pictures:** rail and switcher images mount through `useNear`, because native lazy loading started them during the first paint.
-- **Reduced motion:** the ring is a still composition placed by CSS trig, the deck does not stack, the git log is drawn complete with HEAD on the top commit, the carousel and samples do not auto-move.
+- **Reduced motion:** the hero is its first frame, still, one screen tall, the deck does not stack, the git log is drawn complete with HEAD on the top commit, the carousel and samples do not auto-move.
 
 ## 18. About and Contact
 
