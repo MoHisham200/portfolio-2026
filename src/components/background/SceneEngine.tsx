@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
+import { onFrame } from "@/lib/ticker";
 import { newState, scenes, type SceneName, type SceneState } from "./scenes";
 
 /*
@@ -34,13 +35,14 @@ export default function SceneEngine() {
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const nav = navigator as Navigator & { deviceMemory?: number };
     const rich = fine && (nav.hardwareConcurrency ?? 8) > 4 && (nav.deviceMemory ?? 8) > 4;
-    const interval = rich ? 0 : 1000 / 30;
+    // A slow drift needs no more than 30 frames a second.
+    const interval = 1000 / 30 - 2;
 
     const layers = new Map<HTMLElement, Layer>();
     const pointer = { x: 0, y: 0, moved: -Infinity };
     let font = "12px ui-monospace, monospace";
     let active: Layer | null = null;
-    let raf = 0;
+    let stopFrames = () => {};
     let last = 0;
     let observer: IntersectionObserver | null = null;
 
@@ -110,13 +112,14 @@ export default function SceneEngine() {
     };
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      if (interval && now - last < interval) return;
+      if (now - last < interval) return;
       last = now;
       for (const layer of layers.values()) {
         if (!layer.host) continue;
         // A stacked layer that is almost fully covered is not worth a frame.
         if (layer.section.closest("[data-covered]")) continue;
+        // One canvas animates at a time; the others are drawn once and left still.
+        if (layer !== active && layer.drawnAt !== -1) continue;
         paint(layer, now);
       }
     };
@@ -153,12 +156,12 @@ export default function SceneEngine() {
         observer.observe(section);
       }
       window.addEventListener("pointermove", onPointer, { passive: true });
-      raf = requestAnimationFrame(frame);
+      stopFrames = onFrame(frame);
     });
 
     return () => {
       cancel();
-      cancelAnimationFrame(raf);
+      stopFrames();
       observer?.disconnect();
       window.removeEventListener("pointermove", onPointer);
       for (const layer of layers.values()) unmount(layer);

@@ -91,32 +91,36 @@
   isolation: isolate;
   overflow: clip;
 }
-.footer-cta::before {
-  /* A still grain over a slow lime glow: the one shader-like ground on the site. */
+.footer-cta::before,
+.footer-cta::after {
+  /* A still grain, and over it a slow lime glow: the one shader-like ground on the site. */
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    var(--grain),
-    radial-gradient(60% 70% at var(--glow-x, 20%) 100%, var(--accent-soft), transparent 70%);
-  background-size: 180px 180px, 100% 100%;
-  opacity: 0.9;
   pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .footer-cta::before {
-    animation: cta-glow 18s var(--ease-in-out) infinite alternate;
-  }
+.footer-cta::before {
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.9;
 }
-@property --glow-x {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 20%;
+/* The glow is its own layer and only moves, so it costs no repaint. */
+.footer-cta::after {
+  inset: 0 -40% 0 -20%;
+  background: radial-gradient(38% 70% at 30% 100%, var(--accent-soft), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer-cta::after {
+    animation: cta-glow 18s var(--ease-in-out) infinite alternate paused;
+  }
+  .footer-cta[data-onscreen]::after {
+    animation-play-state: running;
+  }
 }
 @keyframes cta-glow {
   to {
-    --glow-x: 80%;
+    transform: translate3d(32%, 0, 0);
   }
 }
 .footer-cta__head {

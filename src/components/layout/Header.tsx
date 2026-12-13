@@ -10,6 +10,7 @@ import { onIdle } from "@/lib/idle";
 import { FINE_POINTER_QUERY, getMotion, onMotion, prefersReducedMotion } from "@/lib/motion";
 import type { PaletteProject } from "./CommandPalette";
 import { PALETTE_EVENT, type PaletteScope } from "@/lib/page-events";
+import { onScroll } from "@/lib/scroll";
 
 // Not part of the first load: each arrives when it is first wanted (or at idle).
 const MobileMenu = lazy(() => import("./MobileMenu"));
@@ -43,61 +44,6 @@ const loadFlip = () =>
 
 /** The glass shape: insets from the header box, corner radius, opacity. */
 type Geo = { t: number; l: number; r: number; b: number; rad: number; o: number };
-
-/** Chromium is the only engine that draws an SVG filter as a backdrop-filter. */
-const refracts = () =>
-  typeof navigator !== "undefined" &&
-  !!(navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.some((b) =>
-    /Chromium/.test(b.brand),
-  );
-
-/**
- * The refraction map for the glass edge: neutral grey everywhere, and within a
- * band along the edge of the pill, red and green push the backdrop toward the
- * centre (a lens bends light at its rim). Drawn once per resting shape.
- */
-function refractionMap(w: number, h: number, box: DOMRect, radius: number, band = 14) {
-  const c = document.createElement("canvas");
-  c.width = Math.ceil(w);
-  c.height = Math.ceil(h);
-  const ctx = c.getContext("2d");
-  if (!ctx) return "";
-  const img = ctx.createImageData(c.width, c.height);
-  const d = img.data;
-  const r = Math.min(radius, box.height / 2);
-  const x0 = box.left + r;
-  const x1 = box.right - r;
-  const y0 = box.top + r;
-  const y1 = box.bottom - r;
-  for (let y = 0; y < c.height; y++) {
-    for (let x = 0; x < c.width; x++) {
-      const i = (y * c.width + x) * 4;
-      let R = 128;
-      let G = 128;
-      // Nearest point on the rounded rectangle's inner core.
-      const qx = Math.max(x0, Math.min(x1, x));
-      const qy = Math.max(y0, Math.min(y1, y));
-      const vx = x - qx;
-      const vy = y - qy;
-      const len = Math.hypot(vx, vy);
-      const inside = x >= box.left && x <= box.right && y >= box.top && y <= box.bottom && len <= r;
-      if (inside && len > 0) {
-        const edge = r - len; // distance to the rim
-        if (edge < band) {
-          const k = (1 - edge / band) ** 2;
-          R = 128 + (vx / len) * k * 127;
-          G = 128 + (vy / len) * k * 127;
-        }
-      }
-      d[i] = R;
-      d[i + 1] = G;
-      d[i + 2] = 128;
-      d[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return c.toDataURL();
-}
 
 /** The heading of the section under the header line, for the tucked tab. */
 function currentSection(): string {
@@ -145,8 +91,8 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
   const liquid = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const state = useRef<HeaderState>("hero");
-  const mapImage = useRef<SVGFEImageElement>(null);
   const rim = useRef<SVGRectElement>(null);
+  const progress = useRef<HTMLSpanElement>(null);
   const sectionLabel = useRef<HTMLParagraphElement>(null);
   const blobAt = useRef<number>(-1);
   const geo = useRef<Geo>({ t: 0, l: 0, r: 0, b: 0, rad: 18, o: 0 });
@@ -198,12 +144,6 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
         geo.current = next;
         paint();
       }
-      if (s !== "hero" && mapImage.current && refracts()) {
-        const url = refractionMap(outer.width, outer.height, new DOMRect(next.l, next.t, box.width, box.height), box.height / 2);
-        mapImage.current.setAttribute("href", url);
-        mapImage.current.setAttribute("width", String(outer.width));
-        mapImage.current.setAttribute("height", String(outer.height));
-      }
     },
     [paint],
   );
@@ -251,43 +191,38 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
   useEffect(() => {
     const h = header.current;
     if (!h) return;
-    let raf = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
     let sectionAt = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame((now) => {
-        const y = window.scrollY;
-        const delta = y - lastY;
-        const speed = delta / Math.max(16, now - lastT);
-        const edge = Math.min(window.innerHeight * 0.6, 560);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        glass.current?.style.setProperty("--p", max > 0 ? (y / max).toFixed(4) : "0");
-        const s = state.current;
-        if (y < edge - 40) setShape("hero");
-        else if (s === "hero" && y > edge + 40) setShape("pill");
-        else if (s === "pill" && speed > FAST && !h.contains(document.activeElement)) setShape("tab");
-        else if (s === "tab" && delta < -6) setShape("pill");
-        if (state.current === "tab" && now - sectionAt > 250 && sectionLabel.current) {
-          sectionAt = now;
-          const text = currentSection();
-          if (text && text !== sectionLabel.current.textContent) {
-            sectionLabel.current.textContent = text;
-            fitGlass(true);
-          }
+    let shown = "";
+    const off = onScroll(({ y, max, vh }) => {
+      const now = performance.now();
+      const delta = y - lastY;
+      const speed = delta / Math.max(16, now - lastT);
+      const edge = Math.min(vh * 0.6, 560);
+      const p = max > 0 ? (y / max).toFixed(3) : "0";
+      // Written on the line itself, so the rest of the glass is not restyled.
+      if (p !== shown) progress.current?.style.setProperty("--p", (shown = p));
+      const s = state.current;
+      if (y < edge - 40) setShape("hero");
+      else if (s === "hero" && y > edge + 40) setShape("pill");
+      else if (s === "pill" && speed > FAST && !h.contains(document.activeElement)) setShape("tab");
+      else if (s === "tab" && delta < -6) setShape("pill");
+      if (state.current === "tab" && now - sectionAt > 400 && sectionLabel.current) {
+        sectionAt = now;
+        const text = currentSection();
+        if (text && text !== sectionLabel.current.textContent) {
+          sectionLabel.current.textContent = text;
+          fitGlass(true);
         }
-        lastY = y;
-        lastT = now;
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+      }
+      lastY = y;
+      lastT = now;
+    });
     const cancel = onMotion(() => void loadFlip());
     return () => {
-      cancelAnimationFrame(raf);
+      off();
       cancel();
-      window.removeEventListener("scroll", onScroll);
     };
   }, [setShape, fitGlass]);
 
@@ -301,7 +236,6 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
   }, [pathname, fitGlass]);
 
   useEffect(() => {
-    if (refracts()) glass.current?.setAttribute("data-refract", "");
     const onResize = () => fitGlass(false);
     window.addEventListener("resize", onResize);
     document.fonts?.ready.then(onResize);
@@ -436,14 +370,6 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
         data-menu={menuOpen ? "" : undefined}
         onFocusCapture={() => state.current === "tab" && setShape("pill")}
       >
-        {/* The refraction filter (Chromium): its map is drawn to the pill's shape. */}
-        <svg className="absolute size-0" aria-hidden="true" focusable="false">
-          <filter id="mh-refract" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-            <feImage ref={mapImage} x="0" y="0" preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
-
         <div ref={glass} className="glass" aria-hidden="true">
           <span className="glass__body" />
           <span className="glass__spec" />
@@ -457,7 +383,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
             </defs>
             <rect ref={rim} fill="none" stroke="url(#mh-rim)" strokeWidth="1" />
           </svg>
-          <span className="glass__progress" />
+          <span ref={progress} className="glass__progress" />
         </div>
 
         <div ref={row} className="header-row">

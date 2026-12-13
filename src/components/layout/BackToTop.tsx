@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowUp } from "@/components/icons/ui";
 import { scrollToTarget } from "@/lib/lenis";
+import { onScroll } from "@/lib/scroll";
 
 /** The ring's circumference (r = 19 in a 44 box). */
 const C = 2 * Math.PI * 19;
@@ -10,24 +11,24 @@ export default function BackToTop({ className = "" }: { className?: string }) {
   const ring = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-        ring.current?.setAttribute("stroke-dashoffset", (C * (1 - p)).toFixed(1));
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    const circle = ring.current;
+    const button = circle?.closest("button");
+    if (!circle || !button) return;
+    // The ring is at the foot of the page: it is only drawn while it can be seen.
+    let off: (() => void) | null = null;
+    const io = new IntersectionObserver(([e]) => {
+      off?.();
+      off = e.isIntersecting
+        ? onScroll(({ y, max }) => circle.setAttribute("stroke-dashoffset", (C * (1 - (max ? Math.min(1, y / max) : 0))).toFixed(1)))
+        : null;
+    });
+    io.observe(button);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      io.disconnect();
+      off?.();
     };
   }, []);
+
 
   return (
     <button

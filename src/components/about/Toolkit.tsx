@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Container from "@/components/ui/Container";
 import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
 import { onMotion, prefersReducedMotion } from "@/lib/motion";
+import { onFrame } from "@/lib/ticker";
 
 type Skill = { brand: BrandName; name: string; use: string };
 type Ring = { name: string; speed: number; items: Skill[] };
@@ -75,27 +76,20 @@ export default function Toolkit() {
     const drift = rings.map(() => 0);
     let scroll = 0;
     let slow = 0;
-    let raf = 0;
     let visible = false;
-    let last = performance.now();
 
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    const stopFrame = onFrame((_now, ms) => {
+      if (!visible) return;
+      const dt = Math.min(0.05, ms / 1000);
       slow += ((hovering.current ? 1 : 0) - slow) * Math.min(1, dt * 5);
       ringEls.forEach((r, i) => {
         drift[i] += rings[i].speed * dt * (1 - slow * 0.9);
         const turn = drift[i] + scroll * 140 * Math.sign(rings[i].speed);
         r.style.setProperty("--rot", `${turn.toFixed(2)}deg`);
       });
-      raf = visible ? requestAnimationFrame(frame) : 0;
-    };
+    });
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting && el.offsetParent !== null;
-      if (visible && !raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
-      }
     });
     io.observe(el);
 
@@ -111,7 +105,7 @@ export default function Toolkit() {
     });
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrame();
       io.disconnect();
       cancel();
       kill();

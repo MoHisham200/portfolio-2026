@@ -21,6 +21,16 @@ export default function FooterCta() {
   const pathname = useLocation().pathname;
   const head = useRef<HTMLHeadingElement>(null);
   const hidden = pathname === "/contact" || pathname === "/about";
+  const box = useRef<HTMLElement>(null);
+
+  // The glow only moves while the footer is on screen.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-onscreen", e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hidden]);
 
   useEffect(() => {
     const el = head.current;
@@ -50,7 +60,7 @@ export default function FooterCta() {
   if (hidden) return null;
 
   return (
-    <section aria-labelledby="footer-cta" className="footer-cta">
+    <section ref={box} aria-labelledby="footer-cta" className="footer-cta">
       <Container className="relative flex flex-col items-start gap-10 py-(--section-y)">
         <h2 ref={head} id="footer-cta" className="footer-cta__head">
           <span className="footer-cta__base">{LINE}</span>

@@ -144,6 +144,16 @@
     background: var(--surface-2);
   }
 
+  /* A moving page sends no hovers: nothing lights up or starts scrolling under a resting pointer. */
+  main[data-scrolling] .work-card {
+    pointer-events: none;
+  }
+  /* Cards off screen are skipped by layout and paint. */
+  .work-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 34rem;
+  }
+
   /* The full-page screenshot scrolls inside the browser on hover. */
   .work-card__scroll {
     position: absolute;

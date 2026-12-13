@@ -45,7 +45,6 @@ html[data-transition] {
     repeating-linear-gradient(90deg, var(--slat-grain) 0 1px, transparent 1px 6px),
     var(--surface-1);
   box-shadow: inset -1px 0 0 var(--line);
-  will-change: transform;
 }
 html[data-transition="back"] .page-panel__slat {
   background-position: bottom, 0 0, 0 0;

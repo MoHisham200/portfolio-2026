@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
+import { onFrame } from "@/lib/ticker";
+import { isScrolling, onScroll, onScrollEnd } from "@/lib/scroll";
 
 const TARGET = "a[href], button, summary, label, [data-cursor]";
 const NATIVE = "input, textarea, select, [contenteditable='true'], dialog";
@@ -62,7 +64,8 @@ export default function Cursor() {
     let target: Element | null = null;
     let mode = "idle";
     let arrive = 0;
-    let raf = 0;
+    let rect: DOMRect | null = null;
+    let dirty = true;
 
     const place = (el: HTMLElement, x: number, y: number, extra = "") => {
       el.style.transform = `translate3d(${x}px, ${y}px, 0) ${extra}`;
@@ -76,8 +79,10 @@ export default function Cursor() {
       if (label.textContent !== text) label.textContent = text;
       if (next !== target) {
         target = next;
+        rect = null;
         arrive = 0;
       }
+      dirty = true;
     };
 
     const move = (e: PointerEvent) => {
@@ -91,11 +96,22 @@ export default function Cursor() {
       lastMove = performance.now();
       html.classList.add("has-cursor");
       box.dataset.visible = "true";
-      read(e.target as Element);
+      if (!isScrolling()) read(e.target as Element);
+      dirty = true;
     };
-    // The page moves under a resting pointer: look again at what is there.
+    // The page moves under a resting pointer: look again at what is there, once it
+    // stops (hit-testing on every scroll event forced a layout each time).
     const rescan = () => {
+      rect = null;
       if (mx >= 0) read(document.elementFromPoint(mx, my));
+    };
+    const letGo = () => {
+      if (!target) return;
+      target = null;
+      rect = null;
+      mode = "idle";
+      label.textContent = "";
+      dirty = true;
     };
     const leave = (e: PointerEvent) => {
       if (e.pointerType === "mouse") box.dataset.visible = "false";
@@ -106,8 +122,13 @@ export default function Cursor() {
       window.setTimeout(rescan, 60);
     };
 
+    const set = (key: "mode" | "bracket" | "idle", value: string) => {
+      if (box.dataset[key] !== value) box.dataset[key] = value;
+    };
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
+      set("idle", String(now - lastMove > 450));
+      // At rest nothing is written.
+      if (!dirty) return;
       vx += (mx - px - vx) * 0.25;
       vy += (my - py - vy) * 0.25;
       px = mx;
@@ -115,11 +136,11 @@ export default function Cursor() {
       arrive += (1 - arrive) * 0.28;
 
       if (target && !target.isConnected) rescan();
-      const r = target?.getBoundingClientRect();
+      if (target && !rect) rect = target.getBoundingClientRect();
+      const r = target ? rect : null;
       const bracket = !!r && r.height <= MAX_BRACKET && r.width > 0;
-      box.dataset.mode = mode;
-      box.dataset.bracket = String(bracket);
-      box.dataset.idle = String(now - lastMove > 450);
+      set("mode", mode);
+      set("bracket", String(bracket));
 
       const sx = 1 + Math.min(Math.abs(vx) / 22, 2);
       const sy = 1 + Math.min(Math.abs(vy) / 45, 0.7);
@@ -135,20 +156,23 @@ export default function Cursor() {
         const x = mx + 14 + label.offsetWidth > window.innerWidth - 4 ? mx - 14 - label.offsetWidth : mx + 14;
         place(label, x, my + 16);
       }
+      dirty = Math.abs(vx) + Math.abs(vy) > 0.2 || (!!target && arrive < 0.995);
     };
 
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("scroll", rescan, { passive: true });
+    const offScroll = onScroll(letGo);
+    const offEnd = onScrollEnd(rescan);
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointerup", up);
     html.addEventListener("pointerleave", leave);
-    raf = requestAnimationFrame(frame);
+    const stopFrames = onFrame(frame);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrames();
+      offScroll();
+      offEnd();
       html.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", rescan);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
       html.removeEventListener("pointerleave", leave);

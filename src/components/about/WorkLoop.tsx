@@ -6,6 +6,7 @@ import { External } from "@/components/icons/ui";
 import { brandTint, hostOf, platformLabel, projects, platformId } from "@/lib/work";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useNear } from "@/lib/use-near";
+import { onFrame } from "@/lib/ticker";
 import type { BrandName } from "@/components/icons/BrandIcon";
 import type { Project } from "@/types/project";
 
@@ -59,8 +60,6 @@ export default function WorkLoop() {
     let hoverTarget = 0;
     let half = el.scrollWidth / 2;
     let visible = false;
-    let raf = 0;
-    let last = performance.now();
     let drag: { id: number; x0: number; xs: number; lastX: number; lastT: number; moved: boolean } | null = null;
 
     const wrap = (n: number) => (half > 0 ? ((n % half) + half) % half : 0);
@@ -68,9 +67,9 @@ export default function WorkLoop() {
       el.style.transform = `translate3d(${-wrap(x)}px,0,0)`;
     };
 
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    const stopFrame = onFrame((_now, ms) => {
+      if (!visible) return;
+      const dt = Math.min(0.05, ms / 1000);
       hover += (hoverTarget - hover) * Math.min(1, dt * 6);
       if (!drag) {
         const base = reduced ? 0 : DRIFT * (1 - hover * 0.85);
@@ -78,18 +77,10 @@ export default function WorkLoop() {
         v *= Math.pow(0.04, dt); // a throw fades out in about a second
       }
       paint();
-      raf = visible ? requestAnimationFrame(frame) : 0;
-    };
-    const start = () => {
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
-      }
-    };
+    });
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) start();
     });
     io.observe(view);
     const ro = new ResizeObserver(() => {
@@ -117,7 +108,6 @@ export default function WorkLoop() {
       drag.lastX = e.clientX;
       drag.lastT = e.timeStamp;
       x = drag.xs - dx;
-      start();
     };
     const up = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -150,7 +140,7 @@ export default function WorkLoop() {
     view.addEventListener("focusin", focus);
     view.addEventListener("focusout", leave);
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrame();
       io.disconnect();
       ro.disconnect();
       view.removeEventListener("pointerdown", down);

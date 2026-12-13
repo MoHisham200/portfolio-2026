@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { getMotion, loadMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
+import { onScrollEnd } from "@/lib/scroll";
 
 /**
  * - lift: page to page. The page recedes into a sheet, the slatted panel rises over
@@ -79,16 +80,12 @@ export default function TransitionProvider({ children, names }: Props) {
 
   useEffect(() => {
     history.scrollRestoration = "manual";
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        // Between the URL changing and the new path being recorded here, a scroll
-        // (the layout settling) must not overwrite the page being left.
-        if (popping.current || window.location.pathname !== currentPath.current) return;
-        positions.current.set(currentPath.current, window.scrollY);
-      });
-    };
+    // Between the URL changing and the new path being recorded here, a scroll
+    // (the layout settling) must not overwrite the page being left.
+    const offScroll = onScrollEnd(({ y }) => {
+      if (popping.current || window.location.pathname !== currentPath.current) return;
+      positions.current.set(currentPath.current, y);
+    });
     const onPop = () => {
       popping.current = true;
     };
@@ -100,12 +97,10 @@ export default function TransitionProvider({ children, names }: Props) {
       e.preventDefault();
       history.replaceState(history.state, "", link.hash);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("popstate", onPop);
     document.addEventListener("click", onClick);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
+      offScroll();
       window.removeEventListener("popstate", onPop);
       document.removeEventListener("click", onClick);
     };

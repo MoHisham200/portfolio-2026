@@ -40,7 +40,7 @@ const hash = (a: number, b: number) => {
 
 /** Pixels on a grid; near the light they bend away and turn into code. */
 function field({ ctx, w, h, t, scroll, rich, font, pointer, state }: Frame) {
-  const spacing = rich ? 30 : 40;
+  const spacing = rich ? 38 : 46;
   const radius = rich ? 150 : 120;
   const cols = Math.ceil(w / spacing) + 2;
   const rows = Math.ceil(h / spacing) + 3;
