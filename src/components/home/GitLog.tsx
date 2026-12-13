@@ -191,7 +191,7 @@ export default function GitLog() {
   };
 
   return (
-    <section ref={root} aria-labelledby="log-title" className="py-(--section-y)">
+    <section ref={root} id="process" aria-labelledby="log-title" className="py-(--section-y)">
       <Container>
         <h2 id="log-title" className="mb-8 max-w-[16ch] text-4xl md:mb-12">
           How a project runs

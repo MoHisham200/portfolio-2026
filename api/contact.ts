@@ -84,7 +84,10 @@ export default {
     const { data, error: sendError } = await resend.emails.send({
       from: FROM,
       to: [TO],
-      subject: `New project: ${brief.type} on ${brief.platform}, from ${brief.name}`,
+      subject:
+        brief.kind === "message"
+          ? `Message from the site assistant, from ${brief.name}`
+          : `New project: ${brief.type} on ${brief.platform}, from ${brief.name}`,
       text,
       html: `<pre style="font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap">${esc(text)}</pre>`,
       ...(isEmail ? { replyTo: brief.contact } : {}),

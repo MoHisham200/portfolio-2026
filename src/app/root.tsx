@@ -15,6 +15,7 @@ import { platformLabel, projects } from "@/lib/work";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Cursor from "@/components/cursor/Cursor";
+import Assistant from "@/components/assistant/Assistant";
 import PersonJsonLd from "@/components/seo/PersonJsonLd";
 import { pageMeta } from "@/lib/metadata";
 import ErrorPage from "./error";
@@ -84,6 +85,8 @@ export function Layout({ children }: { children: ReactNode }) {
               </main>
               <Footer />
             </div>
+            {/* Mini Mohamed: outside the sheet, so a page transition does not move it. */}
+            <Assistant />
           </TransitionProvider>
         </SmoothScroll>
         <SceneEngine />

@@ -6,7 +6,8 @@ import BrandIcon, { type BrandName } from "@/components/icons/BrandIcon";
 import { ArrowLeft, Check } from "@/components/icons/ui";
 import { getProject, showcase } from "@/lib/work";
 import { site } from "@/lib/site";
-import { PLATFORMS, TIMELINES, briefLines, briefText, problems, type Brief } from "@/lib/brief";
+import { PLATFORMS, TIMELINES, TYPES, briefLines, briefText, problems, type Brief } from "@/lib/brief";
+import { SEARCH_EVENT } from "@/components/transition/TransitionProvider";
 
 type Need = { type: string; note: string; shots: { src: string; name: string }[]; empty?: string };
 
@@ -94,6 +95,28 @@ export default function Builder() {
   const resultTitle = useRef<HTMLHeadingElement>(null);
   const prevLines = useRef<string[]>(briefLines(empty));
   const moved = useRef(false);
+
+  // ?type=New store&platform=Salla (the site assistant's "Start a project"): pick
+  // them and open the first step still unanswered. Read after hydration (the page
+  // is prerendered), and again when the assistant changes the query on this page.
+  useEffect(() => {
+    const apply = () => {
+      const q = new URLSearchParams(window.location.search);
+      const type = q.get("type") ?? "";
+      const platform = q.get("platform") ?? "";
+      if (!(TYPES as readonly string[]).includes(type)) return;
+      const known = (PLATFORMS as readonly string[]).includes(platform);
+      setValues((x) => ({ ...x, type, ...(known ? { platform } : {}) }));
+      setStatus({ state: "idle" });
+      setStep(known ? 2 : 1);
+    };
+    const t = window.setTimeout(apply, 0);
+    window.addEventListener(SEARCH_EVENT, apply);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener(SEARCH_EVENT, apply);
+    };
+  }, []);
 
   const errors = problems(values);
   const shown = (k: keyof Brief) => (touched[k] ? errors[k] : undefined);
