@@ -4,7 +4,7 @@ import Platforms from "@/components/home/Platforms";
 import SelectedWork from "@/components/home/SelectedWork";
 import LiveSamples from "@/components/home/LiveSamples";
 import ServiceList from "@/components/home/ServiceList";
-import GitLog from "@/components/home/GitLog";
+import Process from "@/components/home/Process";
 import PortfolioTeaser from "@/components/home/PortfolioTeaser";
 import { PlatformBand, StackBand } from "@/components/ui/Bands";
 import { pageMeta } from "@/lib/metadata";
@@ -35,7 +35,7 @@ export default function HomePage() {
       <LiveSamples />
       <StackBand className="my-[clamp(1rem,3vw,2.5rem)]" />
       <ServiceList />
-      <GitLog />
+      <Process />
       <div className="bg-surface-1">
         <PortfolioTeaser />
       </div>

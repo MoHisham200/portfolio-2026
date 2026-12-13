@@ -1,0 +1,394 @@
+/* "Watch a store get built" (components/home/Process). */
+.proc {
+  padding-block: var(--section-y);
+}
+.proc__grid {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 1024px) {
+  .proc__grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+}
+.proc__side {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+.proc__title {
+  font-size: var(--step-4);
+  line-height: 1;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.proc__steps {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+}
+.proc__track {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0;
+  width: 2px;
+  background: var(--line-strong);
+}
+.proc__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: top;
+}
+.proc__step {
+  display: grid;
+  gap: 0.25rem;
+}
+.proc__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.proc__line {
+  color: var(--text-muted);
+  line-height: 1.55;
+  max-width: 40ch;
+}
+.proc__figure {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.proc__caption {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.proc__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(17rem, 52svh, 34rem);
+  perspective: 1600px;
+  container-type: size;
+}
+.proc__desk,
+.proc__phone {
+  grid-area: 1 / 1;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--line-strong),
+    0 2.5rem 5rem -2.5rem var(--panel-dim);
+  backface-visibility: hidden;
+}
+/* Both devices are sized from the stage, so neither can overflow it. */
+.proc__desk {
+  width: min(100cqw, calc((100cqh - 2rem) * 1.6));
+  padding: 0 0.375rem 0.375rem;
+}
+.proc__bar {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.625rem 0.375rem;
+}
+.proc__bar span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.proc__screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.proc__desk .proc__screen {
+  aspect-ratio: 16 / 10;
+}
+.proc__phone {
+  display: none;
+  position: relative;
+  height: 100%;
+  aspect-ratio: 9 / 18.500;
+  padding: 0.375rem;
+  border-radius: 1.75rem;
+}
+.proc__phone .proc__screen {
+  height: 100%;
+  border-radius: 1.4rem;
+}
+.proc__wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--text-subtle);
+  stroke-width: 0.45;
+}
+.proc__wire path {
+  stroke-dasharray: 1;
+}
+.proc__mock,
+.proc__real,
+.proc__codes,
+.proc__cart,
+.proc__checks,
+.proc__chats,
+.proc__live,
+.proc__order {
+  display: none;
+}
+.proc__m {
+  position: absolute;
+  border-radius: 0.375rem;
+  background: var(--surface-3);
+}
+.proc__m--logo {
+  left: 5%;
+  top: 6%;
+  width: 12.5%;
+  height: 6%;
+  background: var(--accent);
+}
+.proc__m--nav {
+  left: 35%;
+  top: 8%;
+  width: 30%;
+  height: 2%;
+}
+.proc__m--cta {
+  right: 5%;
+  top: 6%;
+  width: 8%;
+  height: 6%;
+  background: var(--text);
+}
+.proc__m--hero {
+  left: 5%;
+  top: 22%;
+  width: 90%;
+  height: 36%;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding-inline: 6%;
+}
+.proc__m--hero b {
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8cqw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+.proc__m--hero i {
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.proc__m--hero i:nth-of-type(2) {
+  background: var(--text);
+}
+.proc__m--hero i:nth-of-type(3) {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.proc__m--tile {
+  top: 65%;
+  width: 19%;
+  height: 29%;
+}
+.proc__m--tile:nth-of-type(5) {
+  left: 5%;
+}
+.proc__m--tile:nth-of-type(6) {
+  left: 28.667%;
+}
+.proc__m--tile:nth-of-type(7) {
+  left: 52.333%;
+}
+.proc__m--tile:nth-of-type(8) {
+  left: 76%;
+}
+
+/* With motion the section holds on screen and the store builds itself. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .proc {
+    height: 520svh;
+    padding-block: 0;
+  }
+  html[data-js] .proc__pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: 100svh;
+    padding-top: var(--header-h);
+  }
+  html[data-js] .proc__mock {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  html[data-js] :is(.proc__real, .proc__codes, .proc__cart, .proc__live, .proc__order, .proc__phone) {
+    display: block;
+    position: absolute;
+  }
+  html[data-js] .proc__phone {
+    position: relative;
+  }
+  html[data-js] .proc__checks,
+  html[data-js] .proc__chats {
+    display: grid;
+    position: absolute;
+    gap: 0.5rem;
+  }
+  /* Until the timeline sets them, the later layers wait unseen. */
+  html[data-js] :is(.proc__m, .proc__cart, .proc__code, .proc__phone, .proc__check, .proc__live, .proc__order, .proc__chat) {
+    visibility: hidden;
+    opacity: 0;
+  }
+  html[data-js] .proc__real {
+    inset: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  .proc__step:not([data-on]) .proc__name {
+    color: var(--text-subtle);
+  }
+  html[data-js] .proc__name {
+    transition: color var(--dur-base) var(--ease-out-soft);
+  }
+  html[data-js] .proc__step:not([data-on]) .proc__line {
+    display: none;
+  }
+}
+.proc__cart {
+  right: 0.75rem;
+  top: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.proc__codes {
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+.proc__code {
+  width: max-content;
+  margin-top: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.proc__checks {
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
+.proc__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  font-size: var(--step--1);
+}
+.proc__check svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.proc__live {
+  top: -0.5rem;
+  right: -1.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.proc__order {
+  inset: 2.25rem 0.5rem auto;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 1rem 2rem -1rem var(--panel-dim);
+  font-size: var(--step--1);
+}
+.proc__order b {
+  display: block;
+  color: var(--accent);
+}
+.proc__chats {
+  inset: auto 0 1rem;
+  justify-items: start;
+  pointer-events: none;
+}
+.proc__chat {
+  max-width: 14rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--surface-3);
+  font-size: var(--step--1);
+}
+.proc__chat--me {
+  justify-self: end;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Small screens: the store on top, the step being done under it. */
+@media (max-width: 63.99rem) {
+  .proc__title {
+    font-size: var(--step-3);
+  }
+  .proc__side {
+    gap: 1.25rem;
+  }
+  .proc__stage {
+    height: clamp(15rem, 44svh, 28rem);
+  }
+}
+@media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  html[data-js] .proc__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  html[data-js] .proc__side {
+    display: contents;
+  }
+  html[data-js] .proc__figure {
+    order: 2;
+  }
+  html[data-js] .proc__steps {
+    order: 3;
+    min-height: 6.5rem;
+    align-content: start;
+  }
+  html[data-js] .proc__step:not([data-on]) {
+    display: none;
+  }
+}
