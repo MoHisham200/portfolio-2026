@@ -150,7 +150,7 @@
 }
 .loop__card:focus-visible {
   transform: translateY(-0.5rem);
-  outline: 2px solid var(--edge);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .loop__card:focus-visible .loop__open {

@@ -63,7 +63,7 @@
 }
 .real__device {
   /* Never taller than the screen: the tabs and the picture are seen together. */
-  width: min(100%, max(24rem, calc((100svh - 27rem) * 1.6)));
+  width: min(100%, max(24rem, calc((100svh - 29rem) * 1.6)));
   padding: 0 0.5rem 0.5rem;
   border-radius: var(--radius-lg);
   background: var(--surface-2);
@@ -123,6 +123,7 @@
   .real[data-onscreen] .real__page {
     animation-play-state: running;
   }
+  .real[data-paused] .real__page,
   .real__screen:hover .real__page {
     animation-play-state: paused;
   }
@@ -164,6 +165,9 @@
   border-radius: 999px;
   font-size: var(--step--1);
   color: var(--text-muted);
+}
+.real__devices button:hover {
+  color: var(--text);
 }
 .real__devices button[aria-pressed="true"] {
   background: var(--surface-3);
@@ -227,6 +231,12 @@
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 600;
+}
+.real__live:hover {
+  background: var(--accent-strong);
+}
+.real__case:hover {
+  text-decoration-color: var(--accent);
 }
 .real__case {
   text-decoration: underline;

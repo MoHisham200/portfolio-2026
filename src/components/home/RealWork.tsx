@@ -121,7 +121,7 @@ export default function RealWork() {
   const layers = [pair.before, cycle.index].filter((i, k) => i >= 0 && (k === 1 || i !== cycle.index));
 
   return (
-    <section ref={root} id="build" aria-labelledby="real-title" className="real py-(--section-y)" data-onscreen={onScreen ? "" : undefined} {...cycle.holdProps}>
+    <section ref={root} id="build" aria-labelledby="real-title" className="real py-(--section-y)" data-onscreen={onScreen ? "" : undefined} data-paused={cycle.paused ? "" : undefined} {...cycle.holdProps}>
       <Container>
         <div className="real__head">
           <h2 id="real-title" className="max-w-[16ch] text-4xl lg:max-w-none">

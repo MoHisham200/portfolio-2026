@@ -11,6 +11,8 @@ const PACE = 46;
 /** A pointer this close stops him. */
 const NEAR = 170;
 const SAY_MS = 5200;
+/** Shorter on a small screen, where the bubble sits over the page. */
+const SAY_MS_SMALL = 3600;
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -214,7 +216,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     const speak = (text: string) => {
       window.clearTimeout(hide);
       setLine(text);
-      hide = window.setTimeout(() => setLine(""), SAY_MS);
+      hide = window.setTimeout(() => setLine(""), window.matchMedia(DESKTOP).matches ? SAY_MS : SAY_MS_SMALL);
     };
     const off = onPageReady(() => {
       wait = window.setTimeout(() => {

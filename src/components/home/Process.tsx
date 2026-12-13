@@ -86,8 +86,17 @@ export default function Process() {
           },
         });
 
-        // 0: Brief. The sketch draws.
-        tl.fromTo(".proc__wire path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, stagger: 0.04, ease: "none" }, 0.05);
+        // 0: Brief. The sketch draws on the way in, so the section never opens on a blank screen.
+        gsap.fromTo(
+          ".proc__wire path",
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            stagger: 0.04,
+            ease: "none",
+            scrollTrigger: { trigger: root.current, start: "top 70%", end: "top top", scrub: 0.6 },
+          },
+        );
         // 1: Design. Blocks land on the sketch.
         tl.fromTo(".proc__m", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.07 }, 1);
         tl.to(".proc__wire", { autoAlpha: 0, duration: 0.3 }, 1.5);
@@ -123,17 +132,19 @@ export default function Process() {
             <h2 id="proc-title" className="proc__title">
               Watch a store get built
             </h2>
-            <ol className="proc__steps">
+            <div className="proc__rail">
               <span className="proc__track" aria-hidden="true">
                 <span className="proc__fill" />
               </span>
+              <ol className="proc__steps">
               {STEPS.map((s, i) => (
                 <li key={s.name} className="proc__step" data-on={i === step ? "" : undefined} data-done={i < step ? "" : undefined}>
                   <span className="proc__name">{s.name}</span>
                   <span className="proc__line">{s.line}</span>
                 </li>
               ))}
-            </ol>
+              </ol>
+            </div>
           </div>
 
           <figure className="proc__figure">
@@ -151,11 +162,11 @@ export default function Process() {
                     <Img src={demo.images.desktop} alt={`${demo.name}, the finished store on a computer`} fill sizes="(min-width: 1024px) 46rem, 92vw" className="object-cover object-top" />
                   </div>
                   <span className="proc__cart" aria-hidden="true">
-                    Added to cart · 1
+                    1 item in the cart
                   </span>
                   <ul className="proc__codes" aria-hidden="true">
                     {CODE.map((c) => (
-                      <li key={c} className="proc__code">
+                      <li key={c} className="proc__code" translate="no">
                         {c}
                       </li>
                     ))}

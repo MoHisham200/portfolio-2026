@@ -116,9 +116,9 @@ Principles:
 - **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
 - **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
 - **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), the brand-icon glow (`filter`), colour and shadow on hover and focus, the services accordion (`grid-template-rows`, so the page below follows it), the drawn link underline (`background-size`) and the service figure's line (`stroke-dashoffset`). The header does not animate its size: it snaps and drops in.
-- **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 0.8s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
+- **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 1.2s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
-- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and git graph, the timeline rule, the footer wordmark, the blueprint lines and the wave scene.
+- **Scroll-scrubbed, not scroll-triggered fades.** Sections do not fade in one by one. Motion tied to scroll is scrubbed: the stack recede, the Home work rail and the process, the timeline rule, the footer wordmark, the blueprint lines and the wave scene.
 - **Reduced motion:**
   - No Lenis, so scrolling is native.
   - Reduced, never removed: the short intro on a first visit (the frame shown still, then the panel fades) and a short crossfade between pages (`fade`, 0.18s out / 0.26s in).
@@ -157,10 +157,10 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 
 The footer's closing call has its own ground in CSS: a still film grain (`--grain`) over a slow lime glow.
 
-- **Only the Home hero reacts to the pointer.** Every other section is calm, and reading sections (Work index, portfolios, the git log, About story and experience, the Contact head) have no scene at all.
+- **Only the Home hero reacts to the pointer.** Every other section is calm, and reading sections (Work index, portfolios, the process, About story and experience, the Contact head) have no scene at all.
 - **Why a canvas per section, not one fixed canvas:** the layers that slide over each other are opaque, so a single canvas behind the page would be hidden by them. Each section that is on screen gets a screen-sized sticky canvas; sections off screen have none.
 - **Cross-fade:** the section covering most of the screen is at full strength, the others at 0.4, with soft top and bottom edges.
-- **Budget:** one rAF loop. Still and scroll-only scenes redraw only when something changes. Covered stack layers are skipped. Device pixel ratio capped at 1.5. Touch and low-end devices get wider grids, no glyphs in the field and 30fps. Started on idle.
+- **Budget:** one rAF loop (`onFrame` in `src/lib/ticker.ts`, on `gsap.ticker`), one canvas animating at a time. Still and scroll-only scenes redraw only when something changes. Covered stack layers are skipped. Device pixel ratio capped at 1.5. Touch and low-end devices get wider grids, no glyphs in the field and 30fps. Started on idle.
 - **Reduced motion:** one still frame per section (the blueprint drawn complete).
 
 Why not blobs or shaders: the brief bans generic glowing blobs, and 2D canvas stays within the CPU cost of the old background. Code glyphs come from the owner's own world.
@@ -216,7 +216,7 @@ GSAP, not the View Transitions API (`TransitionProvider.tsx`, `styles/transition
 | `fade` | Reduced motion | A crossfade, nothing moves |
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
-- **Timing:** about 0.36s to cover, the swap, 0.4s to reveal; measured 790 to 840ms end to end on the production build (907ms on a cold first visit to /work). Entrances on the new page start while it is still rising.
+- **Timing:** about 0.55s to cover and 0.65s to reveal (1.2 to 1.4s end to end). While the cover comes down the next route's chunk, HTML and priority image are fetched (`PrefetchPageLinks`, `warm`); the reveal starts only once the new page has painted and its first pictures have decoded (700ms at most). Clicks during a transition are ignored and leftover tweens are killed.
 - **Every link goes through it:** header, footer, palette, mobile menu, cards and buttons (`TransitionLink`, `Button href`, `usePageTransition().navigate`).
 - **Never animated:** back/forward (it restores the scroll position).
 - **Focus:** after a transition, focus moves to `main` (or to the anchor named by the link).
@@ -295,6 +295,11 @@ Defined once (`styles/hover.css` for the look, `HoverSystem.tsx` for the pointer
 
 ## 13. Performance rules
 
+- **One frame loop:** anything that animates per frame registers with `onFrame` (`src/lib/ticker.ts`); anything that follows scroll registers with `onScroll` / `onScrollEnd` (`src/lib/scroll.ts`, one passive listener, sets `data-scrolling` on `#main`). No other rAF loop or scroll listener.
+- **No `backdrop-filter` on large or stacked elements**; a fill stands in for the glass. It stays on small chrome and the chat panel.
+- **Off screen means off:** canvases, the footer glow and auto-cycles stop outside the viewport.
+- **Held sections** (mosaic, process) use CSS `position: sticky` with a scrubbed timeline, not a ScrollTrigger pin.
+
 - **First paint first:**
   - The motion runtime is a lazy chunk (see Motion). The mobile menu is a lazy component.
   - Background canvases are created after `load`, when idle (`onSettled`): creating it earlier stalled the first paint on the GPU process.
@@ -354,19 +359,19 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 | 3 | Proof | Ruled figures that roll like an odometer | `wave` |
 | 4 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
 | – | Platform band | The platforms and their marks, moving (`PlatformBand`) | none |
-| 5 | What I can build for you (`LiveSamples`) | A device frame (desktop / phone) running four small working sites in their own brands (store, product page, landing page, portfolio); "View code" turns it over to a real Twig / Liquid / PHP / TSX snippet. Auto-plays every 9s when idle | none |
+| 5 | What I can build for you (`RealWork`) | Tabs by need (online store, company site, landing page, portfolio, custom app), then a device frame (desktop / phone) showing real projects' full-page screenshots scrolling, with what was built and live / case links. Tours when idle (8s), with a pause switch that also stops the scrolling | none |
 | – | Stack band | Twig, Liquid, PHP, React… moving the other way (`StackBand`) | none |
 | 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" (the two slow lime glows were removed in the final pass: generic blobs) | CSS |
-| 7 | Process (`GitLog`) | `git log --graph`: branches draw on scroll, a HEAD tag travels with the scroll, a commit opens its `git show` (side pane on desktop, inline on phones) | none |
+| 7 | Process (`Process`, "watch a store get built") | Held for 520svh: one store goes from a drawn sketch to design, the real Mujaddid store with a cart and code, a phone ticked off, live with a first order, then a support change. A step rail with one line per step. Reduced motion: the list beside the finished store | none |
 | 8 | Portfolio sites | Carousel of device mockups with drag, arrows and keys, ending on the offer | none |
 | 9 | Closing call | Footer call: "Let's build your next store" | grain (CSS) |
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Auto-advance (`useCycle`, `src/lib/use-cycle.ts`):** a CSS timer bar drives the next step; hover and focus hold it, a pause button stops it (WCAG 2.2.2), it runs only in view and never under reduced motion.
 - **Hero cut-out:** `npm run hero:cutout` (`scripts/hero-cutout.mts`) cuts the figure out of the studio portrait in `raw/` with `@imgly/background-removal-node`, chokes and feathers the edge 1px, pulls back the curtain's red spill and writes `public/images/me/hero-cutout.webp` (1700px tall) and the placeholder `src/generated/hero-blur.json`.
-- **Sample code:** `src/lib/sample-code.ts`, highlighted at build time by `src/lib/highlight.ts`. The sample sites use `.example` hosts and their forms post nowhere.
+- **Gap to fill:** the data has no standalone landing page, so that tab shows the closest one and says so (`TODO(Mohamed)` in `RealWork.tsx`). Portfolio and custom app show the same two sites.
 - **Heavy pictures:** rail and switcher images mount through `useNear`, because native lazy loading started them during the first paint.
-- **Reduced motion:** the hero is its first frame, still, one screen tall, the deck does not stack, the git log is drawn complete with HEAD on the top commit, the carousel and samples do not auto-move.
+- **Reduced motion:** the hero is its first frame, still, one screen tall, the deck does not stack, the process is a plain list, the carousel and project tour do not auto-move.
 
 ## 18. About and Contact
 
@@ -374,9 +379,9 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
   1. Opening: a portrait sized to the fold (4 of 12 columns, hover zoom and caption), the name, the role line, a short intro. Scene `blueprint`.
   2. `WorkLoop`: real stores on an endless drift. Drag throws it with velocity; hover slows it; a card lifts and takes its brand colour on its edge; every card opens the live site. Reduced motion: no drift, drag still works.
   3. `Chapters`: the story. On wide screens the left column stays and shows the current chapter set big, rolling to the next as the text scrolls; each chapter carries a small picture (code, fanned store screenshots). Phones: inline labels.
-  4. `Mosaic`: "2,000+" drawn on a canvas out of tiny real screenshots (one sprite sheet from `scripts/mosaic-atlas.mts`, run by `npm run images`), assembling left to right with the scroll; a fine pointer lifts the tiles. Reduced motion: assembled. No scripts: the figure in type.
-  5. Experience: role cards (wordmark tile, roles, dates, first bullet); hover or focus opens the rest and the platforms; touch shows everything.
-  6. Talk (slides over experience): a 21:9 crop of the closing slide with the title over it, the talk's flow as four steps that light in order, and the Top Achiever announcement in a framed card that opens full size.
+  4. `Mosaic`: "2,000+" drawn on one canvas out of tiny real screenshots (sprite sheet from `scripts/mosaic-atlas.mts`, run by `npm run images`). The section holds while the scroll gathers the tiles; the layout is seeded, so it assembles the same way every time, forwards and back. Grey tiles, about one in eleven turns lime, a fine pointer lights the ones under it. Reduced motion: assembled. No scripts: the figure in type.
+  5. Experience: role cards at a fixed height; hover or focus reveals the rest inside the card (clip, 520ms in, 380ms out) with a lime glow and a light travelling the border, so nothing below moves. Touch shows everything.
+  6. Talk: the whole portrait photograph, uncropped, in a glass frame with a slow parallax, beside the title, the talk's name, its flow on a line the scroll draws, and the Top Achiever announcement that opens full size.
   7. `Toolkit`: three rings of marks (platforms, front-end, tools and AI) that drift and turn with the scroll; pointing at a mark slows them and the centre names it and says what it is for. Phones: cards to swipe. Scene `grid-calm`.
   8. Education, how I work, the action. Scene `blueprint`.
 - **No numbers per platform and no pull quote** on About.
@@ -390,10 +395,10 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 
 ## 19. Mini Mohamed (site assistant)
 
-- **What:** a scripted chat docked bottom-left on every page (`components/assistant`, copy in `src/data/assistant.ts`). No AI and no network, except the leave-a-message form (`/api/contact`, `kind: "message"`).
-- **Avatar:** Mohamed's hero cut-out reduced to a 40x40 grid, locally equalised and ordered-dithered to four levels (`scripts/assistant-avatar.mts` -> `src/generated/avatar.json`), drawn on a canvas as square pixels: faint white (hair, shirt), dim lime, lime (skin), white (highlights). The background's pixel-field language, at portrait size. Idle: breathing (the shoulders rise more than the head) and a blink every 2.5 to 6s. Talking: the mouth row opens and closes and a few pixels shimmer, plus a four-bar waveform. Hover: pixels under the pointer swell and the eyes follow it. ~30fps, only on screen. Reduced motion: one still frame, a static waveform.
-- **Bubble:** round liquid glass, 60px. First visit: one greeting beside it, once per visitor (localStorage), gone after 9s. Phones: the closed bubble rests half behind the left edge (a 24px tab, clear of the content gutter) and the greeting is a lime dot.
-- **Panel:** grows from the bubble's corner (scale 0.94 -> 1 with opacity, 350ms expo out; reduced motion: opacity). A modal dialog: focus moves in, Tab stays inside, Escape closes and returns focus to the bubble. Phones: a sheet over the bottom of the screen, page scroll locked.
+- **What:** Mini Mohamed walks the header's free room on desktop (the foot of the screen on small ones), looks at the pointer, waves, says a short line per page and section, and opens a scripted chat (`components/assistant`, copy in `src/data/assistant.ts` and `assistant-says.ts`). No AI and no network, except the form (`/api/contact`, `kind: "message"`). A typed question the script cannot answer opens the form already filled in, with a WhatsApp button carrying the same question; any typed question can be forwarded.
+- **Avatar:** a drawn character in layered SVG (`MiniMohamed.tsx`): curly hair, short beard, black T-shirt, in the toon greys of `tokens.css` with lime shoes. Blink, brows, talking mouth, head tilt and pupils toward the pointer, wave, walk cycle. He stands still while the page scrolls. Reduced motion: no walking.
+- **Speech and minimise:** each line shows for 5.2s (3.6s on small screens), once per section, and is hidden from screen readers. Only the figure takes clicks. He can be put away to a small head; the choice is remembered.
+- **Panel:** grows from the bottom-right corner (scale 0.94 -> 1 with opacity, 350ms expo out; reduced motion: opacity). A modal dialog: focus moves in, Tab stays inside, Escape closes and returns focus to the figure. Phones: a sheet over the bottom of the screen, page scroll locked.
 - **Thread:** the assistant's lines are plain text (no bubble), the visitor's sit in a surface-3 pill. Replies type out with a lime block caret; screen readers get each line whole through `role="log"`. Chips: outlined pills, the brand mark where there is one, staggered in 35ms apart. EN / عربي switches every line, history included; Arabic turns the panel right to left in Readex Pro. Typing Arabic switches to Arabic.
 - **Rules for the copy:** facts only from the site (services, platforms, projects, the FAQ, the process). No figures except 2,000+ and 5+. Never a price: the price answer offers WhatsApp, email or a message.
 

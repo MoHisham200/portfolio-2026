@@ -485,7 +485,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
               "contact",
               ui.form.contact,
               (p) => (
-                <input {...p} {...bind("contact")} autoComplete="email" inputMode="email" dir="ltr" />
+                <input {...p} {...bind("contact")} autoComplete="email" inputMode="email" dir="ltr" spellCheck={false} />
               ),
               ui.form.contactHint,
             )}

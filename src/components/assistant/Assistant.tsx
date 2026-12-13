@@ -82,7 +82,8 @@ export default function Assistant() {
           <button type="button" className="mm-hide" aria-label="Minimise Mini Mohamed" onClick={() => putAway(true)}>
             <Close className="size-3" />
           </button>
-          <p className="mm-say" role="status" data-on={line && !open ? "" : undefined}>
+          {/* Passing remarks: not announced, so they never talk over a screen reader. */}
+          <p className="mm-say" aria-hidden="true" data-on={line && !open ? "" : undefined}>
             {line}
           </p>
         </div>

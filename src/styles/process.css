@@ -25,8 +25,10 @@
   overflow-wrap: break-word;
   min-width: 0;
 }
-.proc__steps {
+.proc__rail {
   position: relative;
+}
+.proc__steps {
   display: grid;
   gap: 1rem;
   padding-left: 1.5rem;
@@ -266,8 +268,13 @@
   html[data-js] .proc__name {
     transition: color var(--dur-base) var(--ease-out-soft);
   }
+  /* Unseen, not removed: a screen reader still gets every step. */
   html[data-js] .proc__step:not([data-on]) .proc__line {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 .proc__cart {
@@ -383,12 +390,16 @@
   html[data-js] .proc__figure {
     order: 2;
   }
-  html[data-js] .proc__steps {
+  html[data-js] .proc__rail {
     order: 3;
     min-height: 6.5rem;
     align-content: start;
   }
   html[data-js] .proc__step:not([data-on]) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
