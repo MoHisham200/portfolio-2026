@@ -70,7 +70,9 @@ const roles: Role[] = [
 
 /**
  * Roles as cards: a wordmark, the role(s) and dates, the first thing I did there.
- * Hover or focus reveals the rest and the platforms; on touch everything shows.
+ * Hover or focus draws the rest over the card (its size never changes, so nothing
+ * below moves), with a lime light running round the edge; on touch everything
+ * shows in place.
  */
 export default function Experience() {
   return (
@@ -99,22 +101,26 @@ export default function Experience() {
               </ul>
               <p className="role__lead">{r.did[0]}</p>
               <div className="role__more">
-                <div>
-                  <ul className="role__did">
-                    {r.did.slice(1).map((d) => (
-                      <li key={d}>{d}</li>
-                    ))}
-                  </ul>
-                  <ul aria-label={`Platforms, ${r.where}`} className="role__platforms">
-                    {r.platforms.map((p) => (
-                      <li key={p.label} className="group">
-                        <BrandIcon name={p.brand} className="size-4" />
-                        {p.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p className="role__again" aria-hidden="true">
+                  {r.where}
+                </p>
+                <ul className="role__did">
+                  {r.did.slice(1).map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+                <ul aria-label={`Platforms, ${r.where}`} className="role__platforms">
+                  {r.platforms.map((p) => (
+                    <li key={p.label} className="group">
+                      <BrandIcon name={p.brand} className="size-4" />
+                      {p.label}
+                    </li>
+                  ))}
+                </ul>
               </div>
+              <span className="role__beam" aria-hidden="true">
+                <i />
+              </span>
             </li>
           ))}
         </ol>
