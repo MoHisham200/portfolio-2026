@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { PrefetchPageLinks, useLocation, useNavigate } from "react-router";
 import { getMotion, loadMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
@@ -31,6 +31,40 @@ const SLATS = 6;
 /** A route that takes longer than this to arrive is shown without waiting further. */
 const COMMIT_TIMEOUT = 3000;
 
+/** The longest the reveal waits for the new page's first pictures. */
+const PICTURE_TIMEOUT = 700;
+
+/** While the panel closes, fetch the picture the next page opens with (read from its prerendered HTML). */
+function warm(href: string) {
+  fetch(href)
+    .then((r) => r.text())
+    .then((html) => {
+      const img = new DOMParser().parseFromString(html, "text/html").querySelector('#main img[fetchpriority="high"]');
+      if (!img) return;
+      const source = img.closest("picture")?.querySelector('source[type="image/avif"]');
+      const next = new Image();
+      next.sizes = source?.getAttribute("sizes") ?? img.getAttribute("sizes") ?? "";
+      const set = source?.getAttribute("srcset") ?? img.getAttribute("srcset");
+      if (set) next.srcset = set;
+      else next.src = img.getAttribute("src") ?? "";
+    })
+    .catch(() => {});
+}
+
+/** The new page is in the DOM: give it two frames to lay out and its first pictures a moment to decode. */
+async function painted() {
+  const frame = () => new Promise(requestAnimationFrame);
+  await frame();
+  const first = [...document.querySelectorAll<HTMLImageElement>("#main img")]
+    .filter((img) => img.loading !== "lazy")
+    .slice(0, 4);
+  await Promise.race([
+    Promise.all(first.map((img) => img.decode().catch(() => {}))),
+    new Promise((resolve) => window.setTimeout(resolve, PICTURE_TIMEOUT)),
+  ]);
+  await frame();
+}
+
 const depth = (path: string) => (path === "/" ? 0 : path.split("/").length - 1);
 
 /** Scroll to an element on this page and mark it briefly, so the eye lands there. */
@@ -59,8 +93,10 @@ type Props = {
  * The page (main + footer) lives in one sheet, [data-page-sheet]. Leaving, the sheet
  * scales back into a rounded card and dims while the panel's slats sweep over it;
  * the router swaps the route under the panel; the panel lifts away and the new
- * sheet rises. About 0.8s in all (0.36s cover, the swap, 0.4s reveal). Back/forward never animates and returns to the
- * remembered scroll. Reduced motion: a short crossfade.
+ * sheet rises. About 1.2s in all (0.55s cover, the swap, 0.65s reveal). The next
+ * page's chunks and first picture are fetched while the panel closes, and the
+ * panel only opens once the new page has laid out. Back/forward never animates and
+ * returns to the remembered scroll. Reduced motion: a short crossfade.
  */
 export default function TransitionProvider({ children, names }: Props) {
   const routerNavigate = useNavigate();
@@ -77,6 +113,7 @@ export default function TransitionProvider({ children, names }: Props) {
   const positions = useRef(new Map<string, number>());
   const currentPath = useRef(pathname);
   const popping = useRef(false);
+  const [next, setNext] = useState("");
 
   useEffect(() => {
     history.scrollRestoration = "manual";
@@ -116,9 +153,11 @@ export default function TransitionProvider({ children, names }: Props) {
         }, COMMIT_TIMEOUT);
         committed.current = () => {
           window.clearTimeout(timer);
-          resolve();
+          void painted().then(resolve);
         };
-        void routerNavigate(href);
+        // Already there (the visitor went back to it meanwhile): no new render will come.
+        if (new URL(href, location.href).pathname === currentPath.current) committed.current();
+        else void routerNavigate(href);
       }),
     [routerNavigate],
   );
@@ -142,7 +181,16 @@ export default function TransitionProvider({ children, names }: Props) {
       html.dataset.transition = kind;
       getLenis()?.stop();
       setCovering(true);
+      const dimmer = dim.current!;
+      const cover = panel.current!;
+      // Nothing from an earlier transition may still be moving.
+      motion.gsap.killTweensOf([sheet, dimmer, label.current, ...cover.children]);
+      document.querySelectorAll(".page-clone").forEach((el) => el.remove());
       const finish = () => {
+        cover.style.visibility = "hidden";
+        dimmer.style.opacity = "";
+        if (sheet) clearSheet(motion.gsap, sheet);
+        setNext("");
         delete html.dataset.transition;
         getLenis()?.start();
         busy.current = false;
@@ -180,6 +228,8 @@ export default function TransitionProvider({ children, names }: Props) {
       if (busy.current) return;
       busy.current = true;
       destination.current = target.hash;
+      setNext(target.pathname);
+      warm(target.pathname);
       const resolved: TransitionKind = prefersReducedMotion()
         ? "fade"
         : (kind ?? (depth(target.pathname) < depth(window.location.pathname) ? "back" : "lift"));
@@ -205,6 +255,9 @@ export default function TransitionProvider({ children, names }: Props) {
     };
 
     if (popping.current) {
+      // Back or forward in the middle of a transition: let it finish instead of waiting out the timeout.
+      committed.current?.();
+      committed.current = null;
       const raf = requestAnimationFrame(() => {
         settle(positions.current.get(pathname) ?? 0);
         popping.current = false;
@@ -227,6 +280,7 @@ export default function TransitionProvider({ children, names }: Props) {
   return (
     <TransitionContext.Provider value={{ navigate }}>
       {children}
+      {next && <PrefetchPageLinks page={next} />}
       <div ref={dim} className="page-dim" aria-hidden="true" />
       <div ref={panel} className="page-panel" aria-hidden="true">
         {Array.from({ length: SLATS }, (_, i) => (
@@ -280,13 +334,13 @@ async function sweep(
     clipPath: viewClip(sheet, 0),
   });
 
-  // 1. The page recedes into a sheet while the slats sweep over it (~0.4s).
+  // 1. The page recedes into a sheet while the slats sweep over it (~0.55s).
   await gsap
-    .timeline({ defaults: { ease: "mh-in-out" } })
-    .to(sheet, { scale: 0.94, clipPath: viewClip(sheet, radius), duration: 0.34 }, 0)
-    .to(dim, { opacity: 0.6, duration: 0.34 }, 0)
-    .to(slats, { xPercent: 0, yPercent: 0, duration: 0.26, stagger: { each: 0.016, from: order } }, 0.02)
-    .to(label, { yPercent: 0, duration: 0.24, ease: "mh-out" }, 0.08)
+    .timeline({ defaults: { ease: "power2.inOut" } })
+    .to(sheet, { scale: 0.94, clipPath: viewClip(sheet, radius), duration: 0.5 }, 0)
+    .to(dim, { opacity: 0.6, duration: 0.5 }, 0)
+    .to(slats, { xPercent: 0, yPercent: 0, duration: 0.42, stagger: { each: 0.024, from: order } }, 0.02)
+    .to(label, { yPercent: 0, duration: 0.36, ease: "power3.out" }, 0.16)
     .then();
 
   // 2. Swap the route under the panel.
@@ -300,14 +354,14 @@ async function sweep(
     x: sideways ? window.innerWidth * 0.06 : 0,
   });
 
-  // 3. The panel leaves the way it was going; the new sheet rises (~0.42s).
+  // 3. The panel leaves the way it was going; the new sheet rises (~0.65s).
   const tl = gsap
-    .timeline({ defaults: { ease: "mh-in-out" } })
-    .to(label, { yPercent: -110 * from, duration: 0.2, ease: "power2.in" }, 0)
-    .to(slats, { xPercent: sideways ? -101 : 0, yPercent: sideways ? 0 : -101 * from, duration: 0.3, stagger: { each: 0.016, from: order } }, 0.02)
-    .to(sheet, { x: 0, y: 0, clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.38 }, 0.02)
+    .timeline({ defaults: { ease: "power2.inOut" } })
+    .to(label, { yPercent: -110 * from, duration: 0.3, ease: "power2.in" }, 0)
+    .to(slats, { xPercent: sideways ? -101 : 0, yPercent: sideways ? 0 : -101 * from, duration: 0.5, stagger: { each: 0.024, from: order } }, 0.04)
+    .to(sheet, { x: 0, y: 0, clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.6, ease: "power3.out" }, 0.06)
     // Entrances on the new page start while it is still rising.
-    .call(() => setCovering(false), [], 0.16);
+    .call(() => setCovering(false), [], 0.26);
   await tl.then();
   gsap.set(panel, { visibility: "hidden" });
   clearSheet(gsap, sheet);
@@ -337,8 +391,8 @@ async function morph({ gsap }: Motion, sheet: HTMLElement, dim: HTMLElement, sha
   gsap.set(sheet, { transformOrigin: `50% ${window.scrollY - sheet.offsetTop + window.innerHeight / 2}px` });
   await gsap
     .timeline({ defaults: { ease: "mh-in-out" } })
-    .to(sheet, { scale: 0.97, duration: 0.3 }, 0)
-    .to(dim, { opacity: 1, duration: 0.3 }, 0)
+    .to(sheet, { scale: 0.97, duration: 0.42 }, 0)
+    .to(dim, { opacity: 1, duration: 0.42 }, 0)
     .then();
 
   await swap();
@@ -347,8 +401,8 @@ async function morph({ gsap }: Motion, sheet: HTMLElement, dim: HTMLElement, sha
   if (target) {
     target.style.visibility = "hidden";
     await new Promise(requestAnimationFrame);
-    const fit = Flip.fit(clone, target, { duration: 0.55, ease: "mh-in-out", scale: true }) as gsap.core.Tween | null;
-    const tl = gsap.timeline().to(dim, { opacity: 0, duration: 0.4, ease: "mh-out" }, 0.12).call(() => setCovering(false), [], 0.15);
+    const fit = Flip.fit(clone, target, { duration: 0.75, ease: "power3.inOut", scale: true }) as gsap.core.Tween | null;
+    const tl = gsap.timeline().to(dim, { opacity: 0, duration: 0.55, ease: "power2.out" }, 0.2).call(() => setCovering(false), [], 0.25);
     await Promise.all([fit?.then(), tl.then()]);
     target.style.visibility = "";
   } else {
