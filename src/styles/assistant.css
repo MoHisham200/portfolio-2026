@@ -12,8 +12,8 @@
   z-index: var(--z-assistant);
   left: 0;
   bottom: env(safe-area-inset-bottom, 0px);
-  width: 3.25rem;
-  height: 4.96rem;
+  width: 2.75rem;
+  height: 4.2rem;
   /* Only the man himself takes clicks. */
   pointer-events: none;
   visibility: hidden;
@@ -100,6 +100,12 @@
   right: auto;
   left: calc(100% + 0.5rem);
   transform-origin: left center;
+}
+/* Beside the header pill there is no room to the side: the bubble hangs below. */
+.mm-walker[data-lane="gutter"] .mm-say {
+  top: calc(100% + 0.5rem);
+  right: 0;
+  transform-origin: top right;
 }
 .mm-say[data-on] {
   opacity: 1;
@@ -701,10 +707,6 @@
 
 /* ---------- Phones: the panel is a sheet over the bottom of the screen ---------- */
 @media (max-width: 39.99rem) {
-  .mm-walker {
-    width: 2.75rem;
-    height: 4.2rem;
-  }
   .mm-panel {
     left: 0.5rem;
     right: 0.5rem;

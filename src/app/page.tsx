@@ -2,7 +2,7 @@ import Hero from "@/components/home/Hero";
 import Proof from "@/components/home/Proof";
 import Platforms from "@/components/home/Platforms";
 import SelectedWork from "@/components/home/SelectedWork";
-import LiveSamples from "@/components/home/LiveSamples";
+import RealWork from "@/components/home/RealWork";
 import ServiceList from "@/components/home/ServiceList";
 import Process from "@/components/home/Process";
 import PortfolioTeaser from "@/components/home/PortfolioTeaser";
@@ -32,7 +32,7 @@ export default function HomePage() {
         <Platforms />
       </div>
       <PlatformBand className="my-[clamp(1rem,3vw,2.5rem)]" />
-      <LiveSamples />
+      <RealWork />
       <StackBand className="my-[clamp(1rem,3vw,2.5rem)]" />
       <ServiceList />
       <Process />

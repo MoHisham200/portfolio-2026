@@ -1,6 +1,5 @@
 /* Hallmark · build on the project's own system (docs/DESIGN.md, no Hallmark theme) · page: Home · nav and footer: existing · signature: the code editor whose lines light the preview */
 /* critique: nine sections, nine compositions; no eyebrows, no invented figures, no testimonials or logo walls */
-/* waive 48: the four mini brands in samples.css are declared theme blocks (.smp--*), scoped to the sample frame */
 /* waive 56: .rail__stage and .build__sky stick in different sections that are never on screen together; the sky is a background, not a bar */
 /* waive F8: the brief asks for both scroll patterns (the glass deck and the git log draw) */
 /* waive 64: mono is the material in the git log and the code faces; .smp--folio's mono is that sample brand's own voice */
@@ -442,7 +441,7 @@
   }
 }
 
-/* ---------- Code tokens (the samples' code side) ---------- */
+/* ---------- Code tokens  ---------- */
 .tk-comment {
   color: var(--text-subtle);
 }

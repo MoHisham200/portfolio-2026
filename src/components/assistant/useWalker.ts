@@ -41,36 +41,58 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
 
     const place = () => (el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`);
 
-    const measure = () => {
-      const w = el.offsetWidth;
-      const pill = desk.matches ? document.querySelector<HTMLElement>("header .glass") : null;
-      const box = pill?.getBoundingClientRect();
-      if (box && box.width) {
-        min = box.left + 8;
-        max = box.right - w - 8;
-        el.style.top = `${Math.round(box.bottom - 2)}px`;
-        el.style.bottom = "auto";
-        el.dataset.lane = "header";
-        y = box.bottom + el.offsetHeight / 3;
-        x = x ? Math.min(max, Math.max(min, x)) : max;
-      } else {
-        min = 6;
-        max = Math.max(min, document.documentElement.clientWidth - w - 6);
-        el.style.top = "auto";
-        el.style.bottom = "";
-        el.dataset.lane = "floor";
-        y = window.innerHeight - el.offsetHeight * 0.66;
-        x = x ? Math.min(max, Math.max(min, x)) : min;
-      }
-      place();
-      el.dataset.ready = "";
-    };
-
     const stop = () => {
       walk?.kill();
       walk = null;
       el.removeAttribute("data-walk");
     };
+
+    // Sizes are read when the window changes, never while moving.
+    let w = 0;
+    let h = 0;
+    let vw = 0;
+    let header: DOMRect | null = null;
+    const pill = document.querySelector<HTMLElement>("header .glass");
+    /** The pill is a clip on a full-width layer: its edges are the inline insets the header writes. */
+    const inset = (name: string) => parseFloat(pill?.style.getPropertyValue(name) ?? "") || 0;
+
+    const lane = () => {
+      if (desk.matches && header?.width) {
+        const left = header.left + inset("--gl");
+        const right = header.right - inset("--gr");
+        const bottom = header.bottom - inset("--gb");
+        // Once the pill narrows there is free room beside it: he walks there, on the
+        // header's own bottom line, over no content. At the top of a page the header
+        // is the whole width, and he walks along its underside.
+        const beside = vw - right > w + 32;
+        min = beside ? right + 8 : left + 8;
+        max = beside ? vw - w - 8 : right - w - 8;
+        el.style.top = `${Math.round(beside ? Math.max(0, bottom - h + 2) : bottom - 2)}px`;
+        el.style.bottom = "auto";
+        el.dataset.lane = beside ? "gutter" : "header";
+        y = beside ? bottom - h / 2 : bottom + h / 3;
+        x = x ? Math.min(max, Math.max(min, x)) : max;
+      } else {
+        min = 6;
+        max = Math.max(min, vw - w - 6);
+        el.style.top = "auto";
+        el.style.bottom = "";
+        el.dataset.lane = "floor";
+        y = window.innerHeight - h * 0.66;
+        x = x ? Math.min(max, Math.max(min, x)) : min;
+      }
+      place();
+    };
+    const measure = () => {
+      w = el.offsetWidth;
+      h = el.offsetHeight;
+      vw = document.documentElement.clientWidth;
+      header = pill?.getBoundingClientRect() ?? null;
+      stop();
+      lane();
+      el.dataset.ready = "";
+    };
+
     const wave = () => {
       window.clearTimeout(waveTimer);
       el.dataset.wave = "";
@@ -111,7 +133,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     };
 
     const move = (e: PointerEvent) => {
-      const cx = x + el.offsetWidth / 2;
+      const cx = x + w / 2;
       const dx = e.clientX - cx;
       const dy = e.clientY - y;
       const close = Math.hypot(dx, dy) < NEAR;
@@ -127,9 +149,12 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     const later = window.setTimeout(measure, 900); // the header settles after the intro
     window.addEventListener("resize", measure);
     // The pill narrows once the page scrolls: his lane follows it.
-    const ro = new ResizeObserver(measure);
-    const pillEl = document.querySelector("header .glass");
-    if (pillEl) ro.observe(pillEl);
+    const follow = new MutationObserver(() => {
+      const before = el.dataset.lane;
+      lane();
+      if (el.dataset.lane !== before) stop();
+    });
+    if (pill) follow.observe(pill, { attributes: true, attributeFilter: ["style"] });
     let cancel = () => {};
     if (!still) {
       cancel = onMotion(({ gsap }) => {
@@ -157,7 +182,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       window.clearTimeout(later);
       window.clearTimeout(waveTimer);
       window.removeEventListener("resize", measure);
-      ro.disconnect();
+      follow.disconnect();
       window.removeEventListener("pointermove", move);
     };
   }, [ref, present]);

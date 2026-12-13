@@ -1,0 +1,275 @@
+/* "What I can build for you" (components/home/RealWork). */
+.real__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.real__needs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-top: 2rem;
+  padding: 2px;
+}
+@media (min-width: 768px) {
+  .real__needs {
+    flex-wrap: wrap;
+  }
+}
+.real__need {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out-soft),
+    color var(--dur-fast) var(--ease-out-soft),
+    transform var(--dur-instant) var(--ease-out);
+}
+.real__need:hover {
+  color: var(--text);
+}
+.real__need:active {
+  transform: scale(0.97);
+}
+.real__need[aria-selected="true"] {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.real__body {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+@media (min-width: 1024px) {
+  .real__body {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: 3rem;
+    align-items: center;
+  }
+}
+.real__stage {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.real__device {
+  /* Never taller than the screen: the tabs and the picture are seen together. */
+  width: min(100%, max(24rem, calc((100svh - 27rem) * 1.6)));
+  padding: 0 0.5rem 0.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--line-strong),
+    0 2.5rem 5rem -2.5rem var(--panel-dim);
+}
+.real__bar {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.75rem 0.25rem;
+}
+.real__bar span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.real__screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  container-type: size;
+}
+.real__stage[data-device="phone"] .real__device {
+  width: min(100%, 17rem);
+  padding: 0.5rem;
+  border-radius: 2rem;
+}
+.real__stage[data-device="phone"] .real__bar {
+  display: none;
+}
+.real__stage[data-device="phone"] .real__screen {
+  aspect-ratio: 9 / 18.500;
+  border-radius: 1.6rem;
+}
+.real__shot {
+  position: absolute;
+  inset: 0;
+}
+.real__page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The page reads itself: down to the foot and back, only while on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .real__shot[data-current] {
+    animation: real-in 0.6s var(--ease-out) both;
+  }
+  .real__page {
+    animation: real-scroll 18s var(--ease-in-out) 1.2s infinite alternate paused;
+  }
+  .real[data-onscreen] .real__page {
+    animation-play-state: running;
+  }
+  .real__screen:hover .real__page {
+    animation-play-state: paused;
+  }
+  .real__facts {
+    animation: real-in 0.5s var(--ease-out) both;
+  }
+}
+/* Reduced motion: no tour of the page; it can be scrolled by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .real__shot {
+    overflow-y: auto;
+  }
+  .real__shot:not([data-current]) {
+    display: none;
+  }
+}
+@keyframes real-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes real-scroll {
+  to {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+}
+.real__devices {
+  display: flex;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.real__devices button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.real__devices button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.real__info {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.real__facts {
+  display: grid;
+  gap: 1rem;
+  min-height: 17rem;
+  align-content: start;
+}
+.real__platform {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+.real__platform .brand-icon {
+  color: var(--brand-color);
+}
+.real__name {
+  font-size: var(--step-3);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.real__built {
+  display: grid;
+  gap: 0.5rem;
+}
+.real__built li {
+  padding-left: 1rem;
+  background: linear-gradient(var(--accent), var(--accent)) 0 0.75em / 0.375rem 1px no-repeat;
+}
+.real__note {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.real__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.real__live,
+.real__case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+.real__live {
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.real__case {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--line-strong);
+}
+.real__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.real__picks button {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.real__picks button:hover {
+  color: var(--text);
+}
+.real__picks button[aria-pressed="true"] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.real__need:focus-visible,
+.real__devices button:focus-visible,
+.real__picks button:focus-visible,
+.real__live:focus-visible,
+.real__case:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.real__timer {
+  display: block;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: real-timer var(--cycle) linear both;
+}
+@keyframes real-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
