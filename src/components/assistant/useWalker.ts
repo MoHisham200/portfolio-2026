@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { saysFor } from "@/data/assistant-says";
 import { onMotion, prefersReducedMotion } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
+import { isScrolling, onScroll } from "@/lib/scroll";
 
 /** From here up there is a header pill to walk under. */
 const DESKTOP = "(min-width: 64rem)";
@@ -122,7 +123,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       window.clearTimeout(next);
       next = window.setTimeout(
         () => {
-          if (!walk && !near && !document.hidden && !el.closest("[data-open]")) {
+          if (!walk && !near && !document.hidden && !isScrolling() && !el.closest("[data-open]")) {
             if (Math.random() < 0.72) stroll();
             else wave();
           }
@@ -155,8 +156,22 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       if (el.dataset.lane !== before) stop();
     });
     if (pill) follow.observe(pill, { attributes: true, attributeFilter: ["style"] });
+    // A blink now and then, not an animation that ticks every frame.
+    let blink = 0;
+    const blinkNext = () => {
+      blink = window.setTimeout(() => {
+        el.toggleAttribute("data-blink", true);
+        window.setTimeout(() => el.removeAttribute("data-blink"), 130);
+        blinkNext();
+      }, rand(3200, 6000));
+    };
+    // He stands while the page moves: scrolling gets the whole frame.
+    const offScroll = onScroll(() => {
+      if (walk) stop();
+    });
     let cancel = () => {};
     if (!still) {
+      blinkNext();
       cancel = onMotion(({ gsap }) => {
         gsapApi = gsap;
         const head = el.querySelector<SVGGElement>(".toon-head")!;
@@ -178,6 +193,8 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     return () => {
       cancel();
       stop();
+      offScroll();
+      window.clearTimeout(blink);
       window.clearTimeout(next);
       window.clearTimeout(later);
       window.clearTimeout(waveTimer);

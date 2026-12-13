@@ -215,11 +215,12 @@
 }
 .toon-eyes {
   transform-origin: 40px 36px;
+  transition: transform 90ms var(--ease-out);
+}
+.mm-walker[data-blink] .toon-eyes {
+  transform: scaleY(0.08);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .toon-eyes {
-    animation: toon-blink 4.6s infinite;
-  }
   .mm-walker[data-walk] .toon-leg--l,
   .mm-walker[data-walk] .toon-arm--r {
     animation: toon-swing 0.62s var(--ease-in-out) infinite alternate;
@@ -242,16 +243,6 @@
   }
   .mm-walker[data-talk] .toon-mouth__o {
     animation: toon-say-o 0.54s steps(1) infinite;
-  }
-}
-@keyframes toon-blink {
-  0%,
-  94%,
-  100% {
-    transform: none;
-  }
-  96.5% {
-    transform: scaleY(0.08);
   }
 }
 @keyframes toon-swing {

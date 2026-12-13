@@ -63,6 +63,12 @@ export default function Mosaic() {
     img.src = atlas.src;
 
     let tiles: Tile[] = [];
+    // The sprite sheet shrunk once to the size a tile is drawn at, so a frame
+    // copies pixels instead of rescaling a thousand pictures.
+    const sheet = document.createElement("canvas");
+    let sw = 0;
+    let sh = 0;
+    let dpr = 1;
     let cw = 0;
     let ch = 0;
     let w = 0;
@@ -76,7 +82,7 @@ export default function Mosaic() {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -96,6 +102,12 @@ export default function Mosaic() {
       m.textBaseline = "middle";
       m.fillText(totals.sitesLabel, w / 2, h / 2 + size * 0.04);
       const data = m.getImageData(0, 0, w, h).data;
+
+      sw = Math.max(1, Math.round((cw - 1) * dpr));
+      sh = Math.max(1, Math.round((ch - 1) * dpr));
+      sheet.width = atlas.cols * sw;
+      sheet.height = atlas.rows * 2 * sh;
+      sheet.getContext("2d")!.drawImage(img, 0, 0, sheet.width, sheet.height);
 
       const cols = Math.floor(w / cw);
       const rows = Math.floor(h / ch);
@@ -127,7 +139,7 @@ export default function Mosaic() {
     const stamp = (pic: number, lit: boolean, x: number, y: number, gw: number, gh: number) => {
       const col = pic % atlas.cols;
       const row = Math.floor(pic / atlas.cols) + (lit ? atlas.rows : 0);
-      ctx.drawImage(img, col * atlas.tileW, row * atlas.tileH, atlas.tileW, atlas.tileH, x, y, gw, gh);
+      ctx.drawImage(sheet, col * sw, row * sh, sw, sh, x, y, gw, gh);
     };
 
     const draw = () => {
