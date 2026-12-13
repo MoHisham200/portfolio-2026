@@ -208,37 +208,6 @@
   filter: blur(3px);
   user-select: none;
 }
-.start__blob {
-  position: absolute;
-  width: 34rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--accent-glow), transparent);
-  opacity: 0.55;
-}
-.start__blob--a {
-  left: 8%;
-  top: 18%;
-}
-.start__blob--b {
-  right: 6%;
-  bottom: 12%;
-  width: 26rem;
-  opacity: 0.35;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .start__blob--a {
-    animation: start-drift 22s var(--ease-in-out) infinite alternate;
-  }
-  .start__blob--b {
-    animation: start-drift 28s var(--ease-in-out) infinite alternate-reverse;
-  }
-}
-@keyframes start-drift {
-  to {
-    transform: translate(12vw, 8svh) scale(1.15);
-  }
-}
 .start__title {
   font-size: var(--step-5);
   line-height: 1;

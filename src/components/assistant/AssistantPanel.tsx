@@ -189,9 +189,23 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     };
   }, [open]);
 
+  // Escape also works when focus fell back to the page (a click outside the
+  // controls), as long as it is not inside another dialog.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const at = document.activeElement;
+      if (at && at !== document.body && !root.current?.contains(at)) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
-      e.stopPropagation();
+      e.preventDefault();
       onClose();
       return;
     }
@@ -231,7 +245,8 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     }
     you(c.label);
     if (a.type === "node") {
-      if (keyboard.current) log.current?.focus({ preventScroll: true });
+      // The chip is about to unmount: keep focus inside the dialog (Escape, Tab).
+      log.current?.focus({ preventScroll: true });
       if (isNode(a.id)) goTo(a.id);
     } else if (a.type === "go") {
       onClose(false);

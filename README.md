@@ -27,7 +27,7 @@ The portfolio of Mohamed Hisham, a WordPress, e-commerce and front-end developer
 - GSAP with ScrollTrigger and Lenis smooth scroll, loaded after first paint.
 - Sections layer over each other on scroll, and routes change with view transitions.
 - Five canvas background scenes, one per kind of section, and a custom cursor (mouse and trackpad only).
-- Touch screens, small screens and slow connections skip the intro loader and smooth scroll.
+- Touch screens, small screens and slow connections get a short CSS-only intro (no GSAP wait) and no smooth scroll.
 - `prefers-reduced-motion` is respected.
 
 **Accessibility and SEO**
@@ -38,7 +38,14 @@ The portfolio of Mohamed Hisham, a WordPress, e-commerce and front-end developer
 
 **Contact form**
 
-There is no backend. A valid form opens a pre-written message in WhatsApp or in the visitor's email app.
+A three-step project builder that posts to `/api/contact`, which emails the brief through Resend. If sending fails, the same brief opens in WhatsApp.
+
+**Mini Mohamed (site assistant)**
+
+- A pixel portrait of Mohamed docked bottom-left (built from the hero cut-out by `scripts/assistant-avatar.mts`). It breathes, blinks, talks while a reply types out and reacts to the pointer.
+- Scripted answers only: no AI, no API key, no cost. Chips walk a tree of flows (the work by platform, services, a three-question platform picker, the process, start a project, WhatsApp, copy email), and typed questions are matched by English and Arabic keywords.
+- English or Arabic (right to left). Prices are never quoted. Unknown questions get an honest "Mohamed answers this himself" with WhatsApp, email and a leave-a-message form (posts to `/api/contact`).
+- Every line lives in `src/data/assistant.ts`. Edit it there.
 
 ## Tech stack
 
@@ -77,7 +84,7 @@ npm run preview   # serves build/client like Vercel does (clean URLs, real 404)
 | `npm run preview` | Serve `build/client` the way Vercel will |
 | `npm run typecheck` | Generate route types and run TypeScript |
 | `npm run lint` | ESLint |
-| `npm run images` | Make AVIF + WebP variants of the photos and screenshots (runs before `dev` and `build`) |
+| `npm run images` | Make AVIF + WebP variants of the photos and screenshots, the About mosaic sprite and the assistant's pixel avatar (runs before `dev` and `build`) |
 | `npm run scrape:projects` | Scrape the client sites, then run `build:work` |
 | `npm run build:work` | Apply overrides and generate thumbnails and OG images |
 | `npm run capture:showcase` | Capture the portfolio showcase, then run `build:work` |

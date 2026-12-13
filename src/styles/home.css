@@ -810,38 +810,6 @@ html[data-lite] .orbit-card {
   filter: blur(2px);
   user-select: none;
 }
-.build__blob {
-  position: absolute;
-  width: 46vmax;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--accent-glow), transparent);
-  opacity: 0.55;
-  will-change: transform;
-}
-.build__blob--a {
-  top: 10%;
-  left: -8%;
-}
-.build__blob--b {
-  right: -12%;
-  bottom: -10%;
-  width: 34vmax;
-  opacity: 0.35;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .build__blob--a {
-    animation: blob-drift 26s var(--ease-in-out) infinite alternate;
-  }
-  .build__blob--b {
-    animation: blob-drift 32s var(--ease-in-out) -9s infinite alternate-reverse;
-  }
-}
-@keyframes blob-drift {
-  to {
-    transform: translate(38vw, 22vh) scale(1.15);
-  }
-}
 .build__fg {
   position: relative;
   z-index: 1;

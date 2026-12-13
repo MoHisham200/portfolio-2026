@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import avatar from "@/generated/avatar.json";
+import { onSettled } from "@/lib/idle";
 import { REDUCED_MOTION_QUERY } from "@/lib/motion";
 
 /*
@@ -8,6 +9,13 @@ import { REDUCED_MOTION_QUERY } from "@/lib/motion";
  */
 const VIEW = { x: 2, y: 3, n: 36 };
 const { eyes, mouth } = avatar;
+
+/** "#b9f26b" -> "rgba(185,242,107,a)": resolved once, so a frame never parses colour functions. */
+function rgba(hex: string, a: number) {
+  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex.trim());
+  const [r, g, b] = m ? m.slice(1).map((h) => parseInt(h, 16)) : [242, 244, 240];
+  return `rgba(${r},${g},${b},${a})`;
+}
 
 type Props = {
   /** CSS pixels, square. */
@@ -43,7 +51,7 @@ export default function AssistantAvatar({ size, talking = false, className = "" 
     const lime = css.getPropertyValue("--accent").trim() || "#b9f26b";
     const white = css.getPropertyValue("--text").trim() || "#f2f4f0";
     // Level 0 (hair, shirt) faint; 1 dim lime; 2 lime (skin); 3 white (highlights).
-    const fills = [`color-mix(in srgb, ${white} 16%, transparent)`, `color-mix(in srgb, ${lime} 42%, transparent)`, lime, white];
+    const fills = [rgba(white, 0.16), rgba(lime, 0.42), rgba(lime, 1), rgba(white, 1)];
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     el.width = Math.round(size * dpr);
@@ -126,15 +134,19 @@ export default function AssistantAvatar({ size, talking = false, className = "" 
     let raf = 0;
     let last = 0;
     let visible = true;
+    // Until the page has loaded and gone idle: one still frame (the loop would
+    // compete with hydration and the hero reveal).
+    let settled = false;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 33) return;
+      // 20fps at rest (breathing is slow), 30fps while talking or pointed at.
+      if (now - last < (talkingRef.current || pointer.on ? 33 : 50)) return;
       last = now;
       frame(now);
     };
     const start = () => {
       cancelAnimationFrame(raf);
-      if (reduced.matches || !visible || document.hidden) frame(performance.now());
+      if (!settled || reduced.matches || !visible || document.hidden) frame(performance.now());
       else raf = requestAnimationFrame(loop);
     };
     draw.current = () => {
@@ -163,7 +175,12 @@ export default function AssistantAvatar({ size, talking = false, className = "" 
     reduced.addEventListener("change", start);
     document.addEventListener("visibilitychange", start);
     start();
+    const offSettled = onSettled(() => {
+      settled = true;
+      start();
+    }, 4000);
     return () => {
+      offSettled();
       cancelAnimationFrame(raf);
       io.disconnect();
       host.removeEventListener("pointermove", move);

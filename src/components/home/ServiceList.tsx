@@ -125,8 +125,6 @@ export default function ServiceList() {
       <div className="build__bg" aria-hidden="true">
         <div className="build__sky">
           <span className="build__word">BUILD</span>
-          <i className="build__blob build__blob--a" />
-          <i className="build__blob build__blob--b" />
         </div>
       </div>
 

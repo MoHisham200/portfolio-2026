@@ -224,8 +224,6 @@ export default function Builder() {
       <div className="start__bg" aria-hidden="true">
         <div className="start__sky">
           <span className="start__word">START</span>
-          <i className="start__blob start__blob--a" />
-          <i className="start__blob start__blob--b" />
         </div>
       </div>
 

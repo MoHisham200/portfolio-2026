@@ -12,14 +12,16 @@ export const INTRO_KEY = "mh-intro-seen";
  *   smooth-scroll library and animation code loaded late.
  *   Not "3g": Chrome's effectiveType is an RTT estimate and reports "3g" on ordinary
  *   desktop broadband with a high round trip.
- * - data-intro="play": first visit this session, no reduced motion, no Save-Data /
- *   2G. The full preloader (about 1.8s, skippable).
- * - data-intro="short": first visit with reduced motion (or Save-Data / 2G). A calm
- *   CSS-only version: everything shown at once, the panel fades. No movement.
+ * - data-intro="play": first visit this session on a desktop-class device, no
+ *   reduced motion. The full preloader (about 1.8s, skippable).
+ * - data-intro="short": first visit with reduced motion, or on a lite device
+ *   (phones: the full version held the page's first paint behind GSAP loading,
+ *   Lighthouse mobile LCP ~5s). A calm CSS-only version: everything shown at
+ *   once, the panel fades after ~0.75s. No movement.
  * - data-intro="skip": every later visit this session, or if this script throws.
  * - data-fonts once the web fonts are ready (used by .await-fonts).
  */
-export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,slow=!!(c&&(c.saveData||/2g/.test(c.effectiveType||"")));if(slow||matchMedia("(pointer: coarse)").matches||innerWidth<768)d.dataset.lite="";if(sessionStorage.getItem("${INTRO_KEY}")){d.dataset.intro="skip"}else if(slow||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="short"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
+export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,slow=!!(c&&(c.saveData||/2g/.test(c.effectiveType||"")));var lite=slow||matchMedia("(pointer: coarse)").matches||innerWidth<768;if(lite)d.dataset.lite="";if(sessionStorage.getItem("${INTRO_KEY}")){d.dataset.intro="skip"}else if(lite||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="short"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
 
 /** Short version: the CSS fade in base.css ends at ~0.75s; unmount just after it. */
 const SHORT_MS = 900;

@@ -356,7 +356,7 @@ Ten bands, each with its own grid, density and ground. Idea: the work orbits the
 | 4 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
 | 5 | What I can build for you (`LiveSamples`) | A device frame (desktop / phone) running four small working sites in their own brands (store, product page, landing page, portfolio); "View code" turns it over to a real Twig / Liquid / PHP / TSX snippet. Auto-plays every 9s when idle | none |
 | – | Stack band | Twig, Liquid, PHP, React… moving the other way (`StackBand`) | none |
-| 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" and two slow lime glows | CSS |
+| 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" (the two slow lime glows were removed in the final pass: generic blobs) | CSS |
 | 7 | Process (`GitLog`) | `git log --graph`: branches draw on scroll, a HEAD tag travels with the scroll, a commit opens its `git show` (side pane on desktop, inline on phones) | none |
 | 8 | Portfolio sites | Carousel of device mockups with drag, arrows and keys, ending on the offer | none |
 | 9 | Closing call | Footer call: "Let's build your next store" | grain (CSS) |
@@ -382,11 +382,20 @@ Ten bands, each with its own grid, density and ground. Idea: the work orbits the
 - **No numbers per platform and no pull quote** on About.
 - **Contact is a tool** (`/contact`), four bands:
   1. `Reach`: availability, one line, the reply time, on the pointer-reactive `field` scene, beside big keys to reach me. WhatsApp is the lime key and opens with a message ready; email opens mail or copies; LinkedIn, GitHub, Instagram and Facebook take their brand colour on hover. No photo, no clock.
-  2. `Builder`: three steps (what you need, platform, details) over a blurred giant START with two slow lime glows. Step 1 is frosted glass cards with 2 to 3 real project thumbnails each; the picked card lifts and gets a lime rim. Platform marks allow "Not sure yet". Details: timeline chips, message, name, email or WhatsApp. No prices, no budget. A progress bar you can step back through, focus follows the step, errors sit under their fields. Beside it `brief.txt` writes itself in an editor as you answer (the same lines the email carries, from `src/lib/brief.ts`). Sending posts to `/api/contact` (Resend). Success shows what was sent; failure offers the same brief on WhatsApp.
+  2. `Builder`: three steps (what you need, platform, details) over a blurred giant START. Step 1 is frosted glass cards with 2 to 3 real project thumbnails each; the picked card lifts and gets a lime rim. Platform marks allow "Not sure yet". Details: timeline chips, message, name, email or WhatsApp. No prices, no budget. A progress bar you can step back through, focus follows the step, errors sit under their fields. Beside it `brief.txt` writes itself in an editor as you answer (the same lines the email carries, from `src/lib/brief.ts`). Sending posts to `/api/contact` (Resend). Success shows what was sent; failure offers the same brief on WhatsApp.
   3. `Examples`: tabs (store, landing page, company site, portfolio), each a real project in desktop and phone, linked.
   4. `Faq`: a chat. Question chips; the answer types into a conversation panel (whole for screen readers and under reduced motion).
 - **Closing statement:** left off both pages, which end on their own action.
 - **Open facts:** marked `TODO(Mohamed)` in `components/about` and `components/contact`.
+
+## 19. Mini Mohamed (site assistant)
+
+- **What:** a scripted chat docked bottom-left on every page (`components/assistant`, copy in `src/data/assistant.ts`). No AI and no network, except the leave-a-message form (`/api/contact`, `kind: "message"`).
+- **Avatar:** Mohamed's hero cut-out reduced to a 40x40 grid, locally equalised and ordered-dithered to four levels (`scripts/assistant-avatar.mts` -> `src/generated/avatar.json`), drawn on a canvas as square pixels: faint white (hair, shirt), dim lime, lime (skin), white (highlights). The background's pixel-field language, at portrait size. Idle: breathing (the shoulders rise more than the head) and a blink every 2.5 to 6s. Talking: the mouth row opens and closes and a few pixels shimmer, plus a four-bar waveform. Hover: pixels under the pointer swell and the eyes follow it. ~30fps, only on screen. Reduced motion: one still frame, a static waveform.
+- **Bubble:** round liquid glass, 60px. First visit: one greeting beside it, once per visitor (localStorage), gone after 9s. Phones: the closed bubble rests half behind the left edge (a 24px tab, clear of the content gutter) and the greeting is a lime dot.
+- **Panel:** grows from the bubble's corner (scale 0.94 -> 1 with opacity, 350ms expo out; reduced motion: opacity). A modal dialog: focus moves in, Tab stays inside, Escape closes and returns focus to the bubble. Phones: a sheet over the bottom of the screen, page scroll locked.
+- **Thread:** the assistant's lines are plain text (no bubble), the visitor's sit in a surface-3 pill. Replies type out with a lime block caret; screen readers get each line whole through `role="log"`. Chips: outlined pills, the brand mark where there is one, staggered in 35ms apart. EN / عربي switches every line, history included; Arabic turns the panel right to left in Readex Pro. Typing Arabic switches to Arabic.
+- **Rules for the copy:** facts only from the site (services, platforms, projects, the FAQ, the process). No figures except 2,000+ and 5+. Never a price: the price answer offers WhatsApp, email or a message.
 
 ## Open items
 
