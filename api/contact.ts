@@ -9,7 +9,7 @@
  *   CONTACT_FROM    the sender; onboarding@resend.dev until a domain is verified
  */
 import { Resend } from "resend";
-import { EMAIL, problems, briefText, type Brief } from "../src/lib/brief";
+import { EMAIL, problems, briefText, type Brief } from "../src/lib/brief.js";
 
 const TO = process.env.CONTACT_TO || "mohisham260@gmail.com";
 const FROM = process.env.CONTACT_FROM || "Portfolio contact <onboarding@resend.dev>";
