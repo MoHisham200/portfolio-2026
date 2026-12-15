@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { perfOff } from "@/lib/perf";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
 import { onFrame } from "@/lib/ticker";
@@ -33,7 +32,7 @@ export default function Cursor() {
   useEffect(() => {
     const fine = window.matchMedia(FINE_POINTER_QUERY);
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
-    const sync = () => setEnabled(fine.matches && !reduced.matches && !perfOff("nocursor"));
+    const sync = () => setEnabled(fine.matches && !reduced.matches);
     const cancel = onSettled(sync);
     fine.addEventListener("change", sync);
     reduced.addEventListener("change", sync);

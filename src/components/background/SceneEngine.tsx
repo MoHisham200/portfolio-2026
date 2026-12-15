@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { perfOff } from "@/lib/perf";
 import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
@@ -36,7 +35,6 @@ export default function SceneEngine() {
   const pathname = useLocation().pathname;
 
   useEffect(() => {
-    if (perfOff("nobg")) return;
     const fine = window.matchMedia(FINE_POINTER_QUERY).matches;
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const nav = navigator as Navigator & { deviceMemory?: number };
