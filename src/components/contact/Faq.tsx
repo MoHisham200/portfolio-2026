@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Container from "@/components/ui/Container";
 import { prefersReducedMotion } from "@/lib/motion";
+import { onFrame } from "@/lib/ticker";
 
 /*
  * TODO(Mohamed): every answer below is a draft written for you to review. Check in
@@ -39,35 +40,44 @@ type Turn = { q: number };
  */
 export default function Faq() {
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [typed, setTyped] = useState(0);
+  // The newest answer is typed straight into the DOM (no React render per character);
+  // state only flips once, when it is finished.
+  const [done, setDone] = useState(false);
+  const typing = useRef<HTMLSpanElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const last = turns.at(-1);
   const full = last ? faq[last.q].a.length : 0;
 
-  // Type the newest answer.
+  // Type the newest answer, on the shared ticker.
   useEffect(() => {
     if (!last || prefersReducedMotion()) return; // ask() shows it whole
-    let raf = 0;
-    let n = 0;
+    const text = faq[last.q].a;
     let t0 = 0;
-    const tick = (t: number) => {
-      t0 ||= t;
-      n = Math.min(full, Math.floor((t - t0) / 9)); // about 110 characters a second
-      setTyped(n);
-      if (n < full) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    let n = 0;
+    const stop = onFrame((now) => {
+      t0 ||= now;
+      const next = Math.min(full, Math.floor((now - t0) / 9)); // about 110 characters a second
+      if (next === n) return;
+      n = next;
+      if (typing.current) typing.current.textContent = text.slice(0, n);
+      // Keep the newest message in view inside the panel (a layout read, so not every frame).
+      if (log.current && (n % 12 === 0 || n >= full)) log.current.scrollTop = log.current.scrollHeight;
+      if (n >= full) {
+        stop();
+        setDone(true);
+      }
+    });
+    return stop;
   }, [turns.length, full, last]);
 
-  // Keep the newest message in view inside the panel.
+  // A new question: the log moves up to it.
   useEffect(() => {
     const el = log.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [typed, turns.length]);
+  }, [turns.length, done]);
 
   const ask = (q: number) => {
-    setTyped(prefersReducedMotion() ? faq[q].a.length : 0);
+    setDone(prefersReducedMotion());
     setTurns((t) => [...t.slice(-3), { q }]);
   };
 
@@ -109,8 +119,8 @@ export default function Faq() {
                 <div key={`${i}-${t.q}`} className="faqchat__turn">
                   <p className="msg msg--you">{faq[t.q].q}</p>
                   <p className="msg msg--me" aria-hidden={isLast || undefined}>
-                    {isLast ? a.slice(0, typed) : a}
-                    {isLast && typed < a.length && <span className="msg__caret" />}
+                    {isLast && !done ? <span ref={typing} /> : a}
+                    {isLast && !done && <span className="msg__caret" />}
                   </p>
                 </div>
               );

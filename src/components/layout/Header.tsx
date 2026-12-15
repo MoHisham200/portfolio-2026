@@ -93,7 +93,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const state = useRef<HeaderState>("hero");
   const rim = useRef<SVGRectElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
+  const progress = useRef<HTMLElement>(null);
   const sectionLabel = useRef<HTMLParagraphElement>(null);
   const blobAt = useRef<number>(-1);
   const geo = useRef<Geo>({ t: 0, l: 0, r: 0, b: 0, rad: 18, o: 0 });
@@ -202,8 +202,8 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
       const speed = delta / Math.max(16, now - lastT);
       const edge = Math.min(vh * 0.6, 560);
       const p = max > 0 ? (y / max).toFixed(3) : "0";
-      // Written on the line itself, so the rest of the glass is not restyled.
-      if (p !== shown) progress.current?.style.setProperty("--p", (shown = p));
+      // The fill's own transform: no variable, so nothing else is restyled or repainted.
+      if (p !== shown && progress.current) progress.current.style.transform = `scaleX(${(shown = p)})`;
       const s = state.current;
       if (y < edge - 40) setShape("hero");
       else if (s === "hero" && y > edge + 40) setShape("pill");
@@ -372,7 +372,9 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
             </defs>
             <rect ref={rim} fill="none" stroke="url(#mh-rim)" strokeWidth="1" />
           </svg>
-          <span ref={progress} className="glass__progress" />
+          <span className="glass__progress">
+            <i ref={progress} />
+          </span>
         </div>
 
         <div ref={row} className="header-row">

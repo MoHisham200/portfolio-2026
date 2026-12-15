@@ -71,9 +71,18 @@
     calc(100% - var(--gb, 0px) - 2px) calc(var(--gr, 0px) + var(--grad, 0px)) calc(var(--gb, 0px) + 0.5px)
       calc(var(--gl, 0px) + var(--grad, 0px))
   );
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat;
-  background-position: calc(var(--gl, 0px) + var(--grad, 0px)) 0;
-  background-size: calc((100% - var(--gl, 0px) - var(--gr, 0px) - 2 * var(--grad, 0px)) * var(--p, 0)) 100%;
+}
+/* The fill: as wide as the line, scaled from its left end. Scroll only ever writes this
+   element's transform (composited), never a variable the glass inherits. */
+.glass__progress > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gl, 0px) + var(--grad, 0px));
+  right: calc(var(--gr, 0px) + var(--grad, 0px));
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 
 /* ---------- Row: the content, laid out per shape ---------- */

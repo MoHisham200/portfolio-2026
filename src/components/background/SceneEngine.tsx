@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { perfOff } from "@/lib/perf";
 import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
@@ -25,12 +26,17 @@ type Layer = {
   state: SceneState;
   visible: number;
   drawnAt: number;
+  /** Cached, so a frame reads no layout: canvas size, and the section's top in the document. */
+  w: number;
+  h: number;
+  docTop: number;
 };
 
 export default function SceneEngine() {
   const pathname = useLocation().pathname;
 
   useEffect(() => {
+    if (perfOff("nobg")) return;
     const fine = window.matchMedia(FINE_POINTER_QUERY).matches;
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const nav = navigator as Navigator & { deviceMemory?: number };
@@ -55,24 +61,46 @@ export default function SceneEngine() {
       host.append(canvas);
       layer.section.append(host);
       layer.host = host;
+      hostOf.set(host, layer);
       layer.canvas = canvas;
       layer.drawnAt = -1;
+      layer.w = canvas.clientWidth;
+      layer.h = canvas.clientHeight;
+      layer.docTop = layer.section.getBoundingClientRect().top + window.scrollY;
+      sizes.observe(host);
     };
     const unmount = (layer: Layer) => {
+      if (layer.host) {
+        sizes.unobserve(layer.host);
+        hostOf.delete(layer.host);
+      }
       layer.host?.remove();
       layer.host = layer.canvas = null;
     };
 
+    // Sizes and positions change on resize, not per frame: observed, then cached.
+    const hostOf = new Map<Element, Layer>();
+    const sizes = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const layer = hostOf.get(entry.target);
+        if (!layer?.canvas) continue;
+        layer.w = layer.canvas.clientWidth;
+        layer.h = layer.canvas.clientHeight;
+        layer.docTop = layer.section.getBoundingClientRect().top + window.scrollY;
+        layer.drawnAt = -1;
+      }
+    });
+    const reflow = new ResizeObserver(() => {
+      for (const l of layers.values()) if (l.host) l.docTop = l.section.getBoundingClientRect().top + window.scrollY;
+    });
+    reflow.observe(document.body);
+
     const paint = (layer: Layer, now: number) => {
-      const { canvas, section } = layer;
-      if (!canvas) return;
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return;
+      const { canvas, section, w, h } = layer;
+      if (!canvas || !w || !h) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const resized = canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr);
-      const rect = canvas.getBoundingClientRect();
-      const scroll = window.innerHeight - section.getBoundingClientRect().top;
+      const scroll = window.innerHeight - (layer.docTop - window.scrollY);
       const spec = scenes[layer.scene];
 
       // Still scenes redraw only when their box (or, for the wave, the scroll) changes.
@@ -89,8 +117,10 @@ export default function SceneEngine() {
       ctx.clearRect(0, 0, w, h);
 
       const reacts = fine && !reduced && "pointer" in section.dataset && now - pointer.moved < 2500;
-      const x = pointer.x - rect.left;
-      const y = pointer.y - rect.top;
+      // The one place a rect is read, and only while the pointer is actually acting on it.
+      const rect = reacts ? canvas.getBoundingClientRect() : null;
+      const x = rect ? pointer.x - rect.left : -1;
+      const y = rect ? pointer.y - rect.top : -1;
       spec.paint({
         ctx,
         w,
@@ -152,7 +182,7 @@ export default function SceneEngine() {
       for (const section of document.querySelectorAll<HTMLElement>("[data-scene]")) {
         const scene = section.dataset.scene as SceneName;
         if (!scenes[scene]) continue;
-        layers.set(section, { section, scene, host: null, canvas: null, state: newState(), visible: 0, drawnAt: -1 });
+        layers.set(section, { section, scene, host: null, canvas: null, state: newState(), visible: 0, drawnAt: -1, w: 0, h: 0, docTop: 0 });
         observer.observe(section);
       }
       window.addEventListener("pointermove", onPointer, { passive: true });
@@ -163,6 +193,8 @@ export default function SceneEngine() {
       cancel();
       stopFrames();
       observer?.disconnect();
+      sizes.disconnect();
+      reflow.disconnect();
       window.removeEventListener("pointermove", onPointer);
       for (const layer of layers.values()) unmount(layer);
     };

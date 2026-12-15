@@ -3,6 +3,7 @@ import { FINE_POINTER_QUERY, useMotion, type Motion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 import { scrollToTarget } from "@/lib/lenis";
 import { onFrame } from "@/lib/ticker";
+import { perfOff } from "@/lib/perf";
 
 /** Same query as the CSS that gives the hero its height (styles/hero.css). */
 const HELD = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
@@ -19,7 +20,7 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
   useMotion(
     (motion) => {
       const el = root.current;
-      if (!el) return;
+      if (!el || perfOff("nohero")) return;
       const mm = motion.gsap.matchMedia();
       mm.add(HELD, () => held(motion, el));
       mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {

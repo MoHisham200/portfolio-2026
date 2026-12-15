@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { perfOff } from "@/lib/perf";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
 import { onFrame } from "@/lib/ticker";
@@ -32,7 +33,7 @@ export default function Cursor() {
   useEffect(() => {
     const fine = window.matchMedia(FINE_POINTER_QUERY);
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY);
-    const sync = () => setEnabled(fine.matches && !reduced.matches);
+    const sync = () => setEnabled(fine.matches && !reduced.matches && !perfOff("nocursor"));
     const cancel = onSettled(sync);
     fine.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
@@ -96,14 +97,20 @@ export default function Cursor() {
       lastMove = performance.now();
       html.classList.add("has-cursor");
       box.dataset.visible = "true";
-      if (!isScrolling()) read(e.target as Element);
       dirty = true;
     };
-    // The page moves under a resting pointer: look again at what is there, once it
-    // stops (hit-testing on every scroll event forced a layout each time).
+    // Targets come from delegated pointerover: the browser fires it again, after a
+    // scroll settles, for whatever now sits under a resting pointer, so nothing here
+    // hit-tests (no elementFromPoint, no layout read).
+    let over: Element | null = null;
+    const hover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      over = e.target as Element;
+      if (!isScrolling()) read(over);
+    };
     const rescan = () => {
       rect = null;
-      if (mx >= 0) read(document.elementFromPoint(mx, my));
+      if (mx >= 0 && over?.isConnected) read(over);
     };
     const letGo = () => {
       if (!target) return;
@@ -160,6 +167,7 @@ export default function Cursor() {
     };
 
     window.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerover", hover, { passive: true });
     const offScroll = onScroll(letGo);
     const offEnd = onScrollEnd(rescan);
     window.addEventListener("pointerdown", down);
@@ -173,6 +181,7 @@ export default function Cursor() {
       offEnd();
       html.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerover", hover);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
       html.removeEventListener("pointerleave", leave);

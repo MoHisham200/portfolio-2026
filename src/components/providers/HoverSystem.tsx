@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
+import { onFrame } from "@/lib/ticker";
 
 /*
  * The pointer half of the hover system (docs/DESIGN.md, "Hover"). One set of
@@ -32,21 +33,20 @@ export function scramble(el: HTMLElement) {
   el.setAttribute("aria-label", text);
   const node = el.firstChild as Text;
   const start = performance.now();
-  const frame = (now: number) => {
+  const stop = onFrame((now) => {
     const done = Math.floor(((now - start) / SCRAMBLE_MS) * text.length);
     node.nodeValue = text
       .split("")
       .map((c, i) => (i < done || c === " " ? c : CHARS[Math.floor(Math.random() * CHARS.length)]))
       .join("");
-    if (done < text.length) requestAnimationFrame(frame);
-    else {
+    if (done >= text.length) {
+      stop();
       node.nodeValue = text;
       el.removeAttribute("aria-label");
       Object.assign(el.style, { display: "", width: "", whiteSpace: "" });
       running.delete(el);
     }
-  };
-  requestAnimationFrame(frame);
+  });
 }
 
 export default function HoverSystem() {

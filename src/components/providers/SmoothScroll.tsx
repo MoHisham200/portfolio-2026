@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { REDUCED_MOTION_QUERY, isLite, onMotion, refreshAll, refreshWhenSettled } from "@/lib/motion";
 import { setLenis } from "@/lib/lenis";
+import { perfOff } from "@/lib/perf";
 
 /**
  * Global Lenis smooth scroll, driven by gsap.ticker and synced with ScrollTrigger.
@@ -20,7 +21,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
 
     const cancelMotion = onMotion(({ gsap, ScrollTrigger }) => {
       const start = async () => {
-        if (lenis || isLite()) return;
+        if (lenis || isLite() || perfOff("nolenis")) return;
         const { default: LenisCtor } = await import("lenis");
         if (!alive || lenis || mq.matches) return;
         const instance = new LenisCtor({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false, autoRaf: false });

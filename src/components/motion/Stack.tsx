@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useMotion } from "@/lib/motion";
+import { perfOff } from "@/lib/perf";
 
 /**
  * Scroll layering. A <Stack> holds one <StackUnder> followed by one or more
@@ -46,7 +47,7 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
     ({ gsap }) => {
       const el = root.current;
       const content = inner.current;
-      if (!el || !content) return;
+      if (!el || !content || perfOff("nostack")) return;
 
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {

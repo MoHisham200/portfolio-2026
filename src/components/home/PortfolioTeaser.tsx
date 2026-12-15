@@ -5,6 +5,7 @@ import Container from "@/components/ui/Container";
 import { ArrowLeft, ArrowRight, External } from "@/components/icons/ui";
 import { heroTheme, hostOf, showcase } from "@/lib/work";
 import { prefersReducedMotion } from "@/lib/motion";
+import { onFrame } from "@/lib/ticker";
 import type { ShowcaseItem } from "@/types/project";
 
 function Mockup({ item }: { item: ShowcaseItem }) {
@@ -48,9 +49,11 @@ export default function PortfolioTeaser() {
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    let raf = 0;
+    let dirty = true;
+    let current = -1;
     const paint = () => {
-      raf = 0;
+      if (!dirty) return;
+      dirty = false;
       const mid = el.scrollLeft + el.clientWidth / 2;
       let best = 0;
       let bestD = Infinity;
@@ -64,18 +67,23 @@ export default function PortfolioTeaser() {
         }
         slide.style.setProperty("--d", Math.min(1, Math.abs(d)).toFixed(3));
       });
-      setAt(best);
+      // React hears about it only when the current slide actually changes.
+      if (best !== current) {
+        current = best;
+        setAt(best);
+      }
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(paint);
+    const mark = () => {
+      dirty = true;
     };
-    paint();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // The strip scrolls on its own; the shared ticker repaints it, only while it is on screen.
+    const stop = onFrame(paint, el);
+    el.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
     return () => {
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
+      stop();
+      el.removeEventListener("scroll", mark);
+      window.removeEventListener("resize", mark);
     };
   }, []);
 
