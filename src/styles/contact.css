@@ -574,7 +574,9 @@ html[data-lite] .need__glass {
 .bresult {
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border-radius: var(--radius-xl);
-  background: color-mix(in oklab, var(--surface-1) 88%, transparent);
+  background: color-mix(in oklab, var(--surface-1) 60%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: inset 0 0 0 1px var(--glass-border);
 }
 .bresult[data-state="sent"] {

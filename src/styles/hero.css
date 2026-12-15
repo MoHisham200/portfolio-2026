@@ -73,9 +73,8 @@
   background: var(--surface-2);
   box-shadow: 0 0 0 1px var(--line-strong);
 }
-/* Depth cue for every third card: dimmer, not blurred (a live filter on a card moving in 3D is a render surface each). */
 .hero__card:nth-child(3n) .hero__shot {
-  opacity: 0.72;
+  filter: blur(1.5px);
 }
 .hero__mark {
   position: absolute;

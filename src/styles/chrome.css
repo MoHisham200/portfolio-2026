@@ -204,11 +204,6 @@
   letter-spacing: -0.04em;
   white-space: nowrap;
   color: var(--text);
-  /* At rest: the letters cut into fine horizontal slats (one static mask). */
-  -webkit-mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
-  mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
-  opacity: 0.72;
-  transition: opacity var(--dur-slow) var(--ease-out);
 }
 @container (min-width: 40rem) {
   .wordmark {
@@ -221,25 +216,51 @@
 .wordmark__char {
   display: inline-block;
 }
-.wordmark-box[data-lit] .wordmark {
-  opacity: 1;
+/* At rest: the letters cut into fine horizontal slats. */
+.wordmark__slats {
+  -webkit-mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
+  mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
+  opacity: 0.72;
 }
-/* The pointer's light: a pre-blurred lime glow (a gradient, no filter) that only moves
-   with transform. It sits over the letters and is gone when the pointer leaves. */
-.wordmark__light {
+/*
+ * Under the pointer: a lens. Two round elements, hidden at rest, each with a STATIC
+ * soft-edge mask (the old moving mask, frozen at its centre) and moved with transform
+ * only (Wordmark.tsx). The copy inside is moved the opposite way, so its letters stay
+ * exactly over the slats. Radius 14rem when lit (same as before); the ring is 1.6x.
+ */
+.wordmark__lens {
   position: absolute;
   left: 0;
   top: 0;
+  visibility: hidden;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+.wordmark__lens--solid {
   width: 28rem;
   height: 28rem;
   margin: -14rem 0 0 -14rem;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 38%, transparent), transparent);
-  mix-blend-mode: plus-lighter;
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
+  -webkit-mask-image: radial-gradient(circle closest-side, var(--mask) 30%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, var(--mask) 30%, transparent 100%);
 }
-.wordmark-box[data-lit] .wordmark__light {
-  opacity: 1;
+.wordmark__lens--ring {
+  width: 44.8rem;
+  height: 44.8rem;
+  margin: -22.4rem 0 0 -22.4rem;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 45%, var(--mask) 62%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, transparent 45%, var(--mask) 62%, transparent 100%);
+}
+/* The copy: as wide as the whole box, its top-left at the lens centre. */
+.wordmark__copy {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--bw, 100%);
+  transform-origin: 0 0;
+}
+.wordmark__copy--edge {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
 }
