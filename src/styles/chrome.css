@@ -187,6 +187,7 @@
 .wordmark-box {
   position: relative;
   display: grid;
+  overflow: clip;
 }
 .wordmark-box > * {
   grid-area: 1 / 1;
@@ -203,6 +204,11 @@
   letter-spacing: -0.04em;
   white-space: nowrap;
   color: var(--text);
+  /* At rest: the letters cut into fine horizontal slats (one static mask). */
+  -webkit-mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
+  mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
+  opacity: 0.72;
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
 @container (min-width: 40rem) {
   .wordmark {
@@ -215,28 +221,25 @@
 .wordmark__char {
   display: inline-block;
 }
-/* At rest: the letters cut into fine horizontal slats. */
-.wordmark__slats {
-  -webkit-mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
-  mask-image: repeating-linear-gradient(transparent 0 2px, var(--mask) 2px 6px);
-  opacity: 0.72;
+.wordmark-box[data-lit] .wordmark {
+  opacity: 1;
 }
-/* Under the pointer: solid letters, edged with a lime glow. */
-.wordmark__solid,
-.wordmark__edge {
+/* The pointer's light: a pre-blurred lime glow (a gradient, no filter) that only moves
+   with transform. It sits over the letters and is gone when the pointer leaves. */
+.wordmark__light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28rem;
+  height: 28rem;
+  margin: -14rem 0 0 -14rem;
+  border-radius: 50%;
   pointer-events: none;
-  transition: --lr var(--dur-slow) var(--ease-out);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 38%, transparent), transparent);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
-.wordmark__solid {
-  -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx, 50%) var(--ly, 50%), var(--mask) 30%, transparent 100%);
-  mask-image: radial-gradient(circle var(--lr) at var(--lx, 50%) var(--ly, 50%), var(--mask) 30%, transparent 100%);
-}
-.wordmark__edge {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--accent);
-  -webkit-mask-image: radial-gradient(circle calc(var(--lr) * 1.6) at var(--lx, 50%) var(--ly, 50%), transparent 45%, var(--mask) 62%, transparent 100%);
-  mask-image: radial-gradient(circle calc(var(--lr) * 1.6) at var(--lx, 50%) var(--ly, 50%), transparent 45%, var(--mask) 62%, transparent 100%);
-}
-.wordmark-box[data-lit] {
-  --lr: 14rem;
+.wordmark-box[data-lit] .wordmark__light {
+  opacity: 1;
 }

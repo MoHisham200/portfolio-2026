@@ -6,6 +6,7 @@ import { Copy } from "@/components/icons/ui";
 import Container from "@/components/ui/Container";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { site } from "@/lib/site";
+import { followPointer } from "@/lib/ticker";
 
 const LINE = "Let's build your next store";
 
@@ -35,26 +36,14 @@ export default function FooterCta() {
   useEffect(() => {
     const el = head.current;
     if (hidden || !el || !window.matchMedia(FINE_POINTER_QUERY).matches || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--lx", `${e.clientX - r.left}px`);
-        el.style.setProperty("--ly", `${e.clientY - r.top}px`);
-      });
-    };
-    const enter = () => el.setAttribute("data-lit", "");
-    const leave = () => el.removeAttribute("data-lit");
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerenter", enter);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerenter", enter);
-      el.removeEventListener("pointerleave", leave);
-    };
+    return followPointer(
+      el,
+      (x, y) => {
+        el.style.setProperty("--lx", `${x}px`);
+        el.style.setProperty("--ly", `${y}px`);
+      },
+      { onEnter: () => el.setAttribute("data-lit", ""), onLeave: () => el.removeAttribute("data-lit") },
+    );
   }, [hidden]);
 
   if (hidden) return null;

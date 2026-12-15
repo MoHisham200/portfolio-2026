@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { FINE_POINTER_QUERY, useMotion, type Motion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 import { scrollToTarget } from "@/lib/lenis";
+import { onFrame } from "@/lib/ticker";
 
 /** Same query as the CSS that gives the hero its height (styles/hero.css). */
 const HELD = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
@@ -26,7 +27,7 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
         motion.gsap.to(el.querySelector(".hero__field"), {
           y: 64,
           ease: "none",
-          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.8 },
         });
       });
       mm.add("(prefers-reduced-motion: no-preference)", () => enter(motion, el));
@@ -121,7 +122,7 @@ function held({ gsap }: Motion, el: HTMLElement) {
       trigger: el,
       start: "top top",
       end: "bottom bottom",
-      scrub: true,
+      scrub: 0.8,
       invalidateOnRefresh: true,
       onRefreshInit: measure,
       onToggle: (self) => stage.toggleAttribute("data-live", self.isActive),
@@ -179,8 +180,9 @@ function held({ gsap }: Motion, el: HTMLElement) {
   rail?.addEventListener("focusin", onRailFocus);
 
   /* The screenshots: drift on their own, lean with the pointer, and fly past. */
-  const paint = (time: number) => {
+  const paint = (now: number) => {
     if (state.progress > 0.9) return;
+    const time = now / 1000;
     const flown = Math.pow(clamp(state.progress / FLIGHT, 0, 1), 1.15) * TRAVEL;
     cards.forEach((c, i) => {
       const z = c.z + flown + Math.sin(time * 0.35 + i * 1.7) * 45;
@@ -194,7 +196,8 @@ function held({ gsap }: Motion, el: HTMLElement) {
     state.py += (state.ty - state.py) * 0.06;
     tilt.style.transform = `rotateY(${(state.px * 5).toFixed(3)}deg) rotateX(${(-state.py * 3.5).toFixed(3)}deg)`;
   };
-  gsap.ticker.add(paint);
+  // On the shared loop, and only while the hero is on screen.
+  const stopPaint = onFrame(paint, el);
   const off = state.show ? () => {} : onPageReady(() => void gsap.to(state, { show: 1, duration: 1, delay: 0.1 }));
 
   const onMove = (e: PointerEvent) => {
@@ -205,7 +208,7 @@ function held({ gsap }: Motion, el: HTMLElement) {
 
   return () => {
     off();
-    gsap.ticker.remove(paint);
+    stopPaint();
     window.removeEventListener("pointermove", onMove);
     el.removeAttribute("data-handoff");
     stage.removeAttribute("data-live");

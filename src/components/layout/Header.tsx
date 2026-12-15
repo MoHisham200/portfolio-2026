@@ -11,6 +11,7 @@ import { FINE_POINTER_QUERY, getMotion, onMotion, prefersReducedMotion } from "@
 import type { PaletteProject } from "./CommandPalette";
 import { PALETTE_EVENT, type PaletteScope } from "@/lib/page-events";
 import { onScroll } from "@/lib/scroll";
+import { followPointer } from "@/lib/ticker";
 
 // Not part of the first load: each arrives when it is first wanted (or at idle).
 const MobileMenu = lazy(() => import("./MobileMenu"));
@@ -247,27 +248,15 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
     const h = header.current;
     const g = glass.current;
     if (!h || !g || !window.matchMedia(FINE_POINTER_QUERY).matches) return;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = h.getBoundingClientRect();
-        g.style.setProperty("--sx", `${e.clientX - r.left}px`);
-        g.style.setProperty("--sy", `${e.clientY - r.top}px`);
+    return followPointer(
+      h,
+      (x, y) => {
+        g.style.setProperty("--sx", `${x}px`);
+        g.style.setProperty("--sy", `${y}px`);
         g.dataset.lit = "";
-      });
-    };
-    const leave = () => {
-      cancelAnimationFrame(raf);
-      delete g.dataset.lit;
-    };
-    h.addEventListener("pointermove", move);
-    h.addEventListener("pointerleave", leave);
-    return () => {
-      cancelAnimationFrame(raf);
-      h.removeEventListener("pointermove", move);
-      h.removeEventListener("pointerleave", leave);
-    };
+      },
+      { onLeave: () => delete g.dataset.lit },
+    );
   }, []);
 
   /** Move the lime blob under item i (the current page when i is -1 and there is one). */

@@ -1,5 +1,5 @@
 import { useRef, type ElementType, type ReactNode } from "react";
-import { inView, useMotion } from "@/lib/motion";
+import { useMotion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 
 type SplitRevealProps = {
@@ -39,7 +39,7 @@ export default function SplitReveal({
     ({ gsap, SplitText }) => {
       const el = root.current;
       if (!el) return;
-      const play = trigger === "load" ? isCovered() : !inView(el);
+      const play = trigger === "load" ? isCovered() : true;
       if (!play) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {

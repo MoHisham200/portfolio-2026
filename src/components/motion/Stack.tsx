@@ -52,8 +52,6 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const next = el.nextElementSibling as HTMLElement | null;
         if (!next) return;
-        // Already part-way covered when the runtime arrives: ease into place, don't snap.
-        const midway = next.getBoundingClientRect().top < window.innerHeight;
         gsap.fromTo(
           content,
           { scale: 1, opacity: 1 },
@@ -67,7 +65,7 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
               // phones), the under-layer starts undimmed at the top instead of part-faded.
               start: "clamp(top bottom)",
               end: "top top",
-              scrub: midway ? 0.6 : true,
+              scrub: 0.8,
               onUpdate: (self) => {
                 // Backgrounds stop drawing once the layer is all but covered.
                 el.toggleAttribute("data-covered", self.progress > 0.97);

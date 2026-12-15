@@ -295,3 +295,15 @@ textarea.field {
     animation-duration: 0.4s !important;
   }
 }
+
+/*
+ * Hovers, site-wide: a state is entered slowly (520ms) and left a little faster (the
+ * element's own --dur-fast / --dur-base, 340-400ms). A transition runs with the
+ * duration of the state it is going TO, so setting it on :hover is all it takes. Only
+ * duration changes: which properties move, and the easing, stay each element's own.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button, summary, label, [role="button"], [data-hover], .zoom, [class*="card"], [class*="tile"]):hover:not(:active) {
+    transition-duration: var(--dur-hover-in);
+  }
+}

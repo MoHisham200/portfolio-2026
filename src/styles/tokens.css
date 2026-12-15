@@ -94,8 +94,9 @@
 
   /* ---------- Motion ---------- */
   --dur-instant: 120ms; /* press feedback */
-  --dur-fast: 200ms; /* hover, colour */
-  --dur-base: 350ms; /* small UI moves */
+  --dur-fast: 340ms; /* hover leave, colour */
+  --dur-base: 400ms; /* small UI moves, hover leave */
+  --dur-hover-in: 520ms; /* hover enter: slower and softer than leaving (450-600) */
   --dur-slow: 650ms; /* panels, menu */
   --dur-page: 900ms; /* route transition, reveals */
 }

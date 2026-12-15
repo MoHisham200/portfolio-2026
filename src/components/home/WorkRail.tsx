@@ -51,7 +51,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
       mm.add(PINNED, () => {
         gsap
           .timeline({
-            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
           })
           .to(track.current, { x: () => -distance(), ease: "none" }, 0)
           .fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);

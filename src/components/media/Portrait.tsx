@@ -1,6 +1,6 @@
 import Img from "./Img";
 import { useRef } from "react";
-import { inView, useMotion } from "@/lib/motion";
+import { useMotion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
 
 type PortraitProps = {
@@ -29,7 +29,7 @@ export default function Portrait({ src, alt, sizes, caption, hero = false, posit
   useMotion(
     ({ gsap, ScrollTrigger }) => {
       const el = root.current;
-      if (!el || !(hero ? isCovered() : !inView(el))) return;
+      if (!el || (hero && !isCovered())) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const sheet = el.querySelector("[data-sheet]");
@@ -40,7 +40,11 @@ export default function Portrait({ src, alt, sizes, caption, hero = false, posit
           .set(sheet, { clearProps: "clipPath" });
         let off = () => {};
         if (hero) off = onPageReady(() => reveal.play());
-        else ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => reveal.play() });
+        else {
+          const st = ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => reveal.play() });
+          // Already scrolled past at setup (a direct landing further down): it is simply there.
+          if (st.scroll() > st.end) reveal.progress(1);
+        }
         return () => off();
       });
       return () => mm.revert();
