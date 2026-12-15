@@ -1,21 +1,21 @@
 import { useLayoutEffect, type DependencyList, type RefObject } from "react";
 
+import { getLenis } from "./lenis";
+
 /**
- * Deferred motion runtime. GSAP, ScrollTrigger, SplitText and CustomEase are NOT in
- * the first-load bundle: they arrive through one dynamic import (`./gsap`) after the
- * first paint, so the page renders, is readable and is styled before any animation
- * code is parsed.
- *
- * - First visit with the intro (desktop): loaded at once, the intro covers the page.
- * - Everywhere else: loaded when the browser is idle after `load` (or on the first
- *   scroll / touch / key, whichever comes first), with a timeout fallback.
+ * Motion runtime: GSAP, ScrollTrigger, SplitText, CustomEase and Flip live in one
+ * chunk (`./gsap`), kept out of the entry bundle but fetched EAGERLY: the request
+ * starts as soon as this module is evaluated in the browser (before hydration ends),
+ * so every ScrollTrigger, pin and scrub exists before the visitor can scroll in any
+ * meaningful way. On a first visit the intro covers the page meanwhile.
  *
  * Components use `useMotion()` instead of `useGSAP()`. Setups that queue up before
- * the runtime arrives run in small slices (never one long task).
+ * the runtime arrives run in small slices (never one long task), and ONE refresh
+ * (`refreshAll`) follows once they are all in.
  */
 
 type GsapModule = typeof import("./gsap");
-export type Motion = Pick<GsapModule, "gsap" | "ScrollTrigger" | "SplitText">;
+export type Motion = Pick<GsapModule, "gsap" | "ScrollTrigger" | "SplitText" | "Flip">;
 
 /** Media query string for users who prefer reduced motion. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -33,7 +33,6 @@ export function isLite(): boolean {
 
 let runtime: Motion | null = null;
 let loading: Promise<Motion> | null = null;
-let scheduled = false;
 const queue: Array<(m: Motion) => void> = [];
 
 /** The runtime if it has arrived, else null (for event handlers). */
@@ -44,7 +43,7 @@ export function getMotion(): Motion | null {
 /** Load the runtime now (the intro, or an interaction that needs it). */
 export function loadMotion(): Promise<Motion> {
   loading ??= import("./gsap").then((mod) => {
-    runtime = { gsap: mod.gsap, ScrollTrigger: mod.ScrollTrigger, SplitText: mod.SplitText };
+    runtime = { gsap: mod.gsap, ScrollTrigger: mod.ScrollTrigger, SplitText: mod.SplitText, Flip: mod.Flip };
     drain(runtime);
     return runtime;
   });
@@ -57,29 +56,54 @@ function drain(m: Motion) {
     const start = performance.now();
     while (queue.length && performance.now() - start < 25) queue.shift()!(m);
     if (queue.length) setTimeout(slice, 0);
-    else m.ScrollTrigger.refresh();
+    else refreshAll();
   };
   slice();
 }
 
-/** Start loading after the first paint, once the browser is idle (or on first interaction). */
+/** Kept for callers: the runtime always loads eagerly now. */
 export function scheduleMotion() {
-  if (scheduled || typeof window === "undefined") return;
-  scheduled = true;
-  const w = window as Window & {
-    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-  };
-  const events = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const;
-  const go = () => {
-    events.forEach((e) => window.removeEventListener(e, go));
-    loadMotion();
-  };
-  events.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
-  const idle = () =>
-    w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 2500 }) : window.setTimeout(go, 1200);
-  if (document.readyState === "complete") idle();
-  else window.addEventListener("load", idle, { once: true });
+  void loadMotion();
 }
+
+let refreshTimer = 0;
+
+/**
+ * The ONE place that re-measures the page: Lenis first (its limit), then every
+ * ScrollTrigger. Debounced, so a burst of callers (fonts, images, route change)
+ * costs a single refresh. Call it only after layout has settled.
+ */
+export function refreshAll(delay = 80) {
+  if (!runtime) return;
+  window.clearTimeout(refreshTimer);
+  refreshTimer = window.setTimeout(() => {
+    getLenis()?.resize();
+    runtime?.ScrollTrigger.refresh();
+  }, delay);
+}
+
+/** Re-measure right now (a page just swapped in under a cover). */
+export function refreshNow() {
+  if (!runtime) return;
+  window.clearTimeout(refreshTimer);
+  getLenis()?.resize();
+  runtime.ScrollTrigger.refresh();
+}
+
+/** Web fonts ready and the pictures above the fold decoded (or 600ms passed), then `refreshAll`. */
+export function refreshWhenSettled() {
+  const pictures = [...document.querySelectorAll<HTMLImageElement>("#main img")]
+    .filter((img) => img.loading !== "lazy" && img.getBoundingClientRect().top < window.innerHeight * 1.5)
+    .slice(0, 6)
+    .map((img) => img.decode().catch(() => {}));
+  const fonts = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  void Promise.race([
+    Promise.all([fonts, ...pictures]),
+    new Promise((resolve) => window.setTimeout(resolve, 600)),
+  ]).then(() => refreshAll(0));
+}
+
+if (typeof window !== "undefined") void loadMotion();
 
 /**
  * Run `cb` with the runtime: synchronously when it is already loaded (so a page
@@ -94,7 +118,7 @@ export function onMotion(cb: (m: Motion) => void): () => void {
   let live = true;
   const run = (m: Motion) => live && cb(m);
   queue.push(run);
-  scheduleMotion();
+  void loadMotion();
   return () => {
     live = false;
     const i = queue.indexOf(run);

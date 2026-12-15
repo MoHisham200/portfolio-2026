@@ -1,5 +1,6 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { Link } from "react-router";
+import { prefetchPage } from "@/lib/prefetch";
 import { usePageTransition, type TransitionKind } from "./TransitionProvider";
 
 type Props = Omit<ComponentProps<typeof Link>, "to"> & { href: string; kind?: TransitionKind };
@@ -10,7 +11,7 @@ type Props = Omit<ComponentProps<typeof Link>, "to"> & { href: string; kind?: Tr
  * Modified clicks behave natively. The next route's code is fetched on hover or
  * focus (prefetch="intent"), so the transition rarely waits for it.
  */
-export default function TransitionLink({ href, kind, onClick, target, ...rest }: Props) {
+export default function TransitionLink({ href, kind, onClick, onPointerEnter, onFocus, onTouchStart, target, ...rest }: Props) {
   const { navigate } = usePageTransition();
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -30,5 +31,28 @@ export default function TransitionLink({ href, kind, onClick, target, ...rest }:
     navigate(href, { kind: shared ? "morph" : kind, shared });
   };
 
-  return <Link to={href} prefetch="intent" target={target} onClick={handleClick} {...rest} />;
+  // Intent (hover, focus, first touch): the next page's HTML and hero picture too.
+  const warm = () => void prefetchPage(href);
+
+  return (
+    <Link
+      to={href}
+      prefetch="intent"
+      target={target}
+      onClick={handleClick}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        warm();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        warm();
+      }}
+      onTouchStart={(e) => {
+        onTouchStart?.(e);
+        warm();
+      }}
+      {...rest}
+    />
+  );
 }

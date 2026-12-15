@@ -7,11 +7,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
+import { Flip } from "gsap/Flip";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip);
+// Refreshes come from ONE place (`refreshAll` in @/lib/motion). The tab coming back to
+// the front is left out of the automatic ones (a re-measure there is a jump), and a
+// touch device's URL bar resizing the viewport must not re-measure every trigger.
+ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "DOMContentLoaded,load,resize" });
 // Same curves as the CSS tokens (--ease-out, --ease-in-out), so CSS and GSAP motion match.
 CustomEase.create("mh-out", "0.16, 1, 0.3, 1");
 CustomEase.create("mh-in-out", "0.65, 0, 0.35, 1");
 gsap.defaults({ ease: "mh-out", duration: 0.65 });
 
-export { gsap, ScrollTrigger, SplitText, CustomEase };
+export { gsap, ScrollTrigger, SplitText, CustomEase, Flip };

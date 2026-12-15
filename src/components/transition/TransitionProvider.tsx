@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PrefetchPageLinks, useLocation, useNavigate } from "react-router";
-import { getMotion, loadMotion, prefersReducedMotion, type Motion } from "@/lib/motion";
+import { getMotion, loadMotion, prefersReducedMotion, refreshNow, type Motion } from "@/lib/motion";
+import { prefetchPage } from "@/lib/prefetch";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
 import { onScrollEnd } from "@/lib/scroll";
@@ -14,6 +15,8 @@ import { onScrollEnd } from "@/lib/scroll";
  * - fade: reduced motion. A short crossfade, nothing moves.
  */
 export type TransitionKind = "lift" | "back" | "morph" | "swipe" | "fade";
+
+type Phase = "idle" | "covering" | "swapping" | "revealing";
 
 type Options = { kind?: TransitionKind; shared?: Element | null };
 
@@ -29,31 +32,42 @@ export const SEARCH_EVENT = "mh:search";
 /** How many slats the panel is cut into. */
 const SLATS = 6;
 /** A route that takes longer than this to arrive is shown without waiting further. */
-const COMMIT_TIMEOUT = 3000;
+const COMMIT_TIMEOUT = 2500;
+/** No single phase (cover, swap, reveal) may hold the cover longer than this. */
+const WATCHDOG = 2500;
 
 /** The longest the reveal waits for the new page's first pictures. */
 const PICTURE_TIMEOUT = 700;
 
-/** While the panel closes, fetch the picture the next page opens with (read from its prerendered HTML). */
-function warm(href: string) {
-  fetch(href)
-    .then((r) => r.text())
-    .then((html) => {
-      const img = new DOMParser().parseFromString(html, "text/html").querySelector('#main img[fetchpriority="high"]');
-      if (!img) return;
-      const source = img.closest("picture")?.querySelector('source[type="image/avif"]');
-      const next = new Image();
-      next.sizes = source?.getAttribute("sizes") ?? img.getAttribute("sizes") ?? "";
-      const set = source?.getAttribute("srcset") ?? img.getAttribute("srcset");
-      if (set) next.srcset = set;
-      else next.src = img.getAttribute("src") ?? "";
-    })
-    .catch(() => {});
+/** Wait for `p`, but never longer than `ms`: past it, say why and carry on. */
+async function within<T>(p: PromiseLike<T>, ms: number, label: string): Promise<T | undefined> {
+  let timer = 0;
+  const late = new Promise<undefined>((resolve) => {
+    timer = window.setTimeout(() => {
+      console.warn(`[transition] ${label} took more than ${ms}ms; revealing the page anyway`);
+      resolve(undefined);
+    }, ms);
+  });
+  try {
+    return await Promise.race([p, late]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/** Play a timeline to its end, and if it overruns, jump it there: the end state is always reached. */
+async function play(tl: gsap.core.Animation, label: string) {
+  await within(tl.then(), WATCHDOG, label);
+  if (tl.progress() < 1) tl.progress(1);
 }
 
 /** The new page is in the DOM: give it two frames to lay out and its first pictures a moment to decode. */
 async function painted() {
-  const frame = () => new Promise(requestAnimationFrame);
+  // rAF does not run in a hidden tab: never wait on it for more than a moment.
+  const frame = () => new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+    window.setTimeout(resolve, 120);
+  });
   await frame();
   const first = [...document.querySelectorAll<HTMLImageElement>("#main img")]
     .filter((img) => img.loading !== "lazy")
@@ -63,6 +77,8 @@ async function painted() {
     new Promise((resolve) => window.setTimeout(resolve, PICTURE_TIMEOUT)),
   ]);
   await frame();
+  // Everything the new page measures is measured now, under the cover, once.
+  refreshNow();
 }
 
 const depth = (path: string) => (path === "/" ? 0 : path.split("/").length - 1);
@@ -148,6 +164,7 @@ export default function TransitionProvider({ children, names }: Props) {
     (href: string) =>
       new Promise<void>((resolve) => {
         const timer = window.setTimeout(() => {
+          console.warn(`[transition] ${href} did not arrive within ${COMMIT_TIMEOUT}ms; revealing the page anyway`);
           committed.current = null;
           resolve();
         }, COMMIT_TIMEOUT);
@@ -173,36 +190,70 @@ export default function TransitionProvider({ children, names }: Props) {
     [names],
   );
 
+  /**
+   * One transition, as a small state machine: idle -> covering -> swapping -> revealing
+   * -> idle. `finish` is in a `finally`, so the cover ALWAYS lifts, whatever threw or
+   * hung; each phase has its own watchdog (see `within` / `play`).
+   */
   const run = useCallback(
     async (href: string, kind: TransitionKind, shared: Element | null) => {
-      const motion = getMotion() ?? (await loadMotion());
-      const sheet = document.querySelector<HTMLElement>("[data-page-sheet]");
       const html = document.documentElement;
-      html.dataset.transition = kind;
-      getLenis()?.stop();
-      setCovering(true);
+      const sheet = document.querySelector<HTMLElement>("[data-page-sheet]");
       const dimmer = dim.current!;
       const cover = panel.current!;
-      // Nothing from an earlier transition may still be moving.
-      motion.gsap.killTweensOf([sheet, dimmer, label.current, ...cover.children]);
-      document.querySelectorAll(".page-clone").forEach((el) => el.remove());
+      let motion: Motion | null = getMotion();
+      const phase = (p: Phase) => {
+        html.dataset.phase = p;
+      };
       const finish = () => {
         cover.style.visibility = "hidden";
         dimmer.style.opacity = "";
-        if (sheet) clearSheet(motion.gsap, sheet);
+        document.querySelectorAll(".page-clone").forEach((el) => el.remove());
+        if (motion) {
+          motion.gsap.killTweensOf([sheet, dimmer, label.current, ...cover.children]);
+          if (sheet) clearSheet(motion.gsap, sheet);
+          motion.gsap.set(dimmer, { clearProps: "background,opacity" });
+        }
         setNext("");
         delete html.dataset.transition;
+        delete html.dataset.phase;
         getLenis()?.start();
         busy.current = false;
         setCovering(false);
       };
       try {
-        if (!sheet) await swap(href);
-        else if (kind === "fade") await crossfade(motion, sheet, () => swap(href));
-        else if (kind === "morph" && shared) await morph(motion, sheet, dim.current!, shared, () => swap(href));
-        else await sweep(motion, sheet, dim.current!, panel.current!, label.current!, kind, nameFor(new URL(href, location.href).pathname), () => swap(href));
+        html.dataset.transition = kind;
+        phase("covering");
+        getLenis()?.stop();
+        setCovering(true);
+        motion = motion ?? (await within(loadMotion(), WATCHDOG, "motion runtime")) ?? null;
+        if (!motion) {
+          await swap(href);
+          return;
+        }
+        // Nothing from an earlier transition may still be moving.
+        motion.gsap.killTweensOf([sheet, dimmer, label.current, ...cover.children]);
+        document.querySelectorAll(".page-clone").forEach((el) => el.remove());
+        const swapping = () => {
+          phase("swapping");
+          return swap(href);
+        };
+        if (!sheet) await swapping();
+        else if (kind === "fade") await crossfade(motion, sheet, swapping, phase);
+        else if (kind === "morph" && shared?.isConnected)
+          await morph(motion, sheet, dimmer, shared, swapping, phase);
+        else
+          await sweep(motion, sheet, dimmer, cover, label.current!, kind === "morph" ? "lift" : kind, nameFor(new URL(href, location.href).pathname), swapping, phase);
+      } catch (error) {
+        console.error("[transition] failed, revealing the page", error);
       } finally {
         finish();
+        // The new page starts at the top, measured, with Lenis running.
+        const path = new URL(href, location.href).pathname;
+        if (path === window.location.pathname && !popping.current) {
+          refreshNow();
+          scrollToTarget(0, true);
+        }
       }
     },
     [swap, nameFor],
@@ -229,7 +280,7 @@ export default function TransitionProvider({ children, names }: Props) {
       busy.current = true;
       destination.current = target.hash;
       setNext(target.pathname);
-      warm(target.pathname);
+      void prefetchPage(target.pathname);
       const resolved: TransitionKind = prefersReducedMotion()
         ? "fade"
         : (kind ?? (depth(target.pathname) < depth(window.location.pathname) ? "back" : "lift"));
@@ -245,13 +296,10 @@ export default function TransitionProvider({ children, names }: Props) {
       firstPath.current = false;
       return;
     }
-    const lenis = getLenis();
-    const motion = getMotion();
     const settle = (y: number) => {
-      lenis?.resize();
-      motion?.ScrollTrigger.refresh();
+      refreshNow();
       scrollToTarget(y, true);
-      motion?.ScrollTrigger.update();
+      getMotion()?.ScrollTrigger.update();
     };
 
     if (popping.current) {
@@ -317,6 +365,7 @@ async function sweep(
   kind: TransitionKind,
   name: string,
   swap: () => Promise<void>,
+  phase: (p: Phase) => void,
 ) {
   const slats = panel.querySelectorAll<HTMLElement>(".page-panel__slat");
   const sideways = kind === "swipe";
@@ -335,16 +384,19 @@ async function sweep(
   });
 
   // 1. The page recedes into a sheet while the slats sweep over it (~0.55s).
-  await gsap
+  await play(
+    gsap
     .timeline({ defaults: { ease: "power2.inOut" } })
     .to(sheet, { scale: 0.94, clipPath: viewClip(sheet, radius), duration: 0.5 }, 0)
     .to(dim, { opacity: 0.6, duration: 0.5 }, 0)
     .to(slats, { xPercent: 0, yPercent: 0, duration: 0.42, stagger: { each: 0.024, from: order } }, 0.02)
-    .to(label, { yPercent: 0, duration: 0.36, ease: "power3.out" }, 0.16)
-    .then();
+    .to(label, { yPercent: 0, duration: 0.36, ease: "power3.out" }, 0.16),
+    "cover",
+  );
 
   // 2. Swap the route under the panel.
   await swap();
+  phase("revealing");
   gsap.set(dim, { opacity: 0 });
   gsap.set(sheet, {
     scale: 1,
@@ -362,15 +414,24 @@ async function sweep(
     .to(sheet, { x: 0, y: 0, clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.6, ease: "power3.out" }, 0.06)
     // Entrances on the new page start while it is still rising.
     .call(() => setCovering(false), [], 0.26);
-  await tl.then();
+  await play(tl, "reveal");
   gsap.set(panel, { visibility: "hidden" });
   clearSheet(gsap, sheet);
 }
 
-/** morph: the card's frame flies into the project hero, the rest of the page fades. */
-async function morph({ gsap }: Motion, sheet: HTMLElement, dim: HTMLElement, shared: Element, swap: () => Promise<void>) {
-  const { Flip } = await import("gsap/Flip");
-  gsap.registerPlugin(Flip);
+/**
+ * morph: the card's frame flies into the project hero, the rest of the page fades.
+ * No target on the new page (or none after it arrived)? The copy fades out with the
+ * cover instead: never a half-morph.
+ */
+async function morph(
+  { gsap, Flip }: Motion,
+  sheet: HTMLElement,
+  dim: HTMLElement,
+  shared: Element,
+  swap: () => Promise<void>,
+  phase: (p: Phase) => void,
+) {
   const source = shared as HTMLElement;
   const box = source.getBoundingClientRect();
   // A stand-in above everything, where the card's frame is: the card itself leaves
@@ -389,35 +450,43 @@ async function morph({ gsap }: Motion, sheet: HTMLElement, dim: HTMLElement, sha
 
   gsap.set(dim, { background: "var(--bg)" });
   gsap.set(sheet, { transformOrigin: `50% ${window.scrollY - sheet.offsetTop + window.innerHeight / 2}px` });
-  await gsap
-    .timeline({ defaults: { ease: "mh-in-out" } })
-    .to(sheet, { scale: 0.97, duration: 0.42 }, 0)
-    .to(dim, { opacity: 1, duration: 0.42 }, 0)
-    .then();
+  await play(
+    gsap
+      .timeline({ defaults: { ease: "mh-in-out" } })
+      .to(sheet, { scale: 0.97, duration: 0.42 }, 0)
+      .to(dim, { opacity: 1, duration: 0.42 }, 0),
+    "cover",
+  );
 
   await swap();
+  phase("revealing");
   gsap.set(sheet, { scale: 1, clearProps: "transformOrigin" });
   const target = document.querySelector<HTMLElement>("[data-shared-target]");
-  if (target) {
-    target.style.visibility = "hidden";
-    await new Promise(requestAnimationFrame);
-    const fit = Flip.fit(clone, target, { duration: 0.75, ease: "power3.inOut", scale: true }) as gsap.core.Tween | null;
-    const tl = gsap.timeline().to(dim, { opacity: 0, duration: 0.55, ease: "power2.out" }, 0.2).call(() => setCovering(false), [], 0.25);
-    await Promise.all([fit?.then(), tl.then()]);
-    target.style.visibility = "";
-  } else {
-    await gsap.to(dim, { opacity: 0, duration: 0.3 }).then();
+  try {
+    if (target && clone.isConnected) {
+      target.style.visibility = "hidden";
+      await within(new Promise(requestAnimationFrame), 200, "frame");
+      const fit = Flip.fit(clone, target, { duration: 0.75, ease: "power3.inOut", scale: true }) as gsap.core.Tween | null;
+      const tl = gsap.timeline().to(dim, { opacity: 0, duration: 0.55, ease: "power2.out" }, 0.2).call(() => setCovering(false), [], 0.25);
+      await Promise.all([fit ? play(fit, "flip") : undefined, play(tl, "reveal")]);
+    } else {
+      setCovering(false);
+      await play(gsap.timeline().to(dim, { opacity: 0, duration: 0.35 }, 0).to(clone, { opacity: 0, duration: 0.35 }, 0), "reveal");
+    }
+  } finally {
+    if (target) target.style.visibility = "";
+    clone.remove();
+    gsap.set(dim, { clearProps: "background,opacity" });
+    clearSheet(gsap, sheet);
   }
-  clone.remove();
-  gsap.set(dim, { clearProps: "background,opacity" });
-  clearSheet(gsap, sheet);
 }
 
 /** fade: reduced motion. Out, swap, in. Nothing moves. */
-async function crossfade({ gsap }: Motion, sheet: HTMLElement, swap: () => Promise<void>) {
-  await gsap.to(sheet, { opacity: 0, duration: 0.18, ease: "none" }).then();
+async function crossfade({ gsap }: Motion, sheet: HTMLElement, swap: () => Promise<void>, phase: (p: Phase) => void) {
+  await play(gsap.to(sheet, { opacity: 0, duration: 0.18, ease: "none" }), "cover");
   await swap();
+  phase("revealing");
   setCovering(false);
-  await gsap.to(sheet, { opacity: 1, duration: 0.26, ease: "none" }).then();
+  await play(gsap.to(sheet, { opacity: 1, duration: 0.26, ease: "none" }), "reveal");
   clearSheet(gsap, sheet);
 }

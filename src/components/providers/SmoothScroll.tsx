@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import type Lenis from "lenis";
-import { REDUCED_MOTION_QUERY, isLite, onMotion } from "@/lib/motion";
+import { REDUCED_MOTION_QUERY, isLite, onMotion, refreshAll, refreshWhenSettled } from "@/lib/motion";
 import { setLenis } from "@/lib/lenis";
 
 /**
@@ -23,7 +23,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
         if (lenis || isLite()) return;
         const { default: LenisCtor } = await import("lenis");
         if (!alive || lenis || mq.matches) return;
-        const instance = new LenisCtor({ lerp: 0.1, smoothWheel: true, autoRaf: false });
+        const instance = new LenisCtor({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false, autoRaf: false });
         const tick = (time: number) => instance.raf(time * 1000);
         instance.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
@@ -43,19 +43,17 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       sync();
       mq.addEventListener("change", sync);
 
-      // Trigger positions depend on layout: measure again if the web fonts or the
-      // images were still loading when the runtime arrived.
-      const refresh = () => {
-        if (!alive) return;
-        lenis?.resize();
-        ScrollTrigger.refresh();
-      };
-      if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(refresh);
-      if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
+      // Trigger positions depend on layout: ONE debounced refresh once the fonts and
+      // the pictures above the fold are in (lenis.resize() happens inside it).
+      refreshWhenSettled();
+      const onLoad = () => alive && refreshWhenSettled();
+      if (document.readyState !== "complete") window.addEventListener("load", onLoad, { once: true });
+      // Lenis may arrive after the first refresh: measure its limit once more.
+      refreshAll(200);
 
       cleanup = () => {
         mq.removeEventListener("change", sync);
-        window.removeEventListener("load", refresh);
+        window.removeEventListener("load", onLoad);
       };
     });
 

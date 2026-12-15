@@ -17,6 +17,10 @@ html[data-transition] [data-page-sheet] {
 html[data-transition] {
   cursor: progress;
 }
+/* Input is locked for the whole transition: no double clicks, no clicks into the leaving page. */
+html[data-transition] body {
+  pointer-events: none;
+}
 
 .page-dim {
   position: fixed;
