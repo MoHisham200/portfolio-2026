@@ -20,7 +20,7 @@ const needs: Need[] = [
   {
     type: "New store",
     note: "Salla, Zid or Shopify, ready to sell",
-    shots: [...proj("mujaddid"), ...proj("lamabed"), ...proj("rainbowtoy-store")],
+    shots: [...proj("elovyn"), ...proj("lamabed"), ...proj("rainbowtoy-store")],
   },
   { type: "Redesign", note: "A store or site that needs a new look", shots: [...proj("coffeeoriginsa"), ...proj("talapearll")] },
   {

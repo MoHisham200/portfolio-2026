@@ -1,6 +1,12 @@
 /*
- * The Home hero portrait: the studio photo (black T-shirt, hands in pockets) with
- * its background removed, in full colour, graded for the dark page.
+ * The Home hero portrait: the beach photo (black T-shirt, night sea) with its
+ * background removed, in full colour, graded for the dark page.
+ *
+ * The only copy of that photo is a 960x1280 WhatsApp file. It is prepared once into
+ * .cache/cutouts/beach-2x.png (scratch, not in the repo): Real-ESRGAN x4plus,
+ * downscaled to 2x (1920x2560), then blended 55/45 with a plain Lanczos 2x of the
+ * original so skin keeps its natural texture. That prep is a manual step, see
+ * docs/DESIGN.md "Hero portrait".
  *
  *   npm run hero:cutout
  *
@@ -16,10 +22,10 @@ import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import sharp from "sharp";
 import { removeBackground } from "@imgly/background-removal-node";
 
-const RAW = "raw/WhatsApp Image 2026-12-09 at 9.05.22 PM (1).jpeg";
-const CACHE = ".cache/cutouts/hero-studio.png";
+const RAW = ".cache/cutouts/beach-2x.png";
+const CACHE = ".cache/cutouts/hero-beach-2x.png";
 const OUT = "public/images/me/hero-cutout.webp";
-const MAX_H = 1700; // never shown taller than this on a 2x screen
+const MAX_H = 2400; // the figure's own pixels in the 2x source; never shown larger
 const FORCE = process.argv.includes("--force");
 
 await mkdir(".cache/cutouts", { recursive: true });
@@ -90,55 +96,14 @@ function pass(src: Float32Array, mode: "min" | "mean") {
 const tight = alpha.map((a) => smooth(0.12, 0.92, a));
 const edge = pass(pass(tight, "min"), "mean");
 
-/*
- * Grade. The curtain throws hard red light on one side. Skin keeps its warmth; only
- * red far above green is pulled back, more strongly near the edge, where it is
- * spill and not the person's own colour.
- */
-const depth = (() => {
-  // 0 at the silhouette's edge, 1 about 24px inside it.
-  let a: Float32Array = edge.map((v) => (v > 0.95 ? 1 : 0));
-  const R = 24;
-  const tmp = new Float32Array(a.length);
-  const out = new Float32Array(a.length);
-  for (let y = 0; y < h; y++) {
-    let sum = 0;
-    for (let x = -R; x < w; x++) {
-      if (x + R < w) sum += a[y * w + x + R];
-      if (x - R - 1 >= 0) sum -= a[y * w + x - R - 1];
-      if (x >= 0) tmp[y * w + x] = sum / (2 * R + 1);
-    }
-  }
-  for (let x = 0; x < w; x++) {
-    let sum = 0;
-    for (let y = -R; y < h; y++) {
-      if (y + R < h) sum += tmp[(y + R) * w + x];
-      if (y - R - 1 >= 0) sum -= tmp[(y - R - 1) * w + x];
-      if (y >= 0) out[y * w + x] = sum / (2 * R + 1);
-    }
-  }
-  a = out;
-  return a.map((v) => smooth(0.5, 0.95, v));
-})();
-
 const px = Buffer.alloc(w * h * 4);
 for (let p = 0; p < w * h; p++) {
-  let r = rgb[p * 3], g = rgb[p * 3 + 1], b = rgb[p * 3 + 2];
-  const inside = depth[p];
-  // Spill: allow red up to `limit` x green, keep a fraction of the rest.
-  const limit = 1.18 + 0.27 * inside;
-  const keep = 0.08 + 0.17 * inside;
-  const max = Math.max(g, b) * limit + 6;
-  if (r > max) {
-    const cut = (r - max) * (1 - keep);
-    r -= cut;
-    g += cut * 0.22; // give the lost luminance back
-    b += cut * 0.16;
-  }
-  // Lift the midtones and add a touch of contrast; black and white stay put.
+  const r = rgb[p * 3], g = rgb[p * 3 + 1], b = rgb[p * 3 + 2];
+  // The beach is shot in near dark: lift the shadows (gamma), keep skin warm by
+  // lifting all three channels together, and add a little S-curve contrast.
   const tone = (v: number) => {
-    const t = Math.pow(clamp(v) / 255, 0.9);
-    return 255 * (t + 0.12 * (t * t * (3 - 2 * t) - t));
+    const t = Math.pow(clamp(v) / 255, 0.74);
+    return 255 * (t + 0.1 * (t * t * (3 - 2 * t) - t));
   };
   px[p * 4] = Math.round(tone(r));
   px[p * 4 + 1] = Math.round(tone(g));
@@ -146,7 +111,7 @@ for (let p = 0; p < w * h; p++) {
   px[p * 4 + 3] = Math.round(255 * edge[p]);
 }
 
-// See-through pixels still carry the curtain's red: give them the colour of the
+// See-through pixels still carry the sea's blue: give them the colour of the
 // solid figure next to them (mean of opaque neighbours within 4px).
 const src = Buffer.from(px);
 const R = 4;

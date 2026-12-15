@@ -1,92 +1,147 @@
 /**
- * Mini Mohamed, drawn: curly dark hair, short beard, a smile and a black
- * T-shirt, in the site's own greys with lime shoes. Every part that moves is its
- * own group (styles/assistant.css): legs and arms for the walk and the wave,
- * head and pupils for looking at the pointer, lids for the blink, brows, and
- * four mouths for talking.
+ * Mini Mohamed, drawn as a cartoon: a big head (about 42% of his height), a mop of
+ * dark curls, a short trimmed beard and moustache, a wide friendly smile, warm
+ * brown skin, a black T-shirt with a lime <MH/> on the chest, jeans and lime
+ * shoes. Thick clean outlines, two or three flat shades per colour. Every part
+ * that moves is its own group (styles/assistant.css): legs and arms for the walk
+ * and the wave, head and pupils for looking at the pointer, lids for the blink,
+ * brows, and four mouths for talking.
  */
-export default function MiniMohamed({ head = false, className = "" }: { head?: boolean; className?: string }) {
+export type Hair = "mop" | "quiff" | "puff";
+
+const HAIR: Record<Hair, [number, number, number][]> = {
+  // A round mop of curls.
+  mop: [
+    [29, 27, 8],
+    [30, 19, 9],
+    [37, 13, 9.5],
+    [46, 9, 10],
+    [56, 9.5, 10],
+    [65, 14, 9.5],
+    [71, 21, 9],
+    [72, 28, 7.5],
+    [40, 21, 9],
+    [51, 19, 9],
+    [62, 21, 9],
+  ],
+  // Swept up and forward, taller at the front.
+  quiff: [
+    [29, 28, 7.5],
+    [31, 20, 8.5],
+    [39, 14, 9],
+    [49, 8, 10],
+    [60, 5.5, 10.5],
+    [69, 11, 9.5],
+    [72, 21, 8.5],
+    [72, 28, 7],
+    [42, 21, 8.5],
+    [53, 17, 9],
+    [63, 19, 9],
+  ],
+  // Tight, voluminous, close to the head.
+  puff: [
+    [28, 30, 7],
+    [28, 22, 8],
+    [33, 15, 8.5],
+    [41, 10.5, 9],
+    [50, 8.5, 9.5],
+    [59, 10.5, 9],
+    [67, 15, 8.5],
+    [72, 22, 8],
+    [72, 30, 7],
+    [41, 21, 8.5],
+    [52, 20, 8.5],
+    [62, 22, 8],
+  ],
+};
+
+export default function MiniMohamed({ head = false, hair = "mop", className = "" }: { head?: boolean; hair?: Hair; className?: string }) {
   return (
-    <svg viewBox={head ? "10 0 60 62" : "0 0 80 122"} className={`toon ${className}`} aria-hidden="true">
+    <svg viewBox={head ? "20 2 60 62" : "0 0 100 120"} className={`toon ${className}`} aria-hidden="true">
       {!head && (
         <>
-          <ellipse className="toon-floor" cx="40" cy="116" rx="20" ry="3.5" />
+          <ellipse className="toon-floor" cx="50" cy="116.500" rx="24" ry="3.500" />
           <g className="toon-leg toon-leg--l">
-            <path className="toon-jeans" d="M30 86h10v24h-9z" />
-            <path className="toon-shoe" d="M28 108h12v7H27c-2 0-2-6 1-7z" />
+            <path className="toon-jeans" d="M34 91h15v19H35z" />
+            <path className="toon-jeans-shade" d="M44 92h5v18h-5z" />
+            <path className="toon-shoe" d="M33 108h16v7.500H31c-2.500 0-2-6 2-7.500z" />
           </g>
           <g className="toon-leg toon-leg--r">
-            <path className="toon-jeans" d="M40 86h10l-1 24h-9z" />
-            <path className="toon-shoe" d="M40 108h12c3 1 3 7 1 7H40z" />
+            <path className="toon-jeans" d="M51 91h15l-1 19H51z" />
+            <path className="toon-jeans-shade" d="M61 92h5l-1 18h-4z" />
+            <path className="toon-shoe" d="M51 108h16c4 1.500 4.500 7.500 2 7.500H51z" />
           </g>
         </>
       )}
       <g className="toon-upper">
         {!head && (
           <g className="toon-arm toon-arm--l">
-            <path className="toon-skin" d="M22 72l-4 17c-1 4 5 6 6 2l5-17z" />
-            <path className="toon-shirt" d="M29 62c-5 1-8 5-9 13l9 3 4-11z" />
+            <path className="toon-skin toon-o" d="M26 77l-5 14c-1.500 4 4.500 6 6 2l6-14z" />
+            <circle className="toon-skin toon-o" cx="23.500" cy="94" r="4.200" />
+            <path className="toon-shirt toon-o" d="M33 64c-6 1-10 6-11 14l9 4 6-12z" />
           </g>
         )}
-        <path className="toon-shade" d="M35 52h10v12c-3 3-7 3-10 0z" />
-        <path className="toon-shirt" d="M34 61c4 4 8 4 12 0l9 4-2 26H27l-2-26z" />
-        <path className="toon-mark" d="M37 72l-3 3 3 3M43 72l3 3-3 3" />
+        {/* Neck, then the T-shirt with its lime mark. */}
+        <path className="toon-shade toon-o" d="M44 54h12v13c-4 3-8 3-12 0z" />
+        <path className="toon-shirt toon-o" d="M33 66c5-4 11-5 17-3 6-2 12-1 17 3l5 26H28z" />
+        <path className="toon-shirt-shade" d="M31 80l-3 12h8z" />
+        <path className="toon-collar" d="M43 64c4 5 10 5 14 0" />
+        <text className="toon-mark" x="50" y="82.500" textAnchor="middle" textLength="26" lengthAdjust="spacingAndGlyphs">
+          {"<MH/>"}
+        </text>
         {!head && (
           <g className="toon-arm toon-arm--r">
-            <path className="toon-skin" d="M58 72l4 17c1 4-5 6-6 2l-5-17z" />
-            <path className="toon-shirt" d="M51 62c5 1 8 5 9 13l-9 3-4-11z" />
+            <path className="toon-skin toon-o" d="M74 77l5 14c1.500 4-4.500 6-6 2l-6-14z" />
+            <circle className="toon-skin toon-o" cx="76.500" cy="94" r="4.200" />
+            <path className="toon-shirt toon-o" d="M67 64c6 1 10 6 11 14l-9 4-6-12z" />
           </g>
         )}
         <g className="toon-head">
-          <circle className="toon-skin" cx="20" cy="36" r="5" />
-          <circle className="toon-skin" cx="60" cy="36" r="5" />
-          <path className="toon-skin" d="M21 27c0-12 8-18 19-18s19 6 19 18v10c0 13-9 21-19 21s-19-8-19-21z" />
-          {/* Short beard and moustache. */}
+          <circle className="toon-skin toon-o" cx="27.500" cy="40" r="4.800" />
+          <circle className="toon-skin toon-o" cx="72.500" cy="40" r="4.800" />
+          <path className="toon-ear" d="M26.500 38.500c1.500-.5 2.500.5 2 2.500M73.500 38.500c-1.500-.5-2.500.5-2 2.500" />
+          <path className="toon-skin toon-o" d="M28 33c0-11 9-17 22-17s22 6 22 17v10c0 11-9 19-22 19s-22-8-22-19z" />
+          {/* Short trimmed beard along the jaw, moustache over the lip. */}
           <path
             className="toon-beard"
-            d="M21 34c1 5 3 7 5 9 3 3 7 1 14 1s11 2 14-1c2-2 4-4 5-9v5c0 12-8 19-19 19s-19-7-19-19z"
+            d="M28 38c0 5 1 8 3 11 3 5 9 9 19 9s16-4 19-9c2-3 3-6 3-11 0 6-4 9-8 10-4-3-9-3-14-3s-10 0-14 3c-4-1-8-4-8-10z"
           />
-          <path className="toon-skin" d="M30 45c3-2 7-1 10-1s7-1 10 1c0 6-4 9-10 9s-10-3-10-9z" />
-          <path className="toon-beard" d="M32 45.5c3-2.5 6-2 8-1 2-1 5-1.500 8 1-3 0-5 0-8 .5-3-.5-5-.5-8-.5z" />
-          {/* Curls: a mop of circles, with a few light strokes through it. */}
-          <g className="toon-hair">
-            <circle cx="22" cy="25" r="6.5" />
-            <circle cx="23" cy="17" r="8" />
-            <circle cx="31" cy="11" r="8.500" />
-            <circle cx="41" cy="9" r="9" />
-            <circle cx="51" cy="12" r="8.5" />
-            <circle cx="58" cy="19" r="7.5" />
-            <circle cx="58" cy="26" r="5.500" />
-            <circle cx="34" cy="19" r="7" />
-            <circle cx="46" cy="18" r="7.500" />
-            <path d="M21 26c2-9 9-12 19-12s17 3 19 12l-4-4-4 3-4-4-5 4-5-4-5 4-4-3-3 4z" />
+          <path className="toon-skin" d="M38 49c4-2 8-2.500 12-2.500s8 .5 12 2.500c0 7-5 10.500-12 10.500S38 56 38 49z" />
+          <path className="toon-beard" d="M37 48c4-3.500 8-3 13-1.500 5-1.500 9-2 13 1.500-3 1.500-6.500 1-13-.5-6.500 1.500-10 2-13 .5z" />
+          {/* Curls: a mop of circles, outlined, with light strokes through it. */}
+          <g className="toon-hair toon-o">
+            {HAIR[hair].map(([x, y, r]) => (
+              <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
+            ))}
+            <path d="M28 33c1-10 9-14 22-14s21 4 22 14c-3-5-7-7-12-7-4 2-8 3-10 3s-6-1-10-3c-5 0-9 2-12 7z" className="toon-hair-fill" />
           </g>
           <path
             className="toon-curl"
-            d="M20 17c1-3 4-3 4 0M29 9c2-3 5-2 4 1M39 6c3-2 5 1 3 2M50 9c3 0 3 4 0 4M58 17c2 1 1 4-1 3M33 18c1-3 5-2 3 1M46 16c3-2 4 2 2 3"
+            d="M28 21c1.500-3 5-3 5 0M38 11c2-3 6-2 5 1M50 7c3-2 6 0 4 2M62 10c3-1 5 2 3 4M70 19c2 1 2 4 0 4M43 21c1.500-2 5-1 3 2M57 20c2-2 5-1 4 2"
           />
           <g className="toon-brows">
-            <path d="M27 30.500c3-2.500 6-2.500 9-1M44 29.500c3-1.500 6-1.500 9 1" />
+            <path d="M33 29.500c3.500-3 7-3 10-1.500M57 28c3-1.500 6.500-1.500 10 1.500" />
           </g>
           <g className="toon-eyes">
-            <ellipse className="toon-white" cx="32" cy="36" rx="4" ry="3.6" />
-            <ellipse className="toon-white" cx="48" cy="36" rx="4" ry="3.600" />
+            <ellipse className="toon-white toon-o-thin" cx="41" cy="37" rx="4.600" ry="5.100" />
+            <ellipse className="toon-white toon-o-thin" cx="59" cy="37" rx="4.600" ry="5.100" />
             <g className="toon-pupils">
-              <circle className="toon-ink" cx="32" cy="36.3" r="2.3" />
-              <circle className="toon-ink" cx="48" cy="36.3" r="2.3" />
-              <circle className="toon-white" cx="32.8" cy="35.400" r=".8" />
-              <circle className="toon-white" cx="48.8" cy="35.400" r=".8" />
+              <circle className="toon-ink" cx="41" cy="37.800" r="3" />
+              <circle className="toon-ink" cx="59" cy="37.800" r="3" />
+              <circle className="toon-white" cx="42" cy="36.600" r="1.100" />
+              <circle className="toon-white" cx="60" cy="36.600" r="1.100" />
             </g>
           </g>
-          <path className="toon-line" d="M40 36.500c-1 3-2 5-1 5.500.8.500 2 .500 3 0" />
+          <path className="toon-nose" d="M47.500 42.500c1.500 2 3.500 2 5 0" />
           <g className="toon-mouth">
             <g className="toon-mouth__smile">
-              <path className="toon-ink" d="M33.500 47c4 1 9 1 13 0-1 4-3.500 5.500-6.500 5.500s-5.500-1.500-6.500-5.500z" />
-              <path className="toon-white" d="M34.800 47.600c3.500.6 7 .6 10.400 0l-.8 1.600c-3 .5-6 .5-8.800 0z" />
+              <path className="toon-ink" d="M39 51c7 2.500 15 2.500 22 0-1 6.500-5.500 9-11 9s-10-2.500-11-9z" />
+              <path className="toon-white" d="M41 51.800c6 1.800 12 1.800 18 0l-.8 2.400c-5.500 1.200-11 1.200-16.400 0z" />
+              <path className="toon-tongue" d="M44.500 57.500c3-2 8-2 11 0-1.500 1.800-3.500 2.600-5.500 2.600s-4-.8-5.500-2.600z" />
             </g>
-            <ellipse className="toon-ink toon-mouth__a" cx="40" cy="49.500" rx="4.500" ry="3.800" />
-            <ellipse className="toon-ink toon-mouth__o" cx="40" cy="49.500" rx="2.400" ry="2.800" />
-            <path className="toon-line toon-mouth__m" d="M35 48.500c3 1.500 7 1.500 10 0" />
+            <ellipse className="toon-ink toon-mouth__a" cx="50" cy="55.500" rx="7" ry="5.200" />
+            <ellipse className="toon-ink toon-mouth__o" cx="50" cy="55.500" rx="3.600" ry="4.200" />
+            <path className="toon-line toon-mouth__m" d="M43 54.500c4 2 10 2 14 0" />
           </g>
         </g>
       </g>

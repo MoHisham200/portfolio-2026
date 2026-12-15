@@ -9,12 +9,12 @@ import { getProject, heroTheme, hostOf, platformLabel, projects } from "@/lib/wo
 import { useHeroMotion } from "./hero-motion";
 
 /** The screenshot that grows at the end and lands as Selected Work's first card. */
-export const FEATURED = "mujaddid";
+export const FEATURED = "elovyn";
 
 /*
  * Where each screenshot rests: [x, y] is where it APPEARS, in % of the screen from
- * the centre, z its depth in px, then whether it is a phone shot. The first eight
- * are the ones a phone keeps.
+ * the centre, z its depth in px, then whether it is a phone shot. Fourteen on a
+ * desktop; the first six are the ones a phone keeps.
  */
 const PLACES: [number, number, number, boolean][] = [
   [-38, -27, -500, false],
@@ -31,14 +31,6 @@ const PLACES: [number, number, number, boolean][] = [
   [-23, -12, -2300, true],
   [25, -15, -1800, true],
   [-12, 34, -2000, false],
-  [30, -39, -1700, true],
-  [-33, -38, -1400, true],
-  [47, 18, -2200, false],
-  [-48, -15, -1000, true],
-  [14, 4, -2400, false],
-  [-9, -22, -2500, false],
-  [23, 22, -1200, true],
-  [-21, 25, -1750, false],
 ];
 const PERSPECTIVE = 1200;
 
@@ -47,7 +39,9 @@ const cards = projects
   .slice(0, PLACES.length)
   .map((p, i) => {
     const [sx, sy, z, phone] = PLACES[i];
-    const spread = (PERSPECTIVE - z) / PERSPECTIVE;
+    // Pushed deeper than the table says, so the fourteen last through the whole flight.
+    const deep = Math.round(z * 1.2 - 250);
+    const spread = (PERSPECTIVE - deep) / PERSPECTIVE;
     return {
       slug: p.slug,
       name: p.name,
@@ -57,7 +51,7 @@ const cards = projects
       phone,
       x: sx * spread,
       y: sy * spread,
-      z,
+      z: deep,
       sx,
       sy,
     };
@@ -66,8 +60,8 @@ const cards = projects
 /**
  * Home hero, "through the work": the name set across the screen with the portrait
  * in front of it and real project screenshots hanging in depth behind. Desktop:
- * the screen holds while the scroll flies through them, and the last one lands as
- * the first card of Selected Work (hero-motion.ts). Phone: no hold. Reduced
+ * the screen holds for 180vh while the scroll flies through them, and the last one
+ * lands as the first card of Selected Work (hero-motion.ts). Phone: no hold. Reduced
  * motion: the first frame, still.
  */
 export default function Hero() {
@@ -151,15 +145,18 @@ export default function Hero() {
           </div>
         )}
 
-        <div className="hero__frame" aria-hidden="true" />
+        <p className="hero__typed" aria-hidden="true">
+          <span className="hero__typed-text" data-text={`${totals.sitesLabel} websites`} />
+          <i className="hero__caret" />
+        </p>
 
         <div ref={me} className="hero__me" style={{ "--blur": `url("${blur}")` } as CSSProperties}>
           <div className="hero__me-in">
             <Img
               src="/images/me/hero-cutout.webp"
-              alt="Mohamed Hisham, smiling, hands in his pockets, in a black T-shirt"
+              alt="Mohamed Hisham smiling on a beach at night, in a black T-shirt with a white collar"
               priority
-              sizes="(min-width: 1024px) 380px, 72vw"
+              sizes="(min-width: 1024px) 330px, 72vw"
               className="hero__portrait"
             />
           </div>

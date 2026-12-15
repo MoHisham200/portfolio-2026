@@ -1,7 +1,7 @@
 /*
  * Home hero, "through the work" (components/home/Hero.tsx, hero-motion.ts).
  * Layers, back to front: ground, screenshots in depth, the name, the featured
- * screenshot, the glass frame, the portrait, the copy.
+ * screenshot, the lime line, the portrait, the copy.
  */
 .hero {
   position: relative;
@@ -49,6 +49,8 @@
   aspect-ratio: 16 / 10;
   transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z));
   opacity: 0.55;
+  /* The scroll sets opacity in steps; this eases between them. */
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 .hero__card--phone {
   width: clamp(6rem, 8.5vw, 9rem);
@@ -140,7 +142,7 @@
 .hero__feature {
   display: none;
 }
-.hero__frame {
+.hero__typed {
   display: none;
 }
 
@@ -151,7 +153,8 @@
   align-self: center;
   width: min(72vw, 20rem);
   height: 46svh;
-  transform-origin: 0 0;
+  /* Anchored at the bottom centre: it grows and sinks from there. */
+  transform-origin: 50% 100%;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(var(--mask) 72%, transparent);
   mask-image: linear-gradient(var(--mask) 72%, transparent);
@@ -174,8 +177,6 @@
   display: block;
   width: 100%;
   height: auto;
-  /* Lime rim on the lit edge. */
-  filter: drop-shadow(-1.5px -0.5px 1px var(--rim));
 }
 
 /* ---------- Copy ---------- */
@@ -212,8 +213,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Phone and tablet: eight screenshots, a slow CSS drift ---------- */
+/* ---------- Phone and tablet: six screenshots, a slow CSS drift ---------- */
 @media (max-width: 1023px) {
+  /* The bottom strip belongs to Mini Mohamed and his bubble: nothing to tap there. */
+  .hero__stage {
+    padding-bottom: 6.5rem;
+  }
   .hero__field {
     bottom: auto;
     height: 58svh;
@@ -229,7 +234,7 @@
     width: 17vw;
     max-width: 7rem;
   }
-  .hero__card:nth-child(n + 9) {
+  .hero__card:nth-child(n + 7) {
     display: none;
   }
   .hero__label {
@@ -272,21 +277,24 @@
     display: inline-block;
   }
   .hero__me {
-    --me-w: min(27vw, 23.75rem, 48svh);
+    /* The photo's own pixels: 630 wide at 1672 tall, so never taller than 836px
+       (2x), and anchored to the bottom of the screen. */
+    --me-h: min(86svh, 836px);
+    --me-w: calc(var(--me-h) * 630 / 1672);
     position: absolute;
     z-index: 2;
-    top: 14svh;
+    bottom: 0;
     /* The head stands in the gap between the two words, which falls right of centre
-       (the first name is the longer one). The head is at 46% of the file's width. */
-    left: calc(55.5vw - var(--me-w) * 0.46);
+       (the first name is the longer one). The head is at 38% of the file's width. */
+    left: calc(55.5vw - var(--me-w) * 0.38);
     width: var(--me-w);
-    height: calc(var(--me-w) * 1700 / 765);
+    height: var(--me-h);
     -webkit-mask-image: none;
     mask-image: none;
   }
   .hero__portrait {
-    -webkit-mask-image: linear-gradient(var(--mask) 70%, transparent 96%);
-    mask-image: linear-gradient(var(--mask) 70%, transparent 96%);
+    -webkit-mask-image: linear-gradient(var(--mask) 60%, transparent 96%);
+    mask-image: linear-gradient(var(--mask) 60%, transparent 96%);
   }
   .hero__copy {
     position: absolute;
@@ -314,11 +322,11 @@
   }
 }
 
-/* Held: the hero's height is 250vh of scroll plus the screen, from CSS alone. */
+/* Held: the hero's height is 180vh of scroll plus the screen, from CSS alone. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   html[data-js] .hero {
     z-index: 10;
-    height: 350svh;
+    height: 280svh;
     pointer-events: none;
   }
   html[data-js] .hero__stage {
@@ -362,19 +370,38 @@
     line-height: 1;
     color: var(--text-subtle);
   }
-  .hero__frame {
-    display: block;
+  /* The lime line that types in at 60%: bottom centre, over the screenshots. */
+  .hero__typed {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
     position: absolute;
-    z-index: 1;
-    right: var(--edge);
-    bottom: var(--gutter);
-    width: 12.5rem;
-    height: 11.25rem;
-    visibility: hidden;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--glass-border);
-    background: color-mix(in oklab, var(--surface-2) 82%, transparent);
-    box-shadow: var(--shadow-lg);
+    z-index: 3;
+    left: 50%;
+    bottom: 13svh;
+    translate: -50% 0;
+    font-family: var(--font-mono);
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .hero__caret {
+    width: 0.12em;
+    height: 1em;
+    background: currentColor;
+    animation: hero-caret 1.05s steps(1) infinite;
+  }
+}
+/* No letters yet: no caret either. */
+.hero__typed-text:empty + .hero__caret {
+  display: none;
+}
+@keyframes hero-caret {
+  50% {
+    opacity: 0;
   }
 }
 

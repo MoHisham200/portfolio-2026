@@ -1,13 +1,13 @@
-import { useEffect, useState, type RefObject } from "react";
-import { saysFor } from "@/data/assistant-says";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { saysFor, type Lang } from "@/data/assistant-says";
 import { onMotion, prefersReducedMotion } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
 import { isScrolling, onScroll } from "@/lib/scroll";
+import { onFrame } from "@/lib/ticker";
 
-/** From here up there is a header pill to walk under. */
 const DESKTOP = "(min-width: 64rem)";
 /** Walking pace, px per second. */
-const PACE = 46;
+const PACE = 52;
 /** A pointer this close stops him. */
 const NEAR = 170;
 const SAY_MS = 5200;
@@ -17,20 +17,30 @@ const SAY_MS_SMALL = 3600;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /**
- * Where he stands and what he does: strolls, stops, waves, turns his head to the
- * pointer, and speaks. Positions are measured when the layout changes, never
- * while moving, and the walk is one transform tween with CSS doing the legs.
- * Returns the line in his speech bubble ("" for none).
+ * Where he stands and what he does. He lives in the bottom-left corner. Now and
+ * then he walks a short way along the foot of the screen, stops, looks at the
+ * pointer, waves, and walks back home. Positions are measured when the layout
+ * changes, never while moving, and the walk is one transform tween with CSS doing
+ * the legs. Returns the line in his speech bubble ("" for none), in `lang`.
  */
-export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: string, present: boolean, open: boolean) {
+export function useWalker(
+  ref: RefObject<HTMLDivElement | null>,
+  pathname: string,
+  present: boolean,
+  open: boolean,
+  lang: Lang,
+) {
   const [line, setLine] = useState("");
+  const langRef = useRef(lang);
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
 
   // Walking and looking.
   useEffect(() => {
     const el = ref.current;
     if (!el || !present) return;
     const still = prefersReducedMotion();
-    const desk = window.matchMedia(DESKTOP);
     let min = 0;
     let max = 0;
     let x = 0;
@@ -38,6 +48,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     let near = false;
     let next = 0;
     let waveTimer = 0;
+    let outTimer = 0;
     let walk: { kill: () => void } | null = null;
     let look: ((dx: number, dy: number) => void) | null = null;
     let gsapApi: typeof import("gsap").gsap | null = null;
@@ -47,6 +58,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     const stop = () => {
       walk?.kill();
       walk = null;
+      window.clearTimeout(outTimer);
       el.removeAttribute("data-walk");
     };
 
@@ -54,43 +66,20 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     let w = 0;
     let h = 0;
     let vw = 0;
-    let header: DOMRect | null = null;
-    const pill = document.querySelector<HTMLElement>("header .glass");
-    /** The pill is a clip on a full-width layer: its edges are the inline insets the header writes. */
-    const inset = (name: string) => parseFloat(pill?.style.getPropertyValue(name) ?? "") || 0;
 
+    /** Home is the bottom-left corner; the walk never goes further than a short stroll. */
     const lane = () => {
-      if (desk.matches && header?.width) {
-        const left = header.left + inset("--gl");
-        const right = header.right - inset("--gr");
-        const bottom = header.bottom - inset("--gb");
-        // Once the pill narrows there is free room beside it: he walks there, on the
-        // header's own bottom line, over no content. At the top of a page the header
-        // is the whole width, and he walks along its underside.
-        const beside = vw - right > w + 32;
-        min = beside ? right + 8 : left + 8;
-        max = beside ? vw - w - 8 : right - w - 8;
-        el.style.top = `${Math.round(beside ? Math.max(0, bottom - h + 2) : bottom - 2)}px`;
-        el.style.bottom = "auto";
-        el.dataset.lane = beside ? "gutter" : "header";
-        y = beside ? bottom - h / 2 : bottom + h / 3;
-        x = x ? Math.min(max, Math.max(min, x)) : max;
-      } else {
-        min = 6;
-        max = Math.max(min, vw - w - 6);
-        el.style.top = "auto";
-        el.style.bottom = "";
-        el.dataset.lane = "floor";
-        y = window.innerHeight - h * 0.66;
-        x = x ? Math.min(max, Math.max(min, x)) : min;
-      }
+      min = 12;
+      max = Math.max(min, Math.min(vw - w - 12, min + Math.max(140, Math.min(300, vw * 0.36))));
+      el.dataset.lane = "floor";
+      y = window.innerHeight - h * 0.66;
+      x = x ? Math.min(max, Math.max(min, x)) : min;
       place();
     };
     const measure = () => {
       w = el.offsetWidth;
       h = el.offsetHeight;
       vw = document.documentElement.clientWidth;
-      header = pill?.getBoundingClientRect() ?? null;
       stop();
       lane();
       el.dataset.ready = "";
@@ -101,13 +90,8 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       el.dataset.wave = "";
       waveTimer = window.setTimeout(() => el.removeAttribute("data-wave"), 1600);
     };
-    const stroll = () => {
-      if (!gsapApi) return;
-      // Somewhere else on the lane, a good few steps away.
-      const span = max - min;
-      let to = rand(min, max);
-      if (Math.abs(to - x) < span * 0.2) to = x > min + span / 2 ? x - span * 0.3 : x + span * 0.3;
-      to = Math.min(max, Math.max(min, to));
+    const walkTo = (to: number, then?: () => void) => {
+      if (!gsapApi || Math.abs(to - x) < 2) return then?.();
       const pos = { x };
       el.dataset.walk = to > x ? "right" : "left";
       walk = gsapApi.to(pos, {
@@ -118,7 +102,18 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
           x = pos.x;
           place();
         },
-        onComplete: stop,
+        onComplete: () => {
+          stop();
+          then?.();
+        },
+      });
+    };
+    /** Out along the floor, a wave, a pause, and back home. */
+    const outing = () => {
+      const to = min + (max - min) * rand(0.5, 1);
+      walkTo(to, () => {
+        wave();
+        outTimer = window.setTimeout(() => walkTo(min), 2400);
       });
     };
     const think = () => {
@@ -126,7 +121,8 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       next = window.setTimeout(
         () => {
           if (!walk && !near && !document.hidden && !isScrolling() && !el.closest("[data-open]")) {
-            if (Math.random() < 0.72) stroll();
+            if (x > min + 4) walkTo(min);
+            else if (Math.random() < 0.72) outing();
             else wave();
           }
           think();
@@ -149,15 +145,8 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     };
 
     measure();
-    const later = window.setTimeout(measure, 900); // the header settles after the intro
+    const later = window.setTimeout(measure, 900); // fonts and the intro settle
     window.addEventListener("resize", measure);
-    // The pill narrows once the page scrolls: his lane follows it.
-    const follow = new MutationObserver(() => {
-      const before = el.dataset.lane;
-      lane();
-      if (el.dataset.lane !== before) stop();
-    });
-    if (pill) follow.observe(pill, { attributes: true, attributeFilter: ["style"] });
     // A blink now and then, not an animation that ticks every frame.
     let blink = 0;
     const blinkNext = () => {
@@ -172,13 +161,14 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       if (walk) stop();
     });
     let cancel = () => {};
+    let stopBreath = () => {};
     if (!still) {
       blinkNext();
       cancel = onMotion(({ gsap }) => {
         gsapApi = gsap;
         const head = el.querySelector<SVGGElement>(".toon-head")!;
         const pupils = el.querySelector<SVGGElement>(".toon-pupils")!;
-        gsap.set(head, { svgOrigin: "40 56" });
+        gsap.set(head, { svgOrigin: "50 60" });
         const tilt = gsap.quickTo(head, "rotation", { duration: 0.5, ease: "power3" });
         const ex = gsap.quickTo(pupils, "x", { duration: 0.3, ease: "power3" });
         const ey = gsap.quickTo(pupils, "y", { duration: 0.3, ease: "power3" });
@@ -187,6 +177,13 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
           ex(dx * 1.6);
           ey(dy * 1.1);
         };
+        // Idle breathing, on the shared loop: paused off-screen and in a hidden tab.
+        // A scale on his own layer (the button): composited, no repaint of the drawing.
+        const man = el.querySelector<HTMLElement>(".mm-man")!;
+        stopBreath = onFrame((now) => {
+          if (isScrolling()) return; // the page moving gets the whole frame
+          man.style.transform = `scaleY(${(1 + Math.sin(now / 780) * 0.012).toFixed(4)})`;
+        }, el);
         think();
       });
       window.addEventListener("pointermove", move, { passive: true });
@@ -194,6 +191,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
 
     return () => {
       cancel();
+      stopBreath();
       stop();
       offScroll();
       window.clearTimeout(blink);
@@ -201,7 +199,6 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
       window.clearTimeout(later);
       window.clearTimeout(waveTimer);
       window.removeEventListener("resize", measure);
-      follow.disconnect();
       window.removeEventListener("pointermove", move);
     };
   }, [ref, present]);
@@ -216,11 +213,13 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
     const speak = (text: string) => {
       window.clearTimeout(hide);
       setLine(text);
-      hide = window.setTimeout(() => setLine(""), window.matchMedia(DESKTOP).matches ? SAY_MS : SAY_MS_SMALL);
+      // Longer lines stay longer: the bubble types them out first.
+      const base = window.matchMedia(DESKTOP).matches ? SAY_MS : SAY_MS_SMALL;
+      hide = window.setTimeout(() => setLine(""), base + text.length * 45);
     };
     const off = onPageReady(() => {
       wait = window.setTimeout(() => {
-        speak(says.page);
+        speak(says.page[langRef.current]);
         const found = (says.sections ?? []).flatMap(([sel, text]) => {
           const node = document.querySelector(sel);
           return node ? [[node, text] as const] : [];
@@ -230,7 +229,7 @@ export function useWalker(ref: RefObject<HTMLDivElement | null>, pathname: strin
           (entries) => {
             for (const e of entries) {
               if (!e.isIntersecting) continue;
-              speak(found.find(([n]) => n === e.target)![1]);
+              speak(found.find(([n]) => n === e.target)![1][langRef.current]);
               io?.unobserve(e.target);
             }
           },

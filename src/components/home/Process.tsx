@@ -17,7 +17,7 @@ const CHECKS = ["Payments", "Shipping", "Arabic layout", "Speed"];
 const CODE = ["{% for product in featured %}", "cart.add(item, 1)", "dir=\"rtl\" lang=\"ar\""];
 
 /** The store the picture turns into: a real one. */
-const demo = getProject("mujaddid")!;
+const demo = getProject("lamabed")!;
 
 /** The brief, as a sketch: these strokes draw themselves. */
 function Wireframe() {

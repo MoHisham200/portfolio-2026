@@ -7,13 +7,21 @@ import { onFrame } from "@/lib/ticker";
 /** Same query as the CSS that gives the hero its height (styles/hero.css). */
 const HELD = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
 /** Depth the camera travels, px, and the share of the scroll it takes. */
-const TRAVEL = 3100;
+const TRAVEL = 3400;
 const FLIGHT = 0.74;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/** How visible a screenshot is at a depth: faint far away, gone once it passes the eye. */
-const seen = (z: number) => (z < 100 ? clamp(0.3 + ((z + 2500) / 2600) * 0.55, 0.3, 0.85) : 0.85 * clamp(1 - (z - 100) / 500, 0, 1));
+/**
+ * How visible a screenshot is at a depth: faint far away, gone once it passes the eye.
+ * Returned in steps, never a continuous value: opacity is only written when the step
+ * changes (and CSS eases between steps), not once per frame on every card.
+ */
+const STEPS = 6;
+const seen = (z: number) => {
+  const v = z < 100 ? clamp(0.3 + ((z + 2500) / 2600) * 0.55, 0.3, 0.85) : 0.85 * clamp(1 - (z - 100) / 500, 0, 1);
+  return Math.round(v * STEPS) / STEPS;
+};
 
 export function useHeroMotion(root: RefObject<HTMLElement | null>) {
   useMotion(
@@ -55,23 +63,27 @@ function enter({ gsap, SplitText }: Motion, el: HTMLElement) {
 }
 
 /**
- * Desktop: the hero's stage is sticky for 250vh (height from CSS) and the scroll
- * scrubs one timeline: the name parts, the portrait steps into a glass frame, the
- * camera flies through the screenshots, the last one fills the screen and then
- * settles exactly where Selected Work's first card will be.
+ * Desktop: the hero's stage is sticky for 180vh (height from CSS) and the scroll
+ * scrubs one timeline, transform and opacity only: the name halves slide apart, the
+ * portrait stays anchored at the bottom and sinks a little while it grows (the
+ * camera moving past him), the screenshots rush toward the camera, a lime line types
+ * in at 60%, the last screenshot fills the screen and then settles exactly where
+ * Selected Work's first card will be.
  */
 function held({ gsap }: Motion, el: HTMLElement) {
   const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s)!;
   const stage = q(".hero__stage");
   const me = q(".hero__me");
-  const frame = q(".hero__frame");
   const feature = el.querySelector<HTMLElement>(".hero__feature");
+  const typed = q(".hero__typed");
+  const typedText = q(".hero__typed-text");
   const tilt = q(".hero__tilt");
   const cards = [...el.querySelectorAll<HTMLElement>(".hero__card")].map((node) => ({
     node,
     x: Number(node.dataset.x),
     y: Number(node.dataset.y),
     z: Number(node.dataset.z),
+    step: -1,
   }));
   const rail = el.nextElementSibling as HTMLElement | null;
   const card = rail?.querySelector<HTMLElement>(".rail__browser") ?? null;
@@ -106,13 +118,17 @@ function held({ gsap }: Motion, el: HTMLElement) {
   };
   measure();
 
-  const frameAt = () => ({
-    x: frame.offsetLeft - me.offsetLeft,
-    y: frame.offsetTop - me.offsetTop,
-    scale: frame.offsetWidth / me.offsetWidth,
-  });
-  // Keep head and shoulders: the crop is 9/10 of the portrait's width, from the top.
-  const crop = () => `inset(0% 0% ${100 - (me.offsetWidth * 0.9 * 100) / me.offsetHeight}% 0%)`;
+  /* The lime line: written one letter at a time when the scroll passes 60%, and
+     taken back out if it returns. A proxy tween, so it can run backwards. */
+  const line = typedText.dataset.text ?? "";
+  const type = { n: 0 };
+  let shown = -1;
+  const write = () => {
+    const n = Math.round(type.n);
+    if (n !== shown) typedText.textContent = line.slice(0, (shown = n));
+  };
+  const typing = gsap.to(type, { n: line.length, duration: 1.1, ease: "none", paused: true, onUpdate: write });
+  let typedOn = false;
 
   const state = { progress: 0, show: isCovered() ? 0 : 1, px: 0, py: 0, tx: 0, ty: 0 };
 
@@ -129,32 +145,32 @@ function held({ gsap }: Motion, el: HTMLElement) {
       onUpdate: (self) => {
         state.progress = self.progress;
         if (card) card.style.opacity = self.progress < 0.999 ? "0" : "";
+        const on = self.progress >= 0.6;
+        if (on !== typedOn) {
+          typedOn = on;
+          typing.timeScale(on ? 1 : 2.5);
+          if (on) typing.play();
+          else typing.reverse();
+        }
       },
       onRefresh: (self) => {
         state.progress = self.progress;
+        // A reload or resize in the middle of the scroll: the line is simply there, or not.
+        typedOn = self.progress >= 0.6;
+        type.n = typedOn ? line.length : 0;
+        write();
         if (card) card.style.opacity = self.progress < 0.999 ? "0" : "";
         stage.toggleAttribute("data-live", self.isActive);
       },
     },
   });
 
-  tl.to(q("[data-word='first']"), { x: () => -window.innerWidth * 0.55, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, 0.03)
-    .to(q("[data-word='last']"), { x: () => window.innerWidth * 0.55, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, 0.03)
+  tl.to(q("[data-word='first']"), { x: () => -window.innerWidth * 0.55, y: -28, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 0.04)
+    .to(q("[data-word='last']"), { x: () => window.innerWidth * 0.55, y: -28, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 0.04)
     .to(el.querySelectorAll(".hero__copy"), { y: 32, autoAlpha: 0, duration: 0.14, ease: "power1.in" }, 0.02)
-    .fromTo(
-      me,
-      { x: 0, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)" },
-      {
-        x: () => frameAt().x,
-        y: () => frameAt().y,
-        scale: () => frameAt().scale,
-        clipPath: crop,
-        duration: 0.34,
-        ease: "power2.inOut",
-      },
-      0.12,
-    )
-    .fromTo(frame, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, 0.34);
+    // Anchored at the bottom centre; the camera moves past him: a slow sink and a small grow.
+    .to(me, { y: () => window.innerHeight * 0.1, scale: 1.06, duration: 0.74, ease: "none" }, 0)
+    .to(typed, { autoAlpha: 0, duration: 0.06, ease: "power1.in" }, 0.74);
 
   if (feature) {
     tl.fromTo(
@@ -166,7 +182,7 @@ function held({ gsap }: Motion, el: HTMLElement) {
       .fromTo(feature, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.32).to(feature, { x: () => land.x, y: () => land.y, scale: () => land.scale, duration: 0.19, ease: "power2.inOut", immediateRender: false }, 0.8);
   }
 
-  tl.to([me, frame], { autoAlpha: 0, duration: 0.08 }, 0.77)
+  tl.to(me, { autoAlpha: 0, duration: 0.08 }, 0.77)
     .to([q(".hero__ground"), q(".hero__field")], { autoAlpha: 0, duration: 0.14 }, 0.8)
     // Selected Work is exactly underneath now: the whole stage steps aside.
     .set(stage, { autoAlpha: 0 }, 1);
@@ -187,10 +203,13 @@ function held({ gsap }: Motion, el: HTMLElement) {
     cards.forEach((c, i) => {
       const z = c.z + flown + Math.sin(time * 0.35 + i * 1.7) * 45;
       const y = c.y + Math.sin(time * 0.28 + i * 2.3) * 0.7;
-      const o = seen(z) * state.show;
       c.node.style.transform = `translate(-50%, -50%) translate3d(${c.x}vw, ${y.toFixed(2)}svh, ${z.toFixed(1)}px)`;
-      c.node.style.opacity = o.toFixed(3);
-      c.node.style.visibility = o < 0.01 ? "hidden" : "";
+      const step = Math.round(seen(z) * state.show * STEPS);
+      if (step !== c.step) {
+        c.step = step;
+        c.node.style.opacity = String(step / STEPS);
+        c.node.style.visibility = step === 0 ? "hidden" : "";
+      }
     });
     state.px += (state.tx - state.px) * 0.06;
     state.py += (state.ty - state.py) * 0.06;
@@ -210,6 +229,8 @@ function held({ gsap }: Motion, el: HTMLElement) {
     off();
     stopPaint();
     window.removeEventListener("pointermove", onMove);
+    typing.kill();
+    typedText.textContent = "";
     el.removeAttribute("data-handoff");
     stage.removeAttribute("data-live");
     if (card) card.style.opacity = "";

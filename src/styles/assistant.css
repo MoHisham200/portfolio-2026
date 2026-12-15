@@ -11,9 +11,10 @@
   position: fixed;
   z-index: var(--z-assistant);
   left: 0;
-  bottom: env(safe-area-inset-bottom, 0px);
-  width: 2.75rem;
-  height: 4.2rem;
+  /* Docked bottom-left, clear of the phone's home bar. */
+  bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
+  width: 4.5rem;
+  height: 5.4rem;
   /* Only the man himself takes clicks. */
   pointer-events: none;
   visibility: hidden;
@@ -22,6 +23,9 @@
   visibility: visible;
 }
 .mm-man {
+  /* His own layer: breathing is a scale on it (useWalker.ts), never a repaint. */
+  will-change: transform;
+  transform-origin: 50% 100%;
   display: block;
   width: 100%;
   height: 100%;
@@ -81,7 +85,8 @@
   top: 0.5rem;
   right: calc(100% + 0.75rem);
   width: max-content;
-  max-width: min(15rem, 62vw);
+  min-width: 3rem;
+  max-width: min(16rem, calc(100vw - 6.5rem));
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-md);
   background: var(--surface-2);
@@ -97,22 +102,36 @@
     transform var(--dur-base) var(--ease-out);
 }
 .mm-walker[data-lane="floor"] .mm-say {
+  top: 0.25rem;
   right: auto;
-  left: calc(100% + 0.5rem);
+  left: calc(100% + 0.25rem);
   transform-origin: left center;
 }
-/* Beside the header pill there is no room to the side: the bubble hangs below. */
-.mm-walker[data-lane="gutter"] .mm-say {
-  top: calc(100% + 0.5rem);
-  right: 0;
-  transform-origin: top right;
+/* The bubble's tail points back at his head. */
+.mm-say::before {
+  content: "";
+  position: absolute;
+  top: 1.1rem;
+  inset-inline-start: -0.3rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  rotate: 45deg;
+  background: inherit;
+  box-shadow: -1px 1px 0 var(--line-strong);
+}
+.mm-say[dir="rtl"] {
+  text-align: right;
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+.mm-walker[data-lane="floor"] .mm-say[dir="rtl"]::before {
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+  left: -0.3rem;
 }
 .mm-say[data-on] {
   opacity: 1;
   transform: none;
-}
-.mm-say:empty {
-  opacity: 0;
 }
 .mm[data-open] .mm-say {
   display: none;
@@ -128,6 +147,17 @@
 .toon-floor {
   fill: var(--panel-dim);
 }
+/* Thick clean outline on every solid shape. */
+.toon-o {
+  stroke: var(--toon-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.toon-o-thin {
+  stroke: var(--toon-line);
+  stroke-width: 1.4;
+}
 .toon-skin {
   fill: var(--toon-skin);
 }
@@ -137,58 +167,99 @@
 .toon-hair {
   fill: var(--toon-hair);
 }
+.toon-hair .toon-hair-fill {
+  stroke: none;
+}
 .toon-beard {
   fill: var(--toon-hair);
-  opacity: 0.88;
 }
 .toon-curl {
   fill: none;
   stroke: var(--toon-curl);
-  stroke-width: 1.1;
+  stroke-width: 1.3;
   stroke-linecap: round;
+}
+.toon-ear,
+.toon-collar,
+.toon-nose {
+  fill: none;
+  stroke: var(--toon-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toon-nose {
+  stroke: var(--toon-shade-deep);
+  stroke-width: 1.8;
 }
 .toon-shirt {
   fill: var(--toon-shirt);
-  stroke: var(--toon-curl);
-  stroke-width: 1;
-  stroke-linejoin: round;
+}
+.toon-shirt-shade {
+  fill: var(--toon-shirt-shade);
+}
+.toon-collar {
+  stroke: var(--toon-shirt-shade);
+  stroke-width: 2;
 }
 .toon-jeans {
   fill: var(--toon-jeans);
+  stroke: var(--toon-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.toon-jeans-shade {
+  fill: var(--toon-jeans-shade);
 }
 .toon-shoe {
   fill: var(--accent);
+  stroke: var(--toon-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
 }
-.toon-mark,
+.toon-mark {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+}
 .toon-line,
 .toon-brows {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.toon-mark {
-  stroke: var(--accent);
-  stroke-width: 1.4;
-}
 .toon-line {
-  stroke: var(--toon-hair);
-  stroke-width: 1.3;
+  stroke: var(--toon-line);
+  stroke-width: 1.8;
 }
 .toon-brows {
   stroke: var(--toon-hair);
-  stroke-width: 2.2;
+  stroke-width: 3;
   transition: transform var(--dur-base) var(--ease-out);
 }
 .toon-white {
-  fill: var(--text);
+  fill: #fff;
 }
 .toon-ink {
-  fill: var(--toon-hair);
+  fill: var(--toon-line);
+}
+.toon-tongue {
+  fill: #e0726b;
 }
 .toon-mouth__a,
 .toon-mouth__o,
 .toon-mouth__m {
   opacity: 0;
+}
+/* The mouth follows the bubble's letters (useBubble.ts): one shape at a time. */
+.mm-walker[data-mouth] .toon-mouth__smile {
+  opacity: 0;
+}
+.mm-walker[data-mouth="a"] .toon-mouth__a,
+.mm-walker[data-mouth="o"] .toon-mouth__o,
+.mm-walker[data-mouth="m"] .toon-mouth__m {
+  opacity: 1;
 }
 .mm-man:hover .toon-brows,
 .mm-walker[data-wave] .toon-brows {
@@ -201,20 +272,20 @@
   transform-box: view-box;
 }
 .toon-leg--l {
-  transform-origin: 35px 88px;
+  transform-origin: 41px 92px;
 }
 .toon-leg--r {
-  transform-origin: 45px 88px;
+  transform-origin: 59px 92px;
 }
 .toon-arm--l {
-  transform-origin: 28px 66px;
+  transform-origin: 32px 68px;
 }
 .toon-arm--r {
-  transform-origin: 52px 66px;
+  transform-origin: 68px 68px;
   transition: transform var(--dur-base) var(--ease-out);
 }
 .toon-eyes {
-  transform-origin: 40px 36px;
+  transform-origin: 50px 37px;
   transition: transform 90ms var(--ease-out);
 }
 .mm-walker[data-blink] .toon-eyes {
@@ -232,16 +303,16 @@
   .mm-walker[data-walk] .toon-upper {
     animation: toon-bob 0.31s var(--ease-in-out) infinite alternate;
   }
-  .mm-walker[data-wave] .toon-arm--r {
+  .mm-walker[data-wave]:not([data-walk]) .toon-arm--r {
     animation: toon-wave 0.4s var(--ease-in-out) infinite alternate;
   }
-  .mm-walker[data-talk] .toon-mouth__smile {
+  .mm-walker[data-talk]:not([data-mouth]) .toon-mouth__smile {
     animation: toon-say-smile 0.54s steps(1) infinite;
   }
-  .mm-walker[data-talk] .toon-mouth__a {
+  .mm-walker[data-talk]:not([data-mouth]) .toon-mouth__a {
     animation: toon-say-a 0.54s steps(1) infinite;
   }
-  .mm-walker[data-talk] .toon-mouth__o {
+  .mm-walker[data-talk]:not([data-mouth]) .toon-mouth__o {
     animation: toon-say-o 0.54s steps(1) infinite;
   }
 }

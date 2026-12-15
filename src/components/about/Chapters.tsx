@@ -99,7 +99,7 @@ const chapters: Chapter[] = [
     visual: (
       <Fan
         items={[
-          { slug: "mujaddid", mark: "salla" },
+          { slug: "ladhaa", mark: "salla" },
           { slug: "lamabed", mark: "zid" },
           { slug: "rainbowtoy-store", mark: "shopify" },
         ]}

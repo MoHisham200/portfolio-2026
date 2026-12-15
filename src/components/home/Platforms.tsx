@@ -5,7 +5,7 @@ import type { BrandName } from "@/components/icons/BrandIcon";
 import PlatformSwitcher, { type SwitchEntry } from "./PlatformSwitcher";
 
 const rows: { id: DeliveryId; brand: BrandName; does: string; picks?: string[] }[] = [
-  { id: "salla", brand: "salla", does: "Store setup, Twig theme work and a catalogue that reads well on a phone.", picks: ["mujaddid", "ladhaa", "taaboodk-sa"] },
+  { id: "salla", brand: "salla", does: "Store setup, Twig theme work and a catalogue that reads well on a phone.", picks: ["ladhaa", "taaboodk-sa", "noviq-sa"] },
   { id: "zid", brand: "zid", does: "Store setup and theme customisation, mobile first.", picks: ["lamabed"] },
   { id: "shopify", brand: "shopify", does: "Liquid theme work, including Arabic right-to-left storefronts.", picks: ["rainbowtoy-store"] },
   { id: "wordpress", brand: "wordpress", does: "Company sites and WooCommerce or Elementor builds your team can edit.", picks: ["elovyn", "alansaf", "smoucars"] },

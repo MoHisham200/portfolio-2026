@@ -52,7 +52,7 @@ type Props = {
 export default function AssistantPanel({ id, open, talking, onClose, onTalking }: Props) {
   const uid = useId();
   const { navigate } = usePageTransition();
-  const [lang, setLangState] = useState<Lang>(() => (store.get(LANG) === "ar" ? "ar" : "en"));
+  const [lang, setLangState] = useState<Lang>(() => (store.get(LANG) === "en" ? "en" : "ar"));
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState<{ id: number; shown: number } | null>(null);
   const [node, setNode] = useState<NodeId>("start");
@@ -80,6 +80,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     langRef.current = l;
     setLangState(l);
     store.set(LANG, l);
+    window.dispatchEvent(new Event("mh:lang"));
   };
 
   /* ---------------------------------------------------------- typing out */

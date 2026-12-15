@@ -2,7 +2,7 @@ import { getProject, heroTheme, hostOf, platformLabel, projects } from "@/lib/wo
 import WorkRail, { type RailProject } from "./WorkRail";
 
 /** The eight strongest, mixed platforms. */
-const PICKS = ["mujaddid", "elovyn", "lamabed", "ladhaa", "alansaf", "rainbowtoy-store", "taaboodk-sa", "noviq-sa"];
+const PICKS = ["elovyn", "lamabed", "ladhaa", "alansaf", "rainbowtoy-store", "taaboodk-sa", "noviq-sa", "smoucars"];
 
 export default function SelectedWork() {
   const picked: RailProject[] = PICKS.flatMap((slug) => {

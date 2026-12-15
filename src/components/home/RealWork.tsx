@@ -64,7 +64,7 @@ function fromShowcase(slug: string): Slide {
 }
 
 const NEEDS: { id: string; label: string; note?: string; slides: Slide[] }[] = [
-  { id: "store", label: "Online store", slides: ["mujaddid", "elovyn", "lamabed", "rainbowtoy-store"].map(fromProject) },
+  { id: "store", label: "Online store", slides: ["elovyn", "lamabed", "rainbowtoy-store", "ladhaa"].map(fromProject) },
   { id: "company", label: "Company or service site", slides: ["alansaf", "devarcha-sa", "if-office-consult", "waqf-eco"].map(fromProject) },
   /* TODO(Mohamed): send a standalone landing page to show here. */
   {

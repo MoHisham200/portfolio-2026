@@ -33,7 +33,7 @@ function fromProject(id: string, label: string, what: string, slug: string): Exa
 const folio = showcase[0];
 
 const examples = [
-  fromProject("store", "Online store", "Catalogue, product pages and a checkout that works on a phone.", "mujaddid"),
+  fromProject("store", "Online store", "Catalogue, product pages and a checkout that works on a phone.", "elovyn"),
   fromProject("landing", "Landing page", "One page with one job: here, helping a visitor find the right routine.", "elovyn"),
   fromProject("company", "Company site", "Services, trust and a way to get in touch, edited by the team itself.", "alansaf"),
   folio

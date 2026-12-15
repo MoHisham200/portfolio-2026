@@ -31,7 +31,7 @@ const services: {
     body: "Setup, theme work, product structure and a checkout that keeps buyers moving. Arabic and English storefronts.",
     includes: "Theme setup, catalogue, payment and shipping wiring, handover",
     marks: ["Salla", "Zid", "Shopify", "EasyOrder", "Rekaz"],
-    shots: projectShots("mujaddid", "lamabed"),
+    shots: projectShots("elovyn", "lamabed"),
     link: { href: "/work#salla", label: "See the stores" },
   },
   {

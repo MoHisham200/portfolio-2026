@@ -11,15 +11,17 @@ export const services = servicesFile as unknown as ServiceEntry[];
 
 /**
  * Display order for "All": strongest visuals first, platforms interleaved so the
- * first screens show the range. Anything not listed follows, by platform.
+ * first screens show the range. Anything not listed follows, by platform. The
+ * Shemagh Al Mujaddid store is last: its screenshots show a shemagh, so it is never
+ * a first or example spot.
  */
 const ORDER = [
-  "mujaddid", "elovyn", "ladhaa", "lamabed", "alansaf", "taaboodk-sa", "noviq-sa", "smoucars",
-  "missgranola", "closets-sa", "vida-football", "dbdrih", "romancflower", "rainbowtoy-store",
+  "elovyn", "lamabed", "ladhaa", "alansaf", "taaboodk-sa", "noviq-sa", "rainbowtoy-store", "smoucars",
+  "missgranola", "closets-sa", "vida-football", "dbdrih", "romancflower",
   "velinaboutiquesa", "waqf-eco", "coffeeoriginsa", "aqua-leaf", "mam-taqeem", "de-online",
   "talapearll", "diaf-ksa", "rahiqomnyat", "ares-comfort", "joud-sa", "fanualrufuf",
   "leverage-stores", "if-office-consult", "raneemboutique", "kidsland-school", "rayonboutique",
-  "tajhizat-souq", "ramonena-shop", "devarcha-sa", "dar-view", "jandulboutique", "tasaruealafiq",
+  "tajhizat-souq", "ramonena-shop", "devarcha-sa", "dar-view", "jandulboutique", "tasaruealafiq", "mujaddid",
 ];
 
 const rank = (slug: string) => {

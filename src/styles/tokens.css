@@ -76,12 +76,17 @@
 
   /* ---------- Z-index ---------- */
   /* Mini Mohamed's drawing: greys of the identity, so he needs no colour of his own. */
-  --toon-skin: #d9ddd4;
-  --toon-shade: #b4b9ae;
-  --toon-hair: #1d201c;
-  --toon-curl: #6f766c;
-  --toon-shirt: #101210;
-  --toon-jeans: #5b6158;
+  /* Mini Mohamed: warm brown skin, dark curls, black tee, jeans. Two or three flat shades each. */
+  --toon-skin: #c98d5f;
+  --toon-shade: #a86f45;
+  --toon-shade-deep: #8a5532;
+  --toon-line: #0a0807;
+  --toon-hair: #1a1411;
+  --toon-curl: #4a3b32;
+  --toon-shirt: #2a2c2e;
+  --toon-shirt-shade: #1b1c1e;
+  --toon-jeans: #3d5f8c;
+  --toon-jeans-shade: #2f4b72;
 
   --z-bg: -1;
   --z-base: 1;
