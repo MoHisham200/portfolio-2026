@@ -32,8 +32,8 @@ export default function PortfolioShowcase() {
                   accent={tint.accent}
                   second={tint.second}
                   sizes="(min-width: 768px) 38vw, 82vw"
-                  desktop={{ src: s.thumbs.desktop, alt: `${s.name}'s portfolio on a laptop` }}
-                  mobile={{ src: s.thumbs.mobile, alt: `${s.name}'s portfolio on a phone` }}
+                  desktop={{ src: s.thumbs.desktop, alt: `${s.name}'s portfolio on a laptop`, full: s.thumbs.desktopFull }}
+                  mobile={{ src: s.thumbs.mobile, alt: `${s.name}'s portfolio on a phone`, full: s.images.mobileFull }}
                 />
                 <h3 className="mt-5 font-display text-2xl leading-tight font-bold tracking-[-0.01em]">{s.name}</h3>
                 <p className="mt-1 text-sm text-muted">{s.profession}</p>

@@ -70,9 +70,9 @@ const roles: Role[] = [
 
 /**
  * Roles as cards: a wordmark, the role(s) and dates, the first thing I did there.
- * Hover or focus draws the rest over the card (its size never changes, so nothing
- * below moves), with a lime light running round the edge; on touch everything
- * shows in place.
+ * Hover or focus lifts the rest into the room reserved below the summary (the card
+ * keeps its height and its header), with a lime light running round the edge; on
+ * touch everything shows in place.
  */
 export default function Experience() {
   return (
@@ -101,9 +101,6 @@ export default function Experience() {
               </ul>
               <p className="role__lead">{r.did[0]}</p>
               <div className="role__more">
-                <p className="role__again" aria-hidden="true">
-                  {r.where}
-                </p>
                 <ul className="role__did">
                   {r.did.slice(1).map((d) => (
                     <li key={d}>{d}</li>

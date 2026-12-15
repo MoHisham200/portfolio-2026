@@ -106,7 +106,7 @@ export default function ProjectCard({ card, priority = false, feature = false }:
         <div className="mt-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h3 className="font-display text-xl leading-tight font-bold tracking-[-0.01em]">
-              <ProjectName name={card.name} nameAr={card.nameAr} arClassName="font-semibold" />
+              <ProjectName name={card.name} nameAr={card.nameAr} arClassName="font-semibold" stacked />
             </h3>
             <p className="mt-1 text-sm text-muted">
               {card.industry}
@@ -118,7 +118,10 @@ export default function ProjectCard({ card, priority = false, feature = false }:
               </abbr>
             </p>
           </div>
-          <PlatformMark name={card.platformLabel} label={card.platformLabel} className="mt-1 size-5" />
+          <span className="work-card__chip">
+            <PlatformMark name={card.platformLabel} className="size-5" />
+            <span className="md:sr-only">{card.platformLabel}</span>
+          </span>
         </div>
       </TransitionLink>
     </article>

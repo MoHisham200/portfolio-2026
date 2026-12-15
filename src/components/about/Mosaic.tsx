@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { totals } from "@/lib/stats";
-import { onMotion, prefersReducedMotion, FINE_POINTER_QUERY } from "@/lib/motion";
+import { onMotion, prefersReducedMotion, refreshAll, FINE_POINTER_QUERY } from "@/lib/motion";
 import { onFrame } from "@/lib/ticker";
 import atlas from "@/generated/mosaic.json";
 
@@ -164,11 +164,12 @@ export default function Mosaic() {
       }
       ctx.globalAlpha = 1;
     };
+    // Only while the section is on screen; `dirty` waits for the next visible frame.
     const stopFrame = onFrame(() => {
       if (!dirty) return;
       dirty = false;
       draw();
-    });
+    }, section);
 
     Promise.all([img.decode().catch(() => undefined), document.fonts.ready.catch(() => undefined)]).then(() => {
       if (!alive) return;
@@ -176,12 +177,23 @@ export default function Mosaic() {
       section.dataset.ready = "";
       // Without the motion runtime (reduced motion) there is no loop to wait for.
       if (still) draw();
+      // The section's own height is final now: measure every scroll position again.
+      else refreshAll();
     });
 
+    // Resizes are debounced and only act on a real change of size.
+    let resizeTimer = 0;
+    let lastW = 0;
+    let lastH = 0;
     const ro = new ResizeObserver(() => {
-      if (!section.dataset.ready) return;
-      layout();
-      if (still) draw();
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!section.dataset.ready || (canvas.clientWidth === lastW && canvas.clientHeight === lastH)) return;
+        lastW = canvas.clientWidth;
+        lastH = canvas.clientHeight;
+        layout();
+        if (still) draw();
+      }, 120);
     });
     ro.observe(canvas);
 
@@ -189,14 +201,29 @@ export default function Mosaic() {
     const cancel = still
       ? () => {}
       : onMotion(({ gsap }) => {
+          // The picture is a function of the scroll position: wherever the page lands
+          // (back button, anchor, reload), the figure is at that point at once, and
+          // only moving afterwards is eased.
+          const hold: { tween?: ReturnType<typeof gsap.to> } = {};
           const tween = gsap.to(state, {
             p: 1,
             ease: "none",
             onUpdate: () => {
               dirty = true;
             },
-            scrollTrigger: { trigger: section, start: "top 55%", end: "bottom bottom", scrub: 0.9 },
+            scrollTrigger: {
+              trigger: section,
+              start: "top 55%",
+              end: "bottom bottom",
+              scrub: 0.8,
+              onRefresh: (self) => {
+                hold.tween?.progress(self.progress);
+                dirty = true;
+              },
+            },
           });
+          hold.tween = tween;
+          tween.progress(tween.scrollTrigger?.progress ?? 0);
           dirty = true;
           kill = () => {
             tween.scrollTrigger?.kill();
@@ -223,6 +250,7 @@ export default function Mosaic() {
       alive = false;
       stopFrame();
       ro.disconnect();
+      window.clearTimeout(resizeTimer);
       cancel();
       kill();
       canvas.removeEventListener("pointermove", move);

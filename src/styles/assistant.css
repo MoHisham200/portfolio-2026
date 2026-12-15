@@ -15,12 +15,20 @@
   bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
   width: 4.5rem;
   height: 5.4rem;
+  /* A little smaller on a phone, so less of the page sits behind him. */
+  scale: 1;
   /* Only the man himself takes clicks. */
   pointer-events: none;
   visibility: hidden;
 }
 .mm-walker[data-ready] {
   visibility: visible;
+}
+@media (max-width: 639px) {
+  .mm-walker {
+    width: 3.6rem;
+    height: 4.3rem;
+  }
 }
 .mm-man {
   /* His own layer: breathing is a scale on it (useWalker.ts), never a repaint. */

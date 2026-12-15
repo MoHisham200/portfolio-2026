@@ -43,10 +43,11 @@ export default function WorkRail({ items }: { items: RailItem[] }) {
         ? `translate3d(0, ${link.offsetTop}px, 0) scaleY(${link.offsetHeight})`
         : `translate3d(${link.offsetLeft}px, 0, 0) scaleX(${link.offsetWidth})`;
       if (!wide) {
+        // The active chip goes to the middle of the strip (the strip only, never the page).
         const strip = ol.parentElement!;
-        const left = link.offsetLeft - strip.scrollLeft;
-        if (left < 16 || left + link.offsetWidth > strip.clientWidth - 16) {
-          strip.scrollTo({ left: link.offsetLeft - 16, behavior: "smooth" });
+        const to = link.offsetLeft - (strip.clientWidth - link.offsetWidth) / 2;
+        if (Math.abs(to - strip.scrollLeft) > 4) {
+          strip.scrollTo({ left: to, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         }
       }
     };

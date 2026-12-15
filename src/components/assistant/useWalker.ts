@@ -159,6 +159,9 @@ export function useWalker(
     // He stands while the page moves: scrolling gets the whole frame.
     const offScroll = onScroll(() => {
       if (walk) stop();
+      // On a phone the bubble sits over the page: scrolling takes it away, so it
+      // never covers a card title the visitor is reading.
+      if (!window.matchMedia(DESKTOP).matches) setLine("");
     });
     let cancel = () => {};
     let stopBreath = () => {};

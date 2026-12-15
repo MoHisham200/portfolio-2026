@@ -29,7 +29,7 @@ export default function CustomCode() {
         {entry.summary}
       </ChapterHead>
 
-        <div className="grid gap-10 xl:grid-cols-12 xl:gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-12 xl:gap-6">
           <figure className="xl:col-span-7">
             <DeviceStage
               accent="#b9f26b"

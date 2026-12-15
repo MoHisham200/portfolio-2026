@@ -583,9 +583,6 @@
   flex-direction: column;
   gap: 1rem;
 }
-.role__again {
-  display: none;
-}
 .role__did {
   display: flex;
   flex-direction: column;
@@ -611,66 +608,96 @@
   align-items: center;
   gap: 0.5rem;
 }
-/* Pointer devices: the rest is drawn over the card, which keeps its size. */
+/*
+ * Pointer devices: the card keeps its height and its header (mark, dates, name, roles,
+ * the first line). The other lines wait in the room reserved for them below the
+ * summary and rise into place: 600ms in, 400ms out, power3.out, 60ms apart. Only
+ * opacity and transform change.
+ */
 @media (hover: hover) and (pointer: fine) {
   .role {
+    --ease-p3: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out */
     min-height: 25rem;
   }
   .role__more {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    justify-content: flex-end;
-    padding: 1.5rem;
-    border-radius: inherit;
-    background: var(--surface-2);
-    clip-path: inset(100% 0 0 0 round var(--radius-xl));
-    transition: clip-path 380ms var(--ease-out);
+    margin-top: auto;
   }
-  .role__again {
-    display: block;
-    margin-bottom: auto;
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 700;
-    line-height: 1.05;
+  .role__did,
+  .role__platforms {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 400ms var(--ease-p3),
+      transform 400ms var(--ease-p3);
   }
-  .role__did {
-    border-top: 0;
-    padding-top: 0;
+  .role__did > li {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 400ms var(--ease-p3),
+      transform 400ms var(--ease-p3);
   }
   .role::after,
   .role__beam {
-    transition: opacity 380ms var(--ease-out);
+    transition: opacity 400ms var(--ease-p3);
   }
   .role:hover::after,
   .role:focus-within::after,
   .role:hover .role__beam,
   .role:focus-within .role__beam {
     opacity: 1;
-    transition-duration: 520ms;
+    transition-duration: 600ms;
   }
-  .role:hover .role__more,
-  .role:focus-within .role__more {
-    clip-path: inset(0 0 0 0 round var(--radius-xl));
-    transition-duration: 520ms;
+  /* The list itself is a fixed frame; its items and the platforms rise in turn. */
+  .role:hover .role__did,
+  .role:focus-within .role__did,
+  .role:hover .role__platforms,
+  .role:focus-within .role__platforms {
+    opacity: 1;
+    transform: none;
+    transition-duration: 600ms;
+  }
+  .role:hover .role__did > li,
+  .role:focus-within .role__did > li {
+    opacity: 1;
+    transform: none;
+    transition-duration: 600ms;
+  }
+  .role:hover .role__did > li:nth-child(1),
+  .role:focus-within .role__did > li:nth-child(1) {
+    transition-delay: 60ms;
+  }
+  .role:hover .role__did > li:nth-child(2),
+  .role:focus-within .role__did > li:nth-child(2) {
+    transition-delay: 120ms;
+  }
+  .role:hover .role__platforms,
+  .role:focus-within .role__platforms {
+    transition-delay: 180ms;
   }
   .role:hover .brand-icon,
   .role:focus-within .brand-icon {
     color: var(--brand-color);
   }
 }
+/* The beam turns on its own layer (a transform), paused until the card is lit, so
+   moving quickly between cards never restarts or flickers it. One turn is 4s. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .role__beam i {
+    animation: beam 4s linear infinite paused;
+  }
   .role:hover .role__beam i,
   .role:focus-within .role__beam i {
-    animation: beam 3.4s linear infinite;
+    animation-play-state: running;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .role__more,
+  .role__did,
+  .role__platforms,
+  .role__did > li,
   .role::after,
   .role__beam {
-    transition: none;
+    transition: none !important;
   }
 }
 @keyframes beam {

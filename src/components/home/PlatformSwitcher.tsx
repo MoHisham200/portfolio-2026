@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import Img from "@/components/media/Img";
 import Button from "@/components/ui/Button";
 import CycleToggle from "@/components/ui/CycleToggle";
@@ -18,13 +18,13 @@ export type SwitchEntry = {
   projects: { slug: string; name: string; url: string; host: string; shot: string }[];
 };
 
-const INTERVAL = 6; // seconds per platform while idle
+const INTERVAL = 3.5; // seconds per platform while idle
 
 /**
  * Platform switcher: every platform is a large tile (a tab); the panel beside it
  * turns into a small showcase of real stores built on that platform, each with its
  * case study and its live site. Idle, it moves to the next platform every few
- * seconds (a bar fills on the active tile); pointing at or focusing anything in it
+ * 3.5 seconds (a bar fills on the active tile); pointing at or focusing anything in it
  * holds it, and a switch stops it. Platforms without public projects say so.
  */
 export default function PlatformSwitcher({ entries, titleId }: { entries: SwitchEntry[]; titleId: string }) {
@@ -34,6 +34,17 @@ export default function PlatformSwitcher({ entries, titleId }: { entries: Switch
   const near = useNear(panel, 400);
   const cycle = useCycle(root, entries.length);
   const current = entries[cycle.index];
+  const strip = useRef<HTMLDivElement>(null);
+
+  // On a phone the tiles are a horizontal strip: it carries the active one to the middle.
+  // The strip alone moves (never the page), so this never fights the visitor's scroll.
+  useEffect(() => {
+    const box = strip.current;
+    const tab = tabs.current[cycle.index];
+    if (!box || !tab || box.scrollWidth <= box.clientWidth + 1) return;
+    const left = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2;
+    box.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [cycle.index]);
 
   const onKey = (e: KeyboardEvent) => {
     const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -57,7 +68,7 @@ export default function PlatformSwitcher({ entries, titleId }: { entries: Switch
       </div>
 
       <div className="pswitch__body">
-        <div role="tablist" aria-label="Platforms" aria-orientation="vertical" className="pswitch__tiles" onKeyDown={onKey}>
+        <div ref={strip} role="tablist" aria-label="Platforms" aria-orientation="vertical" className="pswitch__tiles" onKeyDown={onKey}>
           {entries.map((e, i) => {
             const on = i === cycle.index;
             return (
