@@ -11,9 +11,8 @@
   pointer-events: none;
   opacity: 0.4;
   transition: opacity var(--dur-page) var(--ease-in-out);
-  /* Soft top and bottom edges, so neighbouring scenes melt into each other. */
-  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  /* The soft top and bottom edges are drawn into the canvas itself (SceneEngine), not
+     a CSS mask: a mask on a layer that redraws 30 times a second is re-applied each time. */
   animation: scene-in var(--dur-page) var(--ease-out) backwards;
 }
 .scene[data-active="true"] {
@@ -30,9 +29,4 @@
   display: block;
   width: 100%;
   height: min(100%, 100svh);
-}
-/* The first screen of a page: fade only at the bottom. */
-[data-scene="field"] > .scene {
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-  mask-image: linear-gradient(#000 80%, transparent);
 }

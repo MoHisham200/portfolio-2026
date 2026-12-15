@@ -132,6 +132,23 @@ export default function SceneEngine() {
         pointer: reacts && x >= 0 && x <= w && y >= 0 && y <= h ? { x, y } : null,
         state: layer.state,
       });
+      // Soft edges, so neighbouring scenes melt into each other: erased in the canvas
+      // (a gradient fill) instead of a CSS mask. The first screen of a page ("field")
+      // fades only at the bottom.
+      const edge = ctx.createLinearGradient(0, 0, 0, h);
+      if (layer.scene === "field") {
+        edge.addColorStop(0.8, "rgba(0,0,0,0)");
+        edge.addColorStop(1, "rgba(0,0,0,1)");
+      } else {
+        edge.addColorStop(0, "rgba(0,0,0,1)");
+        edge.addColorStop(0.12, "rgba(0,0,0,0)");
+        edge.addColorStop(0.88, "rgba(0,0,0,0)");
+        edge.addColorStop(1, "rgba(0,0,0,1)");
+      }
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
     };
 
     const pick = () => {
