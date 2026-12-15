@@ -24,6 +24,7 @@ The Next.js build was ported to this stack on the `vite-migration` branch (last 
   - **Reporting:** Every report to Mohamed ends with a "Skills used" list (skill -> what it changed). A step with no skill used must say why.
   - **Never paste** a 21st / React Bits / Aceternity / Magic UI component as-is: restyle it fully to our tokens.
   - Astryx is reference only (global CLI): never install its packages here.
+- **Never change the look or behaviour of any element Mohamed did not name in the current request.** Performance work may change HOW something is drawn, never what it looks like. If a performance fix needs a visible change, ask Mohamed first and show before/after screenshots.
 - **Stack (decided by Mohamed):** React 19 + Vite + React Router v7 (framework mode, pre-rendered pages) + TypeScript + Tailwind 4 + GSAP + ScrollTrigger + Lenis. Serverless endpoints live in `/api` as Vercel Functions.
 - **React Bits Pro is NOT available:** rebuild premium effects from scratch. React Bits free components are copied (TS + Tailwind) into `src/components/reactbits` only when needed.
 - **Hosting:** GitHub now, Vercel later.
