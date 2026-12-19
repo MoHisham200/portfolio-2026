@@ -75,8 +75,8 @@ export const platformGroups = deliveryPlatforms.map((d) => ({
 
 export type PlatformGroup = (typeof platformGroups)[number];
 
-/** Work's chapters in page order: the platforms with projects, then the two sections without. */
-export const CHAPTER_ORDER: readonly DeliveryId[] = ["salla", "zid", "shopify", "wordpress"];
+/** Work's chapters in page order: a platform has one as soon as it has a project here. */
+export const CHAPTER_ORDER: readonly DeliveryId[] = ["salla", "zid", "shopify", "wordpress", "easyorder", "rekaz"];
 export const chapterGroups = CHAPTER_ORDER.map((id) => platformGroups.find((g) => g.id === id)!).filter((g) => g.shown > 0);
 
 /**
@@ -99,6 +99,8 @@ const BUILT: Record<string, string> = {
   "Salla store setup": "Salla store set up, from the theme to a storefront ready to take orders",
   "Zid store setup": "Zid store set up, from the theme to a storefront ready to take orders",
   "Shopify store setup": "Shopify store set up, from the theme to a storefront ready to take orders",
+  "EasyOrder store setup": "EasyOrder store set up, from the pages to a storefront ready to take orders",
+  "Rekaz site setup": "Rekaz site set up, from the pages to a storefront ready for bookings and orders",
   "Theme customisation": "Theme customised to the brand: colours, home page sections and product pages",
   "Mobile-first storefront": "Storefront laid out for the phone first, then widened for desktop",
   "Responsive storefront": "Storefront that adapts from phone to desktop",

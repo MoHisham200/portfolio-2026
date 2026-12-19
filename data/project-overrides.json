@@ -248,5 +248,47 @@
     "industry": "Real estate valuation",
     "categories": ["Services", "Our work", "Portfolio valuation"],
     "description": "An accredited real estate valuation firm. Built its WordPress site, with a request-a-valuation flow."
+  },
+  "artrea": {
+    "name": "Artrea",
+    "nameAr": "أرتريا",
+    "platform": "easyorder",
+    "industry": "Wall art & home decor",
+    "categories": ["Wall art", "Modern mirrors", "Quranic verse panels"],
+    "description": "A home decor brand selling handmade wall art and mirrors. Set up and styled its EasyOrder storefront for browsing and ordering from a phone."
+  },
+  "thenativewalkers": {
+    "name": "The Native Walkers",
+    "industry": "Streetwear & casual wear",
+    "categories": ["Tops", "Pants", "Sets", "Winter collection", "Accessories"],
+    "description": "A streetwear and casual clothing brand. Set up and customised its Shopify storefront around its collections."
+  },
+  "mygranova": {
+    "name": "Granova",
+    "nameAr": "جرانوفا",
+    "industry": "Food & snacks",
+    "categories": ["Granola jars", "Snack sizes"],
+    "description": "A granola and healthy snack brand. Set up and customised its Zid storefront, with a warm mobile-first layout."
+  },
+  "thalathsa": {
+    "name": "Thalath",
+    "nameAr": "ثلاث",
+    "industry": "Abayas & modest fashion",
+    "categories": ["Abayas", "Dresses", "Winter abayas"],
+    "description": "A women's abaya label. Set up and customised its Zid storefront, with a calm layout that keeps the pieces up front."
+  },
+  "motikastore": {
+    "name": "Motika",
+    "nameAr": "موتيكا",
+    "industry": "Oud & incense",
+    "categories": ["Oud", "Oils and musk", "Incense burners", "Gift sets"],
+    "description": "An oud and incense house. Set up and customised its Zid storefront, organised by product type."
+  },
+  "wakhats": {
+    "name": "Wakhat",
+    "nameAr": "وخت",
+    "industry": "Perfumes",
+    "categories": ["Perfumes", "Home fragrance", "Oud"],
+    "description": "A perfume and home fragrance brand. Set up and customised its Salla storefront around its own visual identity."
   }
 }

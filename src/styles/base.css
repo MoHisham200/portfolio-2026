@@ -125,54 +125,79 @@ html.lenis body {
 html[data-intro="skip"] .intro-loader {
   display: none;
 }
-.intro-slats {
+.intro-loader .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--bg);
+  will-change: transform;
+}
+.intro-loader .bar.t {
+  top: 0;
+}
+.intro-loader .bar.b {
+  bottom: 0;
+}
+/* The seam: a lime hairline on each inner edge, grown from the centre. */
+.intro-loader .bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(var(--seam, 0));
+}
+.intro-loader .bar.t::after {
+  bottom: 0;
+}
+.intro-loader .bar.b::after {
+  top: 0;
+}
+.intro-loader .stage {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  place-items: center;
 }
-.intro-slat {
-  background: var(--bg);
-  box-shadow: inset -1px 0 0 var(--line);
+.intro-loader .mark {
+  width: min(46vw, 300px);
+  height: auto;
+  overflow: visible;
 }
-.intro-frame {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2.5rem;
-  height: 100%;
-  padding-inline: var(--gutter);
+.intro-loader .mark :is(.br, .sl) {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 92;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
-.intro-boot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  width: min(100%, 26rem);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1.6;
-  color: var(--text-muted);
+.intro-loader .mark .lt {
+  fill: var(--text);
 }
-.intro-line:last-child {
-  color: var(--accent);
-}
-.intro-count {
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-.intro-skip {
+.intro-loader .rule {
   position: absolute;
-  bottom: max(1.5rem, env(safe-area-inset-bottom));
-  font-size: var(--step--1);
-  color: var(--text-subtle);
+  left: 50%;
+  top: calc(50% + min(7vw, 46px));
+  width: min(40vw, 240px);
+  height: 1px;
+  translate: -50% 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
 }
-html[data-intro="play"] .intro-line {
-  clip-path: inset(0 100% 0 0);
+.intro-loader .rule i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
-html[data-intro="short"] :is(.intro-count, .intro-skip) {
+/* The parts arrive with the motion runtime: start them blank. */
+html[data-intro="play"] .intro-loader .mark path {
+  opacity: 0;
+}
+html[data-intro="short"] .intro-loader .rule {
   visibility: hidden;
 }
 html[data-intro="short"] .intro-loader {
@@ -183,10 +208,6 @@ html[data-intro="short"] .intro-loader {
     visibility: hidden;
     opacity: 0;
   }
-}
-/* The logo draws itself in as soon as the motion runtime arrives: start it blank. */
-html[data-intro="play"] .intro-loader :is(.mh-l, .mh-bl, .mh-br, .mh-sl) {
-  opacity: 0;
 }
 @keyframes intro-failsafe {
   to {

@@ -478,11 +478,10 @@ const nodeTable = {
         "It suits campaign-driven selling: a few products pushed through ads, with ordering kept short.",
         "يناسب البيع اللي يعتمد على الحملات: منتجات قليلة تنباع من الإعلانات، والطلب سريع.",
       ),
-      t("EasyOrder projects are shown on request.", "مشاريع إيزي أوردر تنعرض عند الطلب."),
     ],
     {
-      href: "/work#on-request",
-      label: t("About on-request work", "عن الأعمال عند الطلب"),
+      href: "/work/artrea",
+      label: t("See an EasyOrder store", "شوف متجر على إيزي أوردر"),
     },
     brief("New store", "EasyOrder"),
     "easyorder",
@@ -687,9 +686,9 @@ const nodeTable = {
     "Company sites and WooCommerce stores: custom page design, a structure the team can edit, and right-to-left Arabic.",
     "مواقع شركات ومتاجر WooCommerce: تصميم صفحات خاص، هيكل فريقك يعدّله بنفسه، وعربي من اليمين لليسار.",
   ]),
-  easyorder: platform("EasyOrder", "إيزي أوردر", "easyorder", "/work#on-request", "EasyOrder", [
-    "Stores on EasyOrder, set up and styled to the brand. Examples are shown on request.",
-    "متاجر على إيزي أوردر، تنجهز وتتصمم على هوية البراند. الأمثلة تنعرض عند الطلب.",
+  easyorder: platform("EasyOrder", "إيزي أوردر", "easyorder", "/work#easyorder", "EasyOrder", [
+    "Stores on EasyOrder, set up and styled to the brand.",
+    "متاجر على إيزي أوردر، تنجهز وتتصمم على هوية البراند.",
   ]),
   rekaz: platform("Rekaz", "ركاز", "rekaz", "/work#on-request", "Rekaz", [
     "Sites on Rekaz, set up and styled to the brand. Examples are shown on request.",

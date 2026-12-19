@@ -1,3 +1,4 @@
+import { deliveryPlatform } from "@/lib/platforms";
 import { useEffect, useSyncExternalStore } from "react";
 import BrandIcon from "@/components/icons/BrandIcon";
 import { Search } from "@/components/icons/ui";
@@ -29,7 +30,7 @@ const readUrl = () => window.location.search;
 const serverUrl = () => "";
 
 /** Older links named a platform as ?platform=: they now land on its chapter. */
-const LEGACY: Record<string, string> = { woocommerce: "wordpress", custom: "custom-code", easyorder: "on-request", rekaz: "on-request" };
+const LEGACY: Record<string, string> = { woocommerce: "wordpress", custom: "custom-code" };
 
 type Props = { cards: CardData[]; groups: PlatformGroup[] };
 
@@ -42,6 +43,9 @@ type Props = { cards: CardData[]; groups: PlatformGroup[] };
 export default function WorkIndex({ cards, groups }: Props) {
   const search = useSyncExternalStore(subscribe, readUrl, serverUrl);
   const params = new URLSearchParams(search);
+  // The platforms with no project to show yet: they share one "on request" note.
+  const waiting = (["easyorder", "rekaz"] as const).filter((id) => !groups.some((g) => g.id === id));
+  const waitingNames = waiting.map((id) => deliveryPlatform(id).short).join(" and ");
   const view: View = ["list", "index"].includes(params.get("view") ?? "") ? "list" : "gallery";
 
   // ?platform=salla (old links, the footer before this page had chapters): go to the chapter.
@@ -50,7 +54,7 @@ export default function WorkIndex({ cards, groups }: Props) {
     if (!named) return;
     const url = new URL(window.location.href);
     url.searchParams.delete("platform");
-    url.hash = LEGACY[named] ?? named;
+    url.hash = LEGACY[named] ?? ((waiting as readonly string[]).includes(named) ? "on-request" : named);
     window.history.replaceState(window.history.state, "", url);
     requestAnimationFrame(() => jumpTo(url.hash));
   }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,16 +72,21 @@ export default function WorkIndex({ cards, groups }: Props) {
     ...groups.map((g) => ({ id: g.id, label: g.label, mark: <PlatformMark name={g.label} className="size-5" /> })),
     { id: "portfolios", label: "Portfolio sites", mark: <BrandIcon name="html5" className="size-5" /> },
     { id: "custom-code", label: "Custom code", mark: <BrandIcon name="claudecode" className="size-5" /> },
-    {
-      id: "on-request",
-      label: "On request",
-      mark: (
-        <span className="work-rail__pair">
-          <BrandIcon name="easyorder" className="size-4" />
-          <BrandIcon name="rekaz" className="size-4" />
-        </span>
-      ),
-    },
+    ...(waiting.length
+      ? [
+          {
+            id: "on-request",
+            label: "On request",
+            mark: (
+              <span className="work-rail__pair">
+                {waiting.map((id) => (
+                  <BrandIcon key={id} name={id} className="size-4" />
+                ))}
+              </span>
+            ),
+          },
+        ]
+      : []),
   ];
 
   let rendered = 0;
@@ -142,26 +151,29 @@ export default function WorkIndex({ cards, groups }: Props) {
             <PortfolioShowcase />
             <CustomCode />
 
-            <section id="on-request" aria-labelledby="on-request-title" className="work-chapter work-chapter--quiet">
-              <ChapterHead
-                id="on-request"
-                mark={
-                  <span className="work-rail__pair">
-                    <BrandIcon name="easyorder" className="size-5" />
-                    <BrandIcon name="rekaz" className="size-5" />
-                  </span>
-                }
-                title="EasyOrder and Rekaz"
-              >
-                I build on both, for campaign stores and booking sites. None are in the public selection yet: ask and
-                I&rsquo;ll send the examples closest to what you need.
-              </ChapterHead>
-              <div>
-                <Button href="/contact" variant="ghost" arrow>
-                  Ask for examples
-                </Button>
-              </div>
-            </section>
+            {waiting.length > 0 && (
+              <section id="on-request" aria-labelledby="on-request-title" className="work-chapter work-chapter--quiet">
+                <ChapterHead
+                  id="on-request"
+                  mark={
+                    <span className="work-rail__pair">
+                      {waiting.map((id) => (
+                        <BrandIcon key={id} name={id} className="size-5" />
+                      ))}
+                    </span>
+                  }
+                  title={waitingNames}
+                >
+                  I build on {waiting.length > 1 ? "both" : "it too"}, for campaign stores and booking sites. None are in the public
+                  selection yet: ask and I&rsquo;ll send the examples closest to what you need.
+                </ChapterHead>
+                <div>
+                  <Button href="/contact" variant="ghost" arrow>
+                    Ask for examples
+                  </Button>
+                </div>
+              </section>
+            )}
           </div>
         </div>
       </Container>

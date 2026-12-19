@@ -71,6 +71,10 @@ function defaultDelivered(p: Project): string[] {
       return p.platformDetail === "WooCommerce"
         ? ["WordPress & WooCommerce build", "Custom page design", "Responsive layout", rtl]
         : ["WordPress site build", "Custom page design", "Responsive layout", rtl];
+    case "easyorder":
+      return ["EasyOrder store setup", "Theme customisation", "Mobile-first storefront", rtl];
+    case "rekaz":
+      return ["Rekaz site setup", "Theme customisation", "Responsive layout", rtl];
     default:
       return ["Custom build", "Responsive layout", rtl];
   }

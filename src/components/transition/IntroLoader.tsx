@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import Logo from "@/components/brand/Logo";
 import { loadMotion } from "@/lib/motion";
 import { lockScroll } from "@/lib/lenis";
 import { markIntroDone } from "@/lib/page-events";
@@ -13,7 +12,7 @@ export const INTRO_KEY = "mh-intro-seen";
  *   Not "3g": Chrome's effectiveType is an RTT estimate and reports "3g" on ordinary
  *   desktop broadband with a high round trip.
  * - data-intro="play": first visit this session on a desktop-class device, no
- *   reduced motion. The full preloader (about 1.8s, skippable).
+ *   reduced motion. The full preloader (about 2.6s, skippable).
  * - data-intro="short": first visit with reduced motion, or on a lite device
  *   (phones: the full version held the page's first paint behind GSAP loading,
  *   Lighthouse mobile LCP ~5s). A calm CSS-only version: everything shown at
@@ -25,12 +24,23 @@ export const introHeadScript = `try{var d=document.documentElement;d.dataset.js=
 
 /** Short version: the CSS fade in base.css ends at ~0.75s; unmount just after it. */
 const SHORT_MS = 900;
-/** Where the split starts: a skip jumps here. */
-const SPLIT = 1.2;
-const SLATS = 7;
+/** Where the mark has set itself and the timeline waits for the page; a skip jumps here. */
+const HOLD = 1.1;
+/** A picture that never decodes must not keep the page covered. */
+const MAX_WAIT_MS = 4000;
 
-/** Three short lines, typed. Facts only: what the site is and what it holds. */
-const LOG = ["$ boot ~/mohamed-hisham", "> load work: salla, zid, shopify, wordpress", "> ready"];
+/** The faces and, on Home, both portrait prints: what the hero itself waits for. */
+function pageAssets(): Promise<unknown> {
+  const prints = [...document.querySelectorAll<HTMLImageElement>(".hero-source .me img")];
+  return Promise.race([
+    Promise.all([
+      document.fonts.load('700 100px "BGStatic"').catch(() => []),
+      document.fonts.ready,
+      ...prints.map((img) => img.decode().catch(() => {})),
+    ]),
+    new Promise((done) => window.setTimeout(done, MAX_WAIT_MS)),
+  ]);
+}
 
 function remember() {
   try {
@@ -41,10 +51,10 @@ function remember() {
 }
 
 /**
- * The preloader, first visit only. The <MH/> mark draws itself, a boot log types
- * three lines and a counter runs to 100; then the panel splits into slats that lift
- * from the centre outward and hand over to the hero's entrance. Any click or key
- * skips straight to the split. Reduced motion: the same frame, shown still, fades.
+ * The preloader, "Mark", first visit only. The <MH/> mark sets itself over a
+ * hairline that fills while the page gets ready; the line becomes a lime seam and
+ * two halves open the way the page transition does. A click or key skips to the
+ * opening. Reduced motion and lite devices: the mark shown still, then a fade.
  */
 export default function IntroLoader() {
   const root = useRef<HTMLDivElement>(null);
@@ -68,40 +78,44 @@ export default function IntroLoader() {
     loadMotion().then(({ gsap }) => {
       const el = root.current;
       if (!alive || !el) return;
+      // The script is running: the no-script failsafe must not cut the sequence.
+      el.style.animation = "none";
       const q = gsap.utils.selector(el);
-      const counter = q(".intro-count")[0] as HTMLElement;
-      const n = { v: 0 };
+      const ready = pageAssets();
       const release = () => {
         lockScroll(false);
         markIntroDone();
       };
-      const tl = gsap
-        .timeline()
-        .to(n, {
-          v: 100,
-          duration: 1.15,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            counter.textContent = String(Math.round(n.v)).padStart(3, "0");
-          },
-        }, 0.1)
-        .addLabel("split", SPLIT)
-        .to(q(".intro-frame"), { opacity: 0, duration: 0.18, ease: "none" }, SPLIT - 0.05)
-        .to(q(".intro-slat"), { yPercent: -101, duration: 0.45, ease: "mh-in-out", stagger: { each: 0.03, from: "center" } }, SPLIT)
-        // The hero's entrance starts while the slats are still lifting.
-        .call(release, [], SPLIT + 0.1);
-      // Each line types itself (a stepped clip, one step per character).
-      q(".intro-line").forEach((line, i) => {
-        tl.fromTo(
-          line,
-          { clipPath: "inset(0 100% 0 0)" },
-          { clipPath: "inset(0 0% 0 0)", duration: 0.22, ease: `steps(${LOG[i].length})` },
-          [0.15, 0.42, 0.68][i],
-        );
-      });
+      const tl = gsap.timeline({ paused: true });
+      const resume = () =>
+        void ready.then(() => {
+          if (alive) tl.play();
+        });
+
+      gsap.set(q(".lt"), { opacity: 0, y: 60 });
+      gsap.set(q(".bl"), { x: 520, opacity: 0 });
+      gsap.set(q(".brr"), { x: -520, opacity: 0 });
+      gsap.set(q(".sl"), { opacity: 0 });
+      gsap.set(q(".rule i"), { scaleX: 0 });
+      tl.to(q(".lt"), { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.07 }, 0.1)
+        .to(q(".bl, .brr"), { x: 0, opacity: 1, duration: 0.75, ease: "power4.out" }, 0.28)
+        .to(q(".sl"), { opacity: 1, duration: 0.3, ease: "none" }, 0.6)
+        .to(q(".rule i"), { scaleX: 0.7, duration: 0.9, ease: "power2.inOut" }, 0.2)
+        .addPause(HOLD, resume)
+        .to(q(".rule i"), { scaleX: 1, duration: 0.25, ease: "power2.out" }, HOLD)
+        .to(q(".mark"), { y: -14, opacity: 0, duration: 0.35, ease: "power2.in" }, 1.32)
+        .to(q(".rule"), { opacity: 0, duration: 0.2, ease: "none" }, 1.42)
+        .fromTo(el, { "--seam": 0 }, { "--seam": 1, duration: 0.42, ease: "power3.inOut" }, 1.38)
+        // 40ms into the opening: the hero's entrance starts.
+        .call(release, [], 1.86)
+        .to(q(".bar.t"), { yPercent: -101, duration: 0.78, ease: "power4.inOut" }, 1.82)
+        .to(q(".bar.b"), { yPercent: 101, duration: 0.78, ease: "power4.inOut" }, 1.82)
+        .to(el, { "--seam": 0, duration: 0.3, ease: "none" }, 2.3);
 
       const skip = () => {
-        if (tl.time() < SPLIT - 0.05) tl.time(SPLIT - 0.05);
+        if (tl.time() >= HOLD) return;
+        tl.pause(HOLD);
+        resume();
       };
       window.addEventListener("pointerdown", skip);
       window.addEventListener("keydown", skip);
@@ -114,6 +128,7 @@ export default function IntroLoader() {
         kill();
         setGone(true);
       });
+      tl.play();
     });
     return () => {
       alive = false;
@@ -126,24 +141,20 @@ export default function IntroLoader() {
 
   return (
     <div ref={root} className="intro-loader fixed inset-0 z-(--z-loader)" aria-hidden="true">
-      <div className="intro-slats">
-        {Array.from({ length: SLATS }, (_, i) => (
-          <span key={i} className="intro-slat" />
-        ))}
+      <div className="bar t" />
+      <div className="bar b" />
+      <div className="stage">
+        {/* The mark of public/brand/logo.svg, drawn here so each part can move on its own. */}
+        <svg className="mark" viewBox="-10 -63 3714 875">
+          <path className="br bl" d="M328 26 L82 375 L328 724" />
+          <path className="sl" d="M2956 764 L3182 -14" />
+          <path className="br brr" d="M3366 26 L3612 375 L3366 724" />
+          <path className="lt" d="M1716 0V750H1519V74L1563 79L1273 750H1063L772 81L817 76V750H620V0H940L1209 644H1129L1396 0Z" />
+          <path className="lt" d="M1866 0H2073V750H1866ZM2456 0H2664V750H2456ZM1982 277H2542V461H1982Z" />
+        </svg>
       </div>
-      <div className="intro-frame">
-        <Logo className="h-auto w-[min(64vw,22rem)]" animate={mode === "play"} replayOnHover={false} delay={0.05} speed={1.5} />
-        <div className="intro-boot">
-          <ol className="intro-log">
-            {LOG.map((line) => (
-              <li key={line} className="intro-line">
-                {line}
-              </li>
-            ))}
-          </ol>
-          <span className="intro-count">000</span>
-        </div>
-        <p className="intro-skip">Click or press any key to skip</p>
+      <div className="rule">
+        <i />
       </div>
     </div>
   );

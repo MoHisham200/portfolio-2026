@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T23:42:24.037Z",
-  "count": 37,
+  "generatedAt": "2026-12-19T22:07:20.497Z",
+  "count": 43,
   "platforms": {
     "salla": [
       {
@@ -1159,9 +1159,127 @@
           "mobile": "/projects/vida-football/mobile-400.webp"
         },
         "ogImage": "/projects/vida-football/og.jpg"
+      },
+      {
+        "slug": "wakhats",
+        "name": "Wakhat",
+        "url": "https://wakhats.com/",
+        "platform": "salla",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "salla: cdn.salla.* assets",
+          "salla: salla web components",
+          "salla: window.salla",
+          "salla: salla.sa reference"
+        ],
+        "description": "A perfume and home fragrance brand. Set up and customised its Salla storefront around its own visual identity.",
+        "industry": "Perfumes",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Perfumes",
+          "Home fragrance",
+          "Oud"
+        ],
+        "meta": {
+          "title": "وخت | متجر عطور فاخرة بروائح عصرية ومميزة",
+          "description": "تسوق من وخت أفضل العطور الفاخرة بتركيبات عطرية مميزة تجمع بين الأصالة والحداثة روائح أنيقة تناسب الاستخدام اليومي والمناسبات.",
+          "ogImage": "https://cdn.salla.sa/VqwAQZ/eNH7B92K5XTs5CJ3Nge9f3wgFn2wUy9wcyV8Ax4g.png",
+          "logo": "https://cdn.salla.sa/cdn-cgi/image/fit=scale-down,width=400,height=400,onerror=redirect,format=auto/VqwAQZ/eNH7B92K5XTs5CJ3Nge9f3wgFn2wUy9wcyV8Ax4g.png",
+          "favicon": "https://cdn.salla.sa/VqwAQZ/OLdPtUwz8iV7iLMuhbKZJXhUoVyl4l6UoiX0alfd.png"
+        },
+        "brand": {
+          "colors": [
+            "#11152e",
+            "#e85a34",
+            "#2b3258",
+            "#382518"
+          ],
+          "fonts": [
+            "ZAIN mob variable 200"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/wakhats/desktop.webp",
+          "desktopFull": "/projects/wakhats/desktop-full.webp",
+          "mobile": "/projects/wakhats/mobile.webp",
+          "mobileFull": "/projects/wakhats/mobile-full.webp"
+        },
+        "delivered": [
+          "Salla store setup",
+          "Theme customisation",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/wakhats/desktop-800.webp",
+          "desktopFull": "/projects/wakhats/desktop-full-800.webp",
+          "mobile": "/projects/wakhats/mobile-400.webp"
+        },
+        "ogImage": "/projects/wakhats/og.jpg",
+        "capturedAt": "2026-12-19T22:07:20.415Z",
+        "nameAr": "وخت"
       }
     ],
     "zid": [
+      {
+        "slug": "mygranova",
+        "name": "Granova",
+        "url": "https://mygranova.com/",
+        "platform": "zid",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "zid: zidcdn / media.zid.store assets",
+          "zid: window.zid",
+          "zid: zid.store reference"
+        ],
+        "description": "A granola and healthy snack brand. Set up and customised its Zid storefront, with a warm mobile-first layout.",
+        "industry": "Food & snacks",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Granola jars",
+          "Snack sizes"
+        ],
+        "meta": {
+          "title": "متجر جرانوفا | جرانولا صحية وسناك طبيعي",
+          "description": "اكتشف تشكيلة جرانوفا من الجرانولا الطبيعية الغنية بالألياف. فطور صحي وسناك لذيذ بمكونات طبيعية 100%. اطلب الآن واستمتع بطعم يمدك بالطاقة!",
+          "ogImage": "https://img.zid.store/img/w=1200,h=630,q=90,fit=pad,background=white/https://media.zid.store/a268174f-8403-4809-a562-a1799d98adc0/49cc088b-bd62-49cd-a2cd-455dd769b674.jpg",
+          "logo": "https://img.zid.store/img/w=220,q=90,f=auto/https://media.zid.store/a268174f-8403-4809-a562-a1799d98adc0/06b89ca2-0f35-4664-87ab-743be7f1e614.png",
+          "favicon": "https://img.zid.store/img/fit=scale-down,width=192,height=192/https://media.zid.store/a268174f-8403-4809-a562-a1799d98adc0/fa183f4a-71b0-4efa-bfb9-aba702756544.png"
+        },
+        "brand": {
+          "colors": [
+            "#f6ebd6",
+            "#a16e3d",
+            "#4a3428",
+            "#a89c90"
+          ],
+          "fonts": [
+            "Almarai"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/mygranova/desktop.webp",
+          "desktopFull": "/projects/mygranova/desktop-full.webp",
+          "mobile": "/projects/mygranova/mobile.webp",
+          "mobileFull": "/projects/mygranova/mobile-full.webp"
+        },
+        "delivered": [
+          "Zid store setup",
+          "Theme customisation",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/mygranova/desktop-800.webp",
+          "desktopFull": "/projects/mygranova/desktop-full-800.webp",
+          "mobile": "/projects/mygranova/mobile-400.webp"
+        },
+        "ogImage": "/projects/mygranova/og.jpg",
+        "capturedAt": "2026-12-19T22:03:40.502Z",
+        "nameAr": "جرانوفا"
+      },
       {
         "slug": "lamabed",
         "name": "Lama",
@@ -1222,6 +1340,122 @@
           "mobile": "/projects/lamabed/mobile-400.webp"
         },
         "ogImage": "/projects/lamabed/og.jpg"
+      },
+      {
+        "slug": "motikastore",
+        "name": "Motika",
+        "url": "https://motikastore.com/",
+        "platform": "zid",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "zid: zidcdn / media.zid.store assets",
+          "zid: window.zid",
+          "zid: zid.store reference"
+        ],
+        "description": "An oud and incense house. Set up and customised its Zid storefront, organised by product type.",
+        "industry": "Oud & incense",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Oud",
+          "Oils and musk",
+          "Incense burners",
+          "Gift sets"
+        ],
+        "meta": {
+          "title": "موتيكا",
+          "description": "اكتشف متجر موتيكا افضل متجر للعود في السعودية كينام موتيكا، عود تايجر، كمبودي أصلي، مباخر وصناديق خشب فاخرة. اطلب الآن واستمتع بجودة العود الطبيعي.",
+          "ogImage": "https://img.zid.store/img/w=1200,h=630,q=90,fit=pad,background=white/https://media.zid.store/47071985-c023-4583-aa19-e28108059796/f8ecdc3d-217d-44b5-8f96-14c4bb2f231f.png",
+          "logo": "https://img.zid.store/img/w=240,q=90,f=auto/https://media.zid.store/47071985-c023-4583-aa19-e28108059796/f8ecdc3d-217d-44b5-8f96-14c4bb2f231f.png",
+          "favicon": "https://img.zid.store/img/fit=scale-down,width=200/https://media.zid.store/47071985-c023-4583-aa19-e28108059796/f8ecdc3d-217d-44b5-8f96-14c4bb2f231f.png"
+        },
+        "brand": {
+          "colors": [
+            "#5d6348",
+            "#ffffff",
+            "#0b0a09"
+          ],
+          "fonts": [
+            "Cairo"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/motikastore/desktop.webp",
+          "desktopFull": "/projects/motikastore/desktop-full.webp",
+          "mobile": "/projects/motikastore/mobile.webp",
+          "mobileFull": "/projects/motikastore/mobile-full.webp"
+        },
+        "delivered": [
+          "Zid store setup",
+          "Theme customisation",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/motikastore/desktop-800.webp",
+          "desktopFull": "/projects/motikastore/desktop-full-800.webp",
+          "mobile": "/projects/motikastore/mobile-400.webp"
+        },
+        "ogImage": "/projects/motikastore/og.jpg",
+        "capturedAt": "2026-12-19T22:06:14.417Z",
+        "nameAr": "موتيكا"
+      },
+      {
+        "slug": "thalathsa",
+        "name": "Thalath",
+        "url": "https://thalathsa.com/",
+        "platform": "zid",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "zid: zidcdn / media.zid.store assets",
+          "zid: window.zid",
+          "zid: zid.store reference"
+        ],
+        "description": "A women's abaya label. Set up and customised its Zid storefront, with a calm layout that keeps the pieces up front.",
+        "industry": "Abayas & modest fashion",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Abayas",
+          "Dresses",
+          "Winter abayas"
+        ],
+        "meta": {
+          "title": "ثَلاث | افضل العبايات النسائية في السعودية بتصاميم راقية",
+          "description": "اكتشفي عبايات ثَلاث النسائية بتصاميم أنيقة وخامات مميزة وتفاصيل راقية. اختاري عبايتك المفضلة بتصميم يجمع بين البساطة والفخامة واطلبيها الآن.",
+          "ogImage": "https://img.zid.store/img/w=1200,h=630,q=90,fit=pad,background=white/https://media.zid.store/90b8c72b-ca1c-4ea0-9663-432a0e28226f/ac702f84-cf32-4e27-aa48-319700830b65.png",
+          "logo": "https://img.zid.store/img/w=220,q=90,f=auto/https://media.zid.store/90b8c72b-ca1c-4ea0-9663-432a0e28226f/4bbb8618-ac30-431d-9a64-c460ed14a916.png",
+          "favicon": "https://img.zid.store/img/fit=scale-down,width=192,height=192/https://media.zid.store/90b8c72b-ca1c-4ea0-9663-432a0e28226f/b9403f31-e792-4946-afd9-be65fdd3c3ed.png"
+        },
+        "brand": {
+          "colors": [
+            "#fafafa",
+            "#1e1d1d"
+          ],
+          "fonts": [
+            "Cairo"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/thalathsa/desktop.webp",
+          "desktopFull": "/projects/thalathsa/desktop-full.webp",
+          "mobile": "/projects/thalathsa/mobile.webp",
+          "mobileFull": "/projects/thalathsa/mobile-full.webp"
+        },
+        "delivered": [
+          "Zid store setup",
+          "Theme customisation",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/thalathsa/desktop-800.webp",
+          "desktopFull": "/projects/thalathsa/desktop-full-800.webp",
+          "mobile": "/projects/thalathsa/mobile-400.webp"
+        },
+        "ogImage": "/projects/thalathsa/og.jpg",
+        "capturedAt": "2026-12-19T22:04:42.349Z",
+        "nameAr": "ثلاث"
       }
     ],
     "shopify": [
@@ -1284,6 +1518,66 @@
           "mobile": "/projects/rainbowtoy-store/mobile-400.webp"
         },
         "ogImage": "/projects/rainbowtoy-store/og.jpg"
+      },
+      {
+        "slug": "thenativewalkers",
+        "name": "The Native Walkers",
+        "url": "https://thenativewalkers.net/",
+        "platform": "shopify",
+        "platformConfidence": "high",
+        "platformSignals": [
+          "shopify: cdn.shopify.com assets",
+          "shopify: Shopify.theme",
+          "shopify: shopify headers"
+        ],
+        "description": "A streetwear and casual clothing brand. Set up and customised its Shopify storefront around its collections.",
+        "industry": "Streetwear & casual wear",
+        "country": "Saudi Arabia",
+        "language": "en",
+        "categories": [
+          "Tops",
+          "Pants",
+          "Sets",
+          "Winter collection",
+          "Accessories"
+        ],
+        "meta": {
+          "title": "متجر ذا نايتف وكرز | متجر ملابس كاجوال وستريت وير للرجال والنساء – THENATIVEWALKERS",
+          "description": "متجر متخصص في الملابس الكاجوال والستريت وير العصرية بالسعودية. تسوق هوديز، بناطيل وأطقم يومية بجودة ممتازة وتصاميم مريحة تناسب كل الأذواق.",
+          "ogImage": "http://thenativewalkers.net/cdn/shop/files/WhatsApp_Image_2026-07-07_at_1.21.32_PM.jpg?v=1783494643",
+          "logo": null,
+          "favicon": "https://thenativewalkers.net/favicon.ico"
+        },
+        "brand": {
+          "colors": [
+            "#ff8a25",
+            "#ffffff"
+          ],
+          "fonts": [
+            "Figtree",
+            "Cairo",
+            "DM Serif Text"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/thenativewalkers/desktop.webp",
+          "desktopFull": "/projects/thenativewalkers/desktop-full.webp",
+          "mobile": "/projects/thenativewalkers/mobile.webp",
+          "mobileFull": "/projects/thenativewalkers/mobile-full.webp"
+        },
+        "delivered": [
+          "Shopify store setup",
+          "Theme customisation",
+          "Responsive storefront",
+          "English storefront"
+        ],
+        "thumbs": {
+          "desktop": "/projects/thenativewalkers/desktop-800.webp",
+          "desktopFull": "/projects/thenativewalkers/desktop-full-800.webp",
+          "mobile": "/projects/thenativewalkers/mobile-400.webp"
+        },
+        "ogImage": "/projects/thenativewalkers/og.jpg",
+        "capturedAt": "2026-12-19T22:02:30.816Z"
       }
     ],
     "wordpress": [
@@ -2253,7 +2547,67 @@
         "ogImage": "/projects/tasaruealafiq/og.jpg"
       }
     ],
-    "easyorder": [],
+    "easyorder": [
+      {
+        "slug": "artrea",
+        "name": "Artrea",
+        "url": "https://www.artrea.store/",
+        "platform": "easyorder",
+        "platformConfidence": "low",
+        "platformSignals": [
+          "easyorder: easy-orders assets",
+          "easyorder: EasyOrder reference",
+          "wordpress: wp-content assets"
+        ],
+        "description": "A home decor brand selling handmade wall art and mirrors. Set up and styled its EasyOrder storefront for browsing and ordering from a phone.",
+        "industry": "Wall art & home decor",
+        "country": "Egypt",
+        "language": "ar",
+        "categories": [
+          "Wall art",
+          "Modern mirrors",
+          "Quranic verse panels"
+        ],
+        "meta": {
+          "title": "artreastore",
+          "description": "",
+          "ogImage": "https://files.easy-orders.net/1791751144681187576.jpeg",
+          "logo": "https://files.easy-orders.net/1796028443874826627.png",
+          "favicon": "https://files.easy-orders.net/1791750636274995483.png"
+        },
+        "brand": {
+          "colors": [
+            "#1a8e80",
+            "#46ba43",
+            "#d9e8e8",
+            "#0b6b5c"
+          ],
+          "fonts": [
+            "Cairo"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/artrea/desktop.webp",
+          "desktopFull": "/projects/artrea/desktop-full.webp",
+          "mobile": "/projects/artrea/mobile.webp",
+          "mobileFull": "/projects/artrea/mobile-full.webp"
+        },
+        "delivered": [
+          "EasyOrder store setup",
+          "Theme customisation",
+          "Mobile-first storefront",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/artrea/desktop-800.webp",
+          "desktopFull": "/projects/artrea/desktop-full-800.webp",
+          "mobile": "/projects/artrea/mobile-400.webp"
+        },
+        "ogImage": "/projects/artrea/og.jpg",
+        "capturedAt": "2026-12-19T22:00:56.132Z",
+        "nameAr": "أرتريا"
+      }
+    ],
     "rekaz": [],
     "custom": [],
     "vibe-coding": []
