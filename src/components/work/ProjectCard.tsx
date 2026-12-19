@@ -58,7 +58,7 @@ export default function ProjectCard({ card, priority = false, feature = false }:
         className="block rounded-xl outline-offset-4 transition-transform duration-200 ease-out-soft active:scale-[0.99]"
       >
         <div data-tilt className="work-card__media">
-          <div className="device-browser work-card__browser">
+          <div data-expand-source className="device-browser work-card__browser">
             <div className="device-browser__bar" aria-hidden="true">
               <i />
               <i />

@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
+import { time } from "@/lib/motion-tokens";
+import { swapChapter } from "./chapter-swap";
 
 export type RailItem = { id: string; label: string; mark: ReactNode };
 
@@ -7,8 +10,8 @@ const WIDE = "(min-width: 64rem)";
 /**
  * The platforms as a rail: a column stuck beside the chapters on wide screens, a
  * strip stuck under the header on phones. It follows the chapter in view (one lime
- * line slides to it) and its links are plain #anchors, which the page scrolls to
- * smoothly. The line moves with transforms only; reduced motion snaps it.
+ * line slides to it) and its links are plain #anchors; a click swaps chapters
+ * (./chapter-swap.ts). Reduced motion: an instant jump with a short fade.
  */
 export default function WorkRail({ items }: { items: RailItem[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
@@ -57,6 +60,20 @@ export default function WorkRail({ items }: { items: RailItem[] }) {
     return () => ro.disconnect();
   }, [active]);
 
+  const choose = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = document.getElementById(id);
+    if (!to) return;
+    if (prefersReducedMotion()) {
+      // The document-wide anchor handler makes the jump.
+      to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time.crossfade, easing: "linear" });
+      return;
+    }
+    e.preventDefault();
+    swapChapter(document.getElementById(active), to);
+    setActive(id);
+  };
+
   return (
     <nav aria-label="Platforms" className="work-rail">
       <div className="work-rail__strip no-scrollbar">
@@ -66,6 +83,7 @@ export default function WorkRail({ items }: { items: RailItem[] }) {
               <a
                 href={`#${item.id}`}
                 data-id={item.id}
+                onClick={(e) => choose(e, item.id)}
                 aria-current={item.id === active ? "true" : undefined}
                 className="work-rail__link group"
               >

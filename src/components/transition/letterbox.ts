@@ -1,13 +1,14 @@
 /**
  * The page change: a cinematic letterbox. Two near-black bars close from the top and
  * bottom (starting on the click's own frame), the new page is built behind them, then
- * they open. Web Animations only (transform and opacity), no per-frame script.
- * Timing: lib/motion-tokens.ts. Ported from radwa-portfolio's transition.js.
+ * they open. A lime hairline marks each edge and the destination is typed on the
+ * seam as a command. Web Animations only (transform and opacity), no per-frame script.
+ * Timing: lib/motion-tokens.ts.
  */
 import { ease, time } from "@/lib/motion-tokens";
 
 export type Change = {
-  /** Shown on the seam line, e.g. "~/work". */
+  /** Typed on the seam line, e.g. "cd /work". */
   label: string;
   /** Build the new page; resolves once it is in the DOM and painted. */
   swap: () => Promise<void>;
@@ -22,10 +23,14 @@ export type Parts = {
   top: HTMLElement;
   bottom: HTMLElement;
   label: HTMLElement;
-  grain: HTMLElement;
+  dots: HTMLElement;
 };
 
-const GRAIN = 0.08;
+/** The dot grid behind the label while the page is covered. */
+const DOTS = 0.04;
+/** The command starts typing as the bars near each other, one character at a time. */
+const TYPE_FROM = 220;
+const TYPE_STEP = 24;
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 // Safety net: if the browser holds back frames (hidden tab, overloaded device), timers
@@ -33,23 +38,17 @@ const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
 const settled = (animations: Animation[], expected: number) =>
   Promise.race([Promise.allSettled(animations.map((a) => a.finished)), pause(expected + 400)]);
 
-/** A tile of film grain, drawn once. */
-function grainTile() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 160;
-  const context = canvas.getContext("2d");
-  if (!context) return "";
-  const image = context.createImageData(160, 160);
-  for (let i = 0; i < image.data.length; i += 4) {
-    const v = Math.random() * 255;
-    image.data.set([v, v, v, 255], i);
-  }
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL();
-}
-
-export function createLetterbox({ root, top, bottom, label, grain }: Parts) {
-  grain.style.backgroundImage = `url(${grainTile()})`;
+export function createLetterbox({ root, top, bottom, label, dots }: Parts) {
+  const type = (text: string, from: number) => {
+    label.replaceChildren(
+      ...[...text].map((char, i) => {
+        const span = document.createElement("span");
+        span.textContent = char;
+        span.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: from + i * TYPE_STEP, fill: "backwards" });
+        return span;
+      }),
+    );
+  };
 
   let run = 0;
   let active = false;
@@ -65,12 +64,12 @@ export function createLetterbox({ root, top, bottom, label, grain }: Parts) {
   const bars = [top, bottom];
   const away = (i: number) => `translateY(${i ? 101 : -101}%)`;
   const cover = () => {
-    move(grain, [{ opacity: 0 }, { opacity: GRAIN }], time.pageCover, "linear");
+    move(dots, [{ opacity: 0 }, { opacity: DOTS }], time.pageCover, "linear");
     move(label, [{ opacity: 0 }, { opacity: 1 }], time.pageCover, ease.cover);
     return bars.map((bar, i) => move(bar, [{ transform: away(i) }, { transform: "translateY(0)" }], time.pageCover, ease.cover));
   };
   const reveal = () => {
-    move(grain, [{ opacity: GRAIN }, { opacity: 0 }], time.pageReveal, "ease-out");
+    move(dots, [{ opacity: DOTS }, { opacity: 0 }], time.pageReveal, "ease-out");
     move(label, [{ opacity: 1 }, { opacity: 0 }], time.pageReveal / 3, "linear");
     return bars.map((bar, i) => move(bar, [{ transform: "translateY(0)" }, { transform: away(i) }], time.pageReveal, ease.inOut));
   };
@@ -89,10 +88,12 @@ export function createLetterbox({ root, top, bottom, label, grain }: Parts) {
     // Read the current pose only mid-change: on a fresh click it is at rest, and asking
     // would restyle the whole page inside the click.
     const now = stageMotion.length ? getComputedStyle(target) : null;
+    // A pinned hero is fixed to the screen: moving an ancestor would make it jump. Fade only.
+    const still = !!target.querySelector("[data-pin-active]");
     const back = target.animate(
       [
-        { transform: now && now.transform !== "none" ? now.transform : "translateY(0)", opacity: now?.opacity ?? 1 },
-        { transform: "translateY(-14px)", opacity: 0.5 },
+        { transform: !still && now && now.transform !== "none" ? now.transform : "none", opacity: now?.opacity ?? 1 },
+        { transform: still ? "none" : "translateY(-14px)", opacity: 0.5 },
       ],
       { duration, easing: ease.cover, fill: "forwards" },
     );
@@ -151,7 +152,7 @@ export function createLetterbox({ root, top, bottom, label, grain }: Parts) {
         root.classList.add("busy");
         const back = Math.max(...leaving.map((a) => Math.min(Number(a.currentTime) || 0, time.pageReveal)));
         leaving.forEach((a) => a.reverse());
-        move(grain, [{ opacity: getComputedStyle(grain).opacity }, { opacity: GRAIN }], Math.max(back, 1), "linear");
+        move(dots, [{ opacity: getComputedStyle(dots).opacity }, { opacity: DOTS }], Math.max(back, 1), "linear");
         move(label, [{ opacity: getComputedStyle(label).opacity }, { opacity: 1 }], Math.max(back, 1), "linear");
         stepBack(Math.max(back, 1));
         await settled(leaving, back);
@@ -167,13 +168,14 @@ export function createLetterbox({ root, top, bottom, label, grain }: Parts) {
   return {
     play(change: Change) {
       queued = change;
-      label.textContent = change.label;
       if (active) {
+        type(change.label, 0);
         interrupt?.();
         return;
       }
       active = true;
       stop();
+      type(change.label, TYPE_FROM);
       sequence().catch((error) => {
         // Never leave the visitor behind the cover.
         console.error("[transition] failed, revealing the page", error);

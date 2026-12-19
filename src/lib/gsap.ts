@@ -12,7 +12,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 // Refreshes come from ONE place (`refreshAll` in @/lib/motion). The tab coming back to
 // the front is left out of the automatic ones (a re-measure there is a jump), and a
 // touch device's URL bar resizing the viewport must not re-measure every trigger.
-ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "DOMContentLoaded,load,resize" });
+// The Home hero imports this module statically, so the prerender runs it too: no window there.
+if (typeof window !== "undefined") ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "DOMContentLoaded,load,resize" });
 // Same curves as the CSS tokens (--ease-out, --ease-in-out), so CSS and GSAP motion match.
 CustomEase.create("mh-out", "0.16, 1, 0.3, 1");
 CustomEase.create("mh-in-out", "0.65, 0, 0.35, 1");

@@ -1,432 +1,328 @@
 /*
- * Home hero, "through the letters" (components/home/Hero.tsx, hero-motion.ts).
- * Layers, back to front: glyph field, stage light, letter knockout, portrait (rim,
- * veil), copy. On desktop the portrait sits UNDER the knockout while it flies.
- *
- * Three states: moving desktop (held), moving phone (stacked), and still (reduced
- * motion or no script), which is the final composition.
+ * Home hero, "inspect" (components/home/Hero.tsx, hero-motion.ts). Scroll motion
+ * moves transforms, opacity and the leader lines' dash only; nothing inside the
+ * pinned screen uses backdrop-filter.
  */
 .hero {
   position: relative;
 }
-.hero__stage {
+.hero__pin {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  padding: calc(var(--header-h) + 0.75rem) var(--gutter) 6.5rem;
+  padding: calc(var(--header-h) + 1.5rem) var(--gutter) 2.5rem;
   overflow: clip;
-  text-align: center;
-  isolation: isolate;
-}
-.hero__defs {
-  position: absolute;
-}
-.hero__holes {
-  fill: black;
-}
-.hero__holes,
-.hero__measure {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-variation-settings: "opsz" 96;
-}
-.hero__ink {
-  fill: var(--bg);
-}
-/* Never painted: the script reads the O's position from it. */
-.hero__measure {
-  fill: none;
-}
-.hero__caret {
-  fill: var(--accent);
-  animation: hero-caret 1.05s steps(1) infinite;
-}
-@keyframes hero-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-.hero__glyphs {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  overflow: hidden;
-  pointer-events: none;
-}
-.hero__glyphs pre {
-  position: absolute;
-  inset: -3rem -3rem auto;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.9;
-  text-align: left;
-  color: color-mix(in oklab, var(--accent) 17%, transparent);
-}
-/* Quieter behind the name: a plain gradient of the ground, not a mask. */
-.hero__glyphs::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, var(--bg) 8%, transparent 55%);
-}
-.hero__light {
-  display: none;
-}
-
-/* ---------- Letter window (moving states only) ---------- */
-.hero__window {
-  display: none;
-}
-.hero__cut--wide {
-  display: none;
-}
-.hero__caretbox {
-  position: absolute;
-  inset: 0;
-  will-change: opacity;
-}
-.hero__cut {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ---------- Portrait ---------- */
-.hero__figure {
-  position: relative;
-  width: min(56vw, 18rem, 22svh);
-  aspect-ratio: 1020 / 1890;
-  pointer-events: none;
-}
-.hero__figure-pointer,
-.hero__figure-in {
-  position: absolute;
-  inset: 0;
-}
-.hero__portrait {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: var(--blur) 50% 0 / 100% 100% no-repeat;
-}
-.hero__figure-in[data-loaded] .hero__portrait {
-  background: none;
-}
-/* Lime halo behind: a still gradient, not a live blur. */
-.hero__halo {
-  position: absolute;
-  inset: -6% -38% 18%;
-  background: radial-gradient(closest-side, var(--accent-glow), transparent 100%);
-  opacity: 0.5;
-}
-/* Rim light on the right edge: a token colour through the pre-cut rim shape. */
-.hero__rim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--rim) 55%, transparent 92%);
-  -webkit-mask: url("/images/me/hero-rim-cutout.webp") 0 0 / 100% 100% no-repeat;
-  mask: url("/images/me/hero-rim-cutout.webp") 0 0 / 100% 100% no-repeat;
-}
-.hero__veil,
-.hero__peek {
-  display: none;
+  background: var(--bg);
 }
 
 /* ---------- Copy ---------- */
-.hero__who,
-.hero__platforms,
-.hero__act,
-.hero__stats,
-.hero__path {
+.hero__copy {
   position: relative;
+  z-index: 2;
 }
-.hero__title {
-  font-family: var(--font-display);
-  font-size: var(--step-3);
-  font-weight: 800;
-  line-height: 1;
-  text-wrap: balance;
+.hero__eyebrow,
+.hero__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.hero__eyebrow {
+  color: var(--muted);
 }
 .hero__name {
-  margin-top: 0.75rem;
+  margin-block: 0.75rem 1rem;
   font-family: var(--font-display);
-  font-size: var(--step-4);
+  font-size: clamp(44px, 15vw, 88px);
   font-weight: 800;
   font-variation-settings: "opsz" 96;
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-  text-shadow: 0 0 32px var(--accent-glow);
-  text-wrap: balance;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+}
+/* The mask each name line comes out of; the padding keeps descenders whole. */
+.hero__line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.hero__line > span {
+  display: block;
 }
 .hero__role {
+  max-width: 36ch;
+  color: var(--muted);
+}
+.hero__count {
   margin-top: 0.75rem;
-  font-size: var(--step-1);
-  color: var(--text-muted);
-  text-wrap: balance;
+  color: var(--accent);
+  text-shadow: 0 0 1.25rem var(--accent-glow);
 }
-.hero__platforms {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.25rem;
-  font-size: var(--step--1);
-  color: var(--text-muted);
+
+/* ---------- The stack: margin, padding, content ---------- */
+.hero__stack {
+  --h: 58svh;
+  position: relative;
+  align-self: center;
+  width: calc(var(--h) * 1020 / 1890);
+  height: var(--h);
+  margin-block: 3rem 2rem;
+  perspective: 1400px;
 }
-.hero__platforms li {
+.hero__tilt,
+.hero__box,
+.hero__layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.hero__layer--margin {
+  inset: -6% -14%;
+}
+.hero__layer--padding {
+  inset: -2% -5%;
+}
+.hero__skin,
+.hero__shot {
+  position: absolute;
+  inset: 0;
+}
+.hero__layer--margin .hero__skin {
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+}
+.hero__layer--padding .hero__skin {
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+}
+.hero__tag,
+.hero__dim {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+.hero__tag {
+  top: 0.5rem;
+  left: 0.5rem;
+  color: var(--muted);
+}
+/* Opposite corner from "margin", so the two never stack up in 3D. */
+.hero__layer--padding .hero__tag {
+  /* Placed by its start, so it does not move when the mono face arrives. */
+  left: calc(100% - 3.5rem);
+}
+.hero__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.hero__frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.hero__chip {
+  position: absolute;
+  bottom: 100%;
+  left: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.hero__dim {
+  top: 50%;
+  left: calc(100% + 0.25rem);
+  translate: 0 -50%;
+  color: var(--accent);
+  writing-mode: vertical-rl;
+}
+
+/* ---------- Devtools pins ---------- */
+.hero__pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero__pin-item {
+  position: absolute;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  white-space: nowrap;
 }
-.hero__path {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--text-muted);
-}
-.hero__stats {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.hero__act {
+.hero__note {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.hero__note::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero__lead {
+  width: 1.5rem;
+  height: 2px;
+}
+.hero__lead line {
+  stroke: color-mix(in srgb, var(--text) 40%, transparent);
+  stroke-width: 1;
+}
+/* Small screens keep two pins, laid over the lower corners. */
+.hero__pin-item--salla,
+.hero__pin-item--shopify {
+  display: none;
+}
+.hero__pin-item--wordpress {
+  top: 58%;
+  right: 68%;
+}
+.hero__pin-item--sites {
+  top: 72%;
+  left: 60%;
+  flex-direction: row-reverse;
+}
+
+/* ---------- Actions ---------- */
+.hero__act {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
 }
-
-/* ---------- Phone and tablet, moving: headline window, then the portrait ---------- */
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  html[data-js] .hero__window {
-    display: block;
-    position: relative;
-    width: 100%;
-    max-width: 34rem;
-    aspect-ratio: 1050 / 760;
-    overflow: clip;
-    order: -1;
-  }
-  /* The stage behind the letters: a bright sweep with the face in it. */
-  html[data-js] .hero__window::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(90% 90% at 50% 40%, var(--text), color-mix(in oklab, var(--accent) 80%, var(--bg)) 70%, var(--accent));
-  }
-  html[data-js] .hero__peek {
-    display: block;
-    position: absolute;
-    inset: -4% 12% auto;
-    transform-origin: 50% 20%;
-  }
-  html[data-js] .hero__peek img {
-    display: block;
-    width: 100%;
-    height: auto;
-    opacity: 0.72;
-  }
-  html[data-js] .hero__knock {
-    position: absolute;
-    inset: 0;
-  }
-  html[data-js] .hero__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.hero__cta {
+  box-shadow: 0 0 2rem -0.25rem var(--accent-glow);
 }
 
-/* Phone: the name sits on the faded foot of the portrait; the actions come first. */
-@media (max-width: 1023px) {
-  .hero__stage {
-    gap: 0.75rem;
-  }
-  .hero__who {
-    margin-top: -4rem;
-  }
-  .hero__name {
-    margin-top: 0;
-  }
-  .hero__platforms,
-  .hero__stats {
-    order: 1;
-  }
-}
-@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
-  .hero__who {
-    margin-top: -2rem;
-  }
-}
-
-/* ---------- Desktop: the final composition ---------- */
 @media (min-width: 1024px) {
-  .hero__stage {
+  .hero__pin {
     display: block;
     height: 100svh;
-    min-height: 40rem;
+    min-height: 36rem;
     padding: 0;
-    text-align: left;
-    --edge: max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter));
-    /* 945px is half the file's height: never drawn above its own pixels at 2x. */
-    --fh: min(76svh, 945px);
-    --fw: calc(var(--fh) * 1020 / 1890);
   }
-  .hero__figure {
+  .hero__copy {
     position: absolute;
-    bottom: 0;
-    left: calc(63vw - var(--fw) * 0.47);
-    width: var(--fw);
-    height: var(--fh);
-    transform-origin: 47% 17%;
-  }
-  .hero__who {
-    position: absolute;
-    left: var(--edge);
-    top: 50%;
-    width: min(32rem, 38vw);
-    translate: 0 -55%;
+    top: max(18vh, calc(var(--header-h) + 2rem));
+    left: 6vw;
   }
   .hero__name {
-    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-size: clamp(56px, 11vw, 180px);
   }
-  .hero__platforms {
-    position: absolute;
-    left: var(--edge);
-    bottom: 6.5rem;
-    justify-content: flex-start;
-    max-width: min(44rem, 100vw - 2 * var(--edge) - 27rem);
+  .hero__role {
+    max-width: none;
   }
-  .hero__path {
-    display: block;
+  .hero__stack {
+    --h: 78svh;
     position: absolute;
-    left: var(--edge);
-    top: calc(var(--header-h) + 1rem);
+    bottom: 0;
+    /* Right of centre, and never under the name (the name is about 4.25 of its own size wide). */
+    left: max(calc(6vw + 4.4 * clamp(56px, 11vw, 180px)), calc(66% - var(--h) * 0.27));
+    margin: 0;
   }
-  .hero__stats {
-    position: absolute;
-    left: var(--edge);
-    bottom: 6.5rem;
+  .hero__pin-item--salla,
+  .hero__pin-item--shopify {
+    display: flex;
+  }
+  .hero__lead {
+    width: 4.5rem;
+  }
+  /* Left pins sit below the copy; right pins above the actions. */
+  .hero__pin-item--salla {
+    top: 66%;
+    right: 100%;
+  }
+  .hero__pin-item--wordpress {
+    top: 84%;
+    right: 102%;
+  }
+  .hero__pin-item--shopify {
+    top: 14%;
+    left: 102%;
+    flex-direction: row-reverse;
+  }
+  .hero__pin-item--sites {
+    top: 46%;
+    left: 100%;
   }
   .hero__act {
     position: absolute;
-    right: var(--edge);
-    bottom: 5.5rem;
+    right: var(--gutter);
+    bottom: 4vh;
   }
-  .hero__act > :last-child {
-    background-color: color-mix(in oklab, var(--bg) 85%, transparent);
+  /* Narrow desktops: the right pins sit over the edge of the stack, inside the screen. */
+  @media (max-width: 1279.98px) {
+    .hero__lead {
+      width: 2rem;
+    }
+    .hero__pin-item--shopify,
+    .hero__pin-item--sites {
+      left: 76%;
+    }
   }
-}
-/* Still desktop: the figures line sits above the platforms. */
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-  .hero__stats {
-    bottom: 9rem;
+  /* While the layers move (pinned): their own layers, released afterwards. */
+  .hero[data-pin-active] :is(.hero__box, .hero__layer) {
+    will-change: transform;
+  }
+  /* The next section slides up over the last fifteen percent of the pinned scroll. */
+  .hero[data-pinned] + * {
+    position: relative;
+    z-index: 2;
+    margin-top: -22.5svh;
+    background-color: var(--bg);
+    box-shadow: 0 -1px 0 var(--line-strong);
   }
 }
 
-/* ---------- Desktop, moving: held for 160vh, from CSS alone ---------- */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html[data-js] .hero {
-    height: 260svh;
+/* ---------- Before the intro (the head script sets data-js, so this applies at first paint) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .hero:not([data-played]) [data-in="layer"] {
+    opacity: 0.01;
+    transform: translateY(30px);
+    /* If the script never arrives, the hero shows itself. */
+    animation: hero-failsafe 0s 6s forwards;
   }
-  html[data-js] .hero__stage {
-    position: sticky;
-    top: 0;
+  html[data-js] .hero:not([data-played]) [data-in="name"] {
+    transform: translateY(100%);
+    animation: hero-failsafe 0s 6s forwards;
   }
-  html[data-js] .hero__light {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: radial-gradient(60% 75% at 50% 45%, var(--text), color-mix(in oklab, var(--accent) 80%, var(--bg)) 60%, color-mix(in oklab, var(--accent) 55%, var(--bg)));
-  }
-  /* The portrait is behind the knockout: seen only through the letters until it fades. */
-  html[data-js] .hero__figure {
-    z-index: -1;
-    /* Where the flight starts, before the script arrives (hero-motion.ts START, FACE). */
-    transform: translate(calc(55.5vw - 63vw), calc(34svh - (100svh - var(--fh)) - var(--fh) * 0.17)) scale(1.34);
-  }
-  html[data-js] .hero__window {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-  html[data-js] .hero__knock {
-    position: absolute;
-    inset: 0;
-  }
-  html[data-js] .hero__level,
-  html[data-js] .hero__cut--wide {
-    display: block;
-    position: absolute;
-    inset: 0;
-  }
-  html[data-js] .hero__cut--tall {
-    display: none;
-  }
-  html[data-js] .hero__knock > .hero__caretbox.hero__cut--wide {
-    z-index: 1;
-  }
-  html[data-js] .hero__veil {
-    display: block;
-    position: absolute;
-    inset: -12% -30% 0;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--text) 30%, transparent), transparent);
-  }
-  html[data-js] .hero__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  /* Revealed by the scroll; hidden from the first paint. */
-  html[data-js] :is(.hero__name, .hero__role, .hero__platforms) {
+  /* Hidden outright, not just clear: a chip that reflows when its font arrives must not count as a shift. */
+  html[data-js] .hero:not([data-played]) .hero__pin-item {
     visibility: hidden;
+    animation: hero-failsafe 0s 6s forwards;
   }
-  html[data-js] .hero__stats {
-    bottom: 6.5rem;
-  }
-  .hero__stage[data-live] :is(.hero__figure, .hero__light) {
-    will-change: transform, opacity;
-  }
-}
-
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  /* Rasterised once at their own zoom, then only composited. */
-  html[data-js] .hero__level {
-    will-change: transform, opacity;
-  }
-  html[data-js] .hero__plug {
-    will-change: opacity;
+  html[data-js] .hero:not([data-played]) [data-in="fade"] {
+    opacity: 0;
+    animation: hero-failsafe 0s 6s forwards;
   }
 }
-@media (max-width: 1023px) {
-  .hero__level,
-  .hero__caretbox.hero__cut--wide {
-    display: none;
-  }
-}
-
-/* The code field drifts, very slowly. `translate`, so the pointer parallax keeps `transform`. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html[data-js] .hero__glyphs pre {
-    animation: hero-drift 36s ease-in-out infinite alternate;
-  }
-}
-@keyframes hero-drift {
+@keyframes hero-failsafe {
   to {
-    translate: -2.5rem -2rem;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Reduced motion: the layers stand slightly apart, pins showing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero__layer--margin {
+    translate: -0.5rem -0.75rem;
+  }
+  .hero__layer--padding {
+    translate: -0.25rem -0.375rem;
+  }
+  .hero__layer--content {
+    translate: 0.25rem 0.375rem;
   }
 }

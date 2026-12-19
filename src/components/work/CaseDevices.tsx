@@ -41,7 +41,8 @@ function Screen({ shot, label, alt, sizes, box, fold }: ScreenProps) {
 export default function CaseDevices({ name, host, desktop, mobile }: Props) {
   return (
     <div className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_23%] md:gap-6">
-      <figure className="device-browser device-browser--static [container-type:inline-size]">
+      {/* Where a Work card's screenshot lands (components/transition/effects.ts). */}
+      <figure data-expand-target className="device-browser device-browser--static [container-type:inline-size]">
         <div className="device-browser__bar" aria-hidden="true">
           <i />
           <i />

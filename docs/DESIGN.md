@@ -23,11 +23,10 @@ A dark, calm, code-flavoured studio site for one developer. The work (Work page)
 | `--text-subtle` | `#80857E` | Meta labels, copyright | 5.2:1 |
 | `--line` / `--line-strong` | white at 8% / 16% | Dividers, outlines | — |
 | `--field-line` | white at 38% | Form field edges (3:1 as a control boundary) | — |
-| `--accent` | `#ADE67D` | The logo's lime, softened: primary button, active state, cursor, focus ring | 13.4:1 |
-| `--accent-ink` | `#0B0C0B` | Text on lime | 13.4:1 |
+| `--accent` | `#8FC35E` | The logo's lime, deepened: primary button, active state, cursor, focus ring | 9.4:1 |
+| `--accent-ink` | `#0B0C0B` | Text on lime | 9.4:1 |
 | `--accent-soft` | lime at 11% | Selected chips, hover washes | — |
 | `--accent-glow` | lime at 38% | Soft halo: large display text (`text-shadow`) and still gradient layers only | — |
-| `--rim` | lime at 60% | The rim light on the hero cut-out only | — |
 | `--danger` | `#F2B36B` | Form errors only (field ring, error text, terminal errors) | 10.6:1 |
 
 Why:
@@ -206,12 +205,15 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 - **Left out on purpose:** no clock, no time zone, no reply-time line.
 
 ### Page transitions
-The letterbox (`TransitionProvider.tsx` drives the router, `letterbox.ts` the cover, `styles/transitions.css` the look), ported from radwa-portfolio. Web Animations on transform and opacity only; no GSAP, no View Transitions API.
+`TransitionProvider.tsx` drives the router; `select.ts` is the one place that picks a transition from the two routes; `letterbox.ts` and `effects.ts` play them (`styles/transitions.css`). Web Animations on transform, opacity and clip-path only; no View Transitions API. One runs at a time: a new navigation ends a running effect instantly (the letterbox takes new requests under the same cover).
 
 | Kind | When | What happens |
 |---|---|---|
-| letterbox | Every route change | Two `--surface-1` bars with a lime hairline and soft glow close from top and bottom, the destination (`~/work/slug`) on the seam line, film grain (0.08) while covered. The old page steps back (-14px, 0.5); the new one is built behind the bars and settles (18px, 0.6 -> 1) as they open |
-| fade | Reduced motion | Instant change, the new page fades in (150ms) |
+| letterbox | The default | Two `--surface-1` bars with a lime hairline and soft glow close from top and bottom; the destination is typed on the seam as a command (`cd /work`, mono 11px, lime at 70%) over a faint dot grid (4%). The old page steps back (-14px, 0.5; a pinned hero only fades); the new one is built behind the bars and settles as they open |
+| expand / shrink | Work card to its project, and back | The card's desktop screenshot flies to the project's desktop frame (620ms) while Work steps back to 40%. Back: scroll position is restored first, then the frame flies into its card |
+| deploy | Project to project | The old page gives way (8vw, to 0.4) as the next slides in from the right behind a lime line (560ms); previous is mirrored. Arrow keys too |
+| chapter | Platform rail on Work (`work/chapter-swap.ts`) | The chapter's projects and name fold up and out, the page jumps, the chosen name comes up and its projects step in (about 520ms) |
+| fade | Reduced motion | Instant change with a short fade (150ms; 200ms between Work and project pages, and for chapters) |
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
 - **Timing:** `src/lib/motion-tokens.ts` is the one place (cover 470ms, hold 170ms, reveal 560ms; easings `cover`, `inOut`, `out`), also published as `--t-*` / `--e-*`.
@@ -353,7 +355,7 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 
 | # | Section | Composition | Ground |
 | --- | --- | --- | --- |
-| 1 | Hero (`Hero`, "through the letters") | "I build stores / that sell." set full width, the letters a window onto a lit stage with the studio portrait (arms crossed). Desktop: the stage is sticky for 160vh and the camera flies into the O of STORES (the knockout is drawn once per power of two and only composited), its counter opens, the light dims, and the portrait settles beside the name, role and platform row. Phone: headline window and portrait stacked, a short scale, no hold. Reduced motion or no script: the final composition, still | own glyph field, lime rim |
+| 1 | Hero (`Hero`, "inspect") | The portrait as an element under devtools: margin, padding and content layers around it, the name set large beside it, "2,000+ websites built", two actions. Desktop: pinned for 150% of the screen, the box turns and comes apart in 3D, four pins name the platforms, then it closes up and the next section slides over. Below 1024px: no pin, the layers part flat with two pins. Reduced motion or no script: the composed layout, still | `grid-calm` (still) |
 | 2 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
 | 3 | Proof | Ruled figures that roll like an odometer | `wave` |
 | 4 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
@@ -367,7 +369,7 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Auto-advance (`useCycle`, `src/lib/use-cycle.ts`):** a CSS timer bar drives the next step; hover and focus hold it, a pause button stops it (WCAG 2.2.2), it runs only in view and never under reduced motion.
-- **Hero portrait:** `npm run hero:portrait` (`scripts/hero-portrait.mts`) crops the camera original in `raw/` waist-up, removes the curtain with `@imgly/background-removal-node` (medium), chokes and feathers the edge 1px, pulls the red curtain light out of skin and clothes, adds soft contrast and clarity, and fades the foot into the alpha. Writes `public/images/me/hero-portrait-cutout.webp` (1020x1890), the rim shape `hero-rim-cutout.webp` and the placeholder. Never displayed taller than 945 CSS px. The lime rim light and halo are drawn by the page from tokens.
+- **Hero portrait:** `npm run hero:portrait` (`scripts/hero-portrait.mts`) crops the camera original in `raw/` waist-up, removes the curtain with `@imgly/background-removal-node` (medium), chokes and feathers the edge 1px, pulls the red curtain light out of skin and clothes, adds soft contrast and clarity, and fades the foot into the alpha. Writes `public/images/me/hero-portrait-cutout.webp` (1020x1890); the home route preloads it.
 - **Gap to fill:** the data has no standalone landing page, so that tab shows the closest one and says so (`TODO(Mohamed)` in `RealWork.tsx`). Portfolio and custom app show the same two sites.
 - **Heavy pictures:** rail and switcher images mount through `useNear`, because native lazy loading started them during the first paint.
 - **Reduced motion:** the hero is its final composition, still, one screen tall, the deck does not stack, the process is a plain list, the carousel and project tour do not auto-move.

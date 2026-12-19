@@ -1,6 +1,7 @@
 /*
- * Route transitions: the letterbox (components/transition/letterbox.ts). Hidden, and
- * costing nothing, except while a page changes. Only transform and opacity move.
+ * Route transitions: the letterbox (components/transition/letterbox.ts) and the two
+ * pieces the project-to-project push adds (effects.ts). Hidden, and costing nothing,
+ * except while a page changes. Only transform and opacity move.
  */
 [data-page-sheet] {
   position: relative;
@@ -46,9 +47,12 @@
     0 0 1.5rem var(--accent-glow);
   transform: translateY(101%);
 }
-.letterbox__grain {
+/* The site's dot grid, faint. */
+.letterbox__dots {
   position: absolute;
   inset: 0;
+  background-image: radial-gradient(var(--text) 1px, transparent 1.5px);
+  background-size: 1.5rem 1.5rem;
   opacity: 0;
 }
 /* The destination, sitting on the seam line. */
@@ -62,12 +66,37 @@
   overflow: hidden;
   background: var(--surface-1);
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: 0.6875rem;
   line-height: 1.6;
-  color: var(--muted);
-  white-space: nowrap;
+  color: color-mix(in srgb, var(--accent) 70%, transparent);
+  white-space: pre;
   text-overflow: ellipsis;
   opacity: 0;
+}
+
+/* ---------- Project to project: the old page as a still, and the line that leads ---------- */
+.deploy-old {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+.deploy-old__page {
+  position: relative;
+  background: var(--bg);
+}
+.deploy-line {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  z-index: 32;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 1.5rem var(--accent-glow);
+  pointer-events: none;
 }
 
 /* ---------- In-page anchors: a short highlight where you land ---------- */

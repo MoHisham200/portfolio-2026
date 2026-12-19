@@ -6,8 +6,11 @@ import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { setCovering } from "@/lib/page-events";
 import { time } from "@/lib/motion-tokens";
 import { createLetterbox, type Change } from "./letterbox";
+import { finishEffect, runEffect } from "./effects";
+import { hasOwnTransition, selectTransition } from "./select";
 
-type TransitionContextValue = { navigate: (href: string) => void };
+type Direction = "next" | "prev";
+type TransitionContextValue = { navigate: (href: string, direction?: Direction) => void };
 
 const TransitionContext = createContext<TransitionContextValue>({ navigate: () => {} });
 
@@ -15,9 +18,6 @@ export const usePageTransition = () => useContext(TransitionContext);
 
 /** Sent when a same-page link changes only the query or names a filter (the Work platforms). */
 export const SEARCH_EVENT = "mh:search";
-
-/** A route that takes longer than this to arrive is shown without waiting further. */
-const COMMIT_TIMEOUT = 2500;
 
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 /** Two frames, so the new page has laid out and painted. rAF does not run in a hidden tab. */
@@ -30,8 +30,11 @@ async function painted() {
   await Promise.all([frames(), Promise.race([Promise.all(first.map((img) => img.decode().catch(() => {}))), pause(time.pageHold)])]);
 }
 
-/** The path as it reads on the seam line. */
-const seam = (path: string) => (path === "/" ? "~" : `~${path.replace(/\/$/, "")}`);
+/** The path as the command typed on the seam line, kept short: "cd /work", "cd /work/…". */
+function seam(path: string) {
+  const clean = path.replace(/\/$/, "") || "/";
+  return clean.length <= 8 ? `cd ${clean}` : `cd /${clean.split("/")[1]}${clean.indexOf("/", 1) > 0 ? "/…" : ""}`;
+}
 
 /** Scroll to an element on this page and mark it briefly, so the eye lands there. */
 export function jumpTo(hash: string): boolean {
@@ -49,10 +52,12 @@ export function jumpTo(hash: string): boolean {
 }
 
 /**
- * Every route change goes through the letterbox (./letterbox.ts): links, ⌘K, the
- * menu, the assistant, the arrow keys and, through a router blocker, back and
- * forward. The new page opens at the top. Reduced motion: an instant change with a
- * short fade.
+ * Every route change goes through here: links, ⌘K, the menu, the assistant, the
+ * arrow keys and, through a router blocker, back and forward. ./select.ts picks the
+ * transition from the two routes: the letterbox (./letterbox.ts) unless a card can
+ * expand into its project, shrink back into it, or one project can push the next
+ * (./effects.ts). The new page opens at the top. Reduced motion: an instant change
+ * with a short fade.
  */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
   const routerNavigate = useNavigate();
@@ -62,11 +67,18 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   const pending = useRef<string | null>(null);
   const box = useRef<ReturnType<typeof createLetterbox> | null>(null);
   const firstPath = useRef(true);
+  /** Where Work was scrolled when it was left, so the way back lands on the same card. */
+  const workScroll = useRef(0);
+  /** Position of each history entry, to tell back from forward. */
+  const entries = useRef(new Map<string, number>());
+  const currentEntry = useRef(0);
+  const lastPath = useRef(pathname);
+  const location = useLocation();
   const root = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLElement>(null);
   const bottom = useRef<HTMLElement>(null);
   const label = useRef<HTMLSpanElement>(null);
-  const grain = useRef<HTMLDivElement>(null);
+  const dots = useRef<HTMLDivElement>(null);
   const [next, setNext] = useState("");
 
   // Back and forward are held until the bars have closed. Same-page entries (a hash) pass.
@@ -82,19 +94,23 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     held.current = blocker;
   }, [blocker]);
 
-  /** Start the router moving with `go`, resolve once the new route is painted (or after the timeout). */
+  /**
+   * Start the router moving with `go`, resolve once the new route is painted (or after
+   * the timeout). `onCommit` runs when it is in the DOM, before the first paint.
+   */
   const swap = useCallback(
-    (path: string, go: () => void) =>
+    (path: string, go: () => void, onCommit?: () => void) =>
       new Promise<void>((resolve) => {
-        const timer = window.setTimeout(() => {
-          console.warn(`[transition] ${path} did not arrive within ${COMMIT_TIMEOUT}ms; revealing the page anyway`);
-          committed.current = null;
-          resolve();
-        }, COMMIT_TIMEOUT);
         const done = () => {
           window.clearTimeout(timer);
+          onCommit?.();
           void painted().then(resolve);
         };
+        const timer = window.setTimeout(() => {
+          console.warn(`[transition] ${path} did not arrive within ${time.routeTimeout}ms; showing the page anyway`);
+          if (committed.current === done) committed.current = null;
+          resolve();
+        }, time.routeTimeout);
         // Already there (the visitor came back to it meanwhile): no new render will come.
         if (path === currentPath.current) {
           go();
@@ -135,6 +151,31 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     [swap],
   );
 
+  /** A route change from `currentPath`: pick its transition and run it. */
+  const start = useCallback(
+    (path: string, hash: string, go: () => void, direction: Direction) => {
+      // One at a time: a new request ends a running effect where it was going. (The
+      // letterbox takes new requests itself, under the same cover.)
+      finishEffect();
+      if (/^\/work\/?$/.test(currentPath.current)) workScroll.current = window.scrollY;
+      const kind = box.current?.isActive() ? "letterbox" : selectTransition(currentPath.current, path);
+      if (kind === "letterbox") return play(path, hash, go);
+      pending.current = path;
+      runEffect(kind, {
+        to: path,
+        dir: direction,
+        restoreY: workScroll.current,
+        swap: (onCommit) => swap(path, go, onCommit),
+        onDone: () => {
+          pending.current = null;
+          setNext("");
+          if (hash) jumpTo(hash);
+        },
+      });
+    },
+    [play, swap],
+  );
+
   useEffect(() => {
     history.scrollRestoration = "manual";
     const letterbox = createLetterbox({
@@ -142,7 +183,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       top: top.current!,
       bottom: bottom.current!,
       label: label.current!,
-      grain: grain.current!,
+      dots: dots.current!,
     });
     box.current = letterbox;
     // Reduced motion turned on mid-change: drop the cover, still arrive.
@@ -169,22 +210,26 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     return () => {
       reduced.removeEventListener("change", onReduced);
       document.removeEventListener("click", onClick);
+      finishEffect();
       letterbox.cancel();
     };
   }, []);
 
-  // A held back / forward: cover, then let it through.
+  // A held back / forward: run its transition, then let it through.
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    const { pathname: path, hash } = blocker.location;
+    const { pathname: path, hash, key } = blocker.location;
     void prefetchPage(path);
-    play(path, hash, () => {
+    const target = entries.current.get(key);
+    // Not history.state: at this moment it may still name the entry being popped to.
+    const direction = target !== undefined && target < currentEntry.current ? "prev" : "next";
+    start(path, hash, () => {
       if (held.current.state === "blocked") held.current.proceed();
-    });
-  }, [blocker.state, blocker.location, play]);
+    }, direction);
+  }, [blocker.state, blocker.location, start]);
 
   const navigate = useCallback(
-    (href: string) => {
+    (href: string, direction: Direction = "next") => {
       const target = new URL(href, window.location.href);
       const heading = pending.current ?? window.location.pathname;
       if (target.pathname === heading) {
@@ -204,6 +249,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       }
       void prefetchPage(target.pathname);
       const go = () => void routerNavigate(href);
+      finishEffect();
       if (prefersReducedMotion()) {
         void swap(target.pathname, go).then(() => {
           if (target.hash) jumpTo(target.hash);
@@ -211,14 +257,21 @@ export default function TransitionProvider({ children }: { children: ReactNode }
         return;
       }
       setNext(target.pathname);
-      play(target.pathname, target.hash, go);
+      start(target.pathname, target.hash, go, direction);
     },
-    [play, routerNavigate, swap],
+    [start, routerNavigate, swap],
   );
 
   // The new route is in the DOM: put it at the top, measured, before it is shown.
   useLayoutEffect(() => {
+    currentEntry.current = history.state?.idx ?? 0;
+    entries.current.set(location.key, currentEntry.current);
+  }, [location.key]);
+
+  useLayoutEffect(() => {
     currentPath.current = pathname;
+    const from = lastPath.current;
+    lastPath.current = pathname;
     if (firstPath.current) {
       firstPath.current = false;
       return;
@@ -229,7 +282,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     // link that no longer exists.
     document.getElementById("main")?.focus({ preventScroll: true });
     if (prefersReducedMotion()) {
-      document.querySelector("[data-page-sheet]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time.pageFade, easing: "linear" });
+      const duration = hasOwnTransition(from, pathname) ? time.crossfade : time.pageFade;
+      document.querySelector("[data-page-sheet]")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing: "linear" });
     }
     const done = committed.current;
     committed.current = null;
@@ -243,7 +297,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       <div ref={root} className="letterbox" aria-hidden="true">
         <i ref={top} className="letterbox__bar letterbox__bar--top" />
         <i ref={bottom} className="letterbox__bar letterbox__bar--bottom" />
-        <div ref={grain} className="letterbox__grain" />
+        <div ref={dots} className="letterbox__dots" />
         <span ref={label} className="letterbox__label" translate="no" />
       </div>
     </TransitionContext.Provider>

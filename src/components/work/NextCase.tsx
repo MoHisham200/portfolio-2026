@@ -27,7 +27,7 @@ export default function NextCase({ children, next, prev }: Props) {
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable], dialog")) return;
       if (e.key === "ArrowRight") navigate(next);
-      else if (e.key === "ArrowLeft") navigate(prev);
+      else if (e.key === "ArrowLeft") navigate(prev, "prev");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -39,7 +39,7 @@ export default function NextCase({ children, next, prev }: Props) {
     el.style.transition = "";
     el.style.transform = "";
     if (dx <= -THRESHOLD) navigate(next);
-    else if (dx >= THRESHOLD) navigate(prev);
+    else if (dx >= THRESHOLD) navigate(prev, "prev");
   };
 
   return (

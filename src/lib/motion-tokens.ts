@@ -9,6 +9,14 @@ export const time = {
   pageReveal: 560,
   pageSettle: 140, // the new page lands this long after the bars have left
   pageFade: 150, // reduced motion: the new page fades in, nothing moves
+  // The other transitions (components/transition/effects.ts).
+  expand: 620, // a card's screenshot flies into its project, and back
+  expandDim: 160, // the page being left steps back first
+  expandHandOff: 120, // the flying copy gives way to the real frame
+  deploy: 560, // next / previous project
+  chapter: 520, // platform to platform on Work
+  crossfade: 200, // reduced motion, for the three above
+  routeTimeout: 2500, // a route that takes longer is shown without waiting
 };
 
 export const ease = {

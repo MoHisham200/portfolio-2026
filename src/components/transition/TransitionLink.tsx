@@ -26,7 +26,8 @@ export default function TransitionLink({ href, onClick, onPointerEnter, onFocus,
     )
       return;
     e.preventDefault();
-    navigate(href);
+    // data-dir="prev": the way back through a list, for transitions that have a direction.
+    navigate(href, e.currentTarget.dataset.dir === "prev" ? "prev" : "next");
   };
 
   // Intent (hover, focus, first touch): the next page's HTML and hero picture too.

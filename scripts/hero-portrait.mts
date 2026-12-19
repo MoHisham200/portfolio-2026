@@ -1,13 +1,12 @@
 /*
  * The Home hero portrait, from the camera original (arms crossed, red curtain):
  * waist-up crop, background removed, the curtain's red cast taken out of skin and
- * clothes, soft contrast and a little clarity. Colour, never black and white. The
- * rim light and vignette are NOT baked in: the page draws them (styles/hero.css).
+ * clothes, soft contrast and a little clarity. Colour, never black and white.
  *
  *   npm run hero:portrait          (--force re-runs the matting model)
  *
- * raw/ is read only. Writes public/images/me/hero-portrait-cutout.webp (never upscaled)
- * and a tiny see-through placeholder, src/generated/hero-blur.json. `npm run images`
+ * raw/ is read only. Writes public/images/me/hero-portrait-cutout.webp (never
+ * upscaled). `npm run images`
  * makes the AVIF + WebP widths. The model (@imgly/background-removal-node,
  * "medium", the largest the Node package ships) is AGPL and a devDependency only:
  * it runs here and is never bundled.
@@ -156,26 +155,10 @@ const out = await sharp(px, { raw: { width: W, height: H, channels: 4 } })
 await writeFile(OUT, out);
 console.log(`${OUT} ${box.width}×${box.height}`);
 
-// The rim light's shape: the figure minus itself shifted 14px, so only the right-hand
-// edge is left. Its colour is a token, painted by the page through this one mask.
-const { data: cut, info: c } = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-const rim = Buffer.alloc(c.width * c.height * 4, 255);
-for (let y = 0; y < c.height; y++)
-  for (let x = 0; x < c.width; x++) {
-    const i = (y * c.width + x) * 4;
-    const shifted = x + 14 < c.width ? cut[i + 14 * 4 + 3] : 0;
-    rim[i + 3] = Math.round((cut[i + 3] * (255 - shifted)) / 255);
-  }
-const rimFile = await sharp(rim, { raw: { width: c.width, height: c.height, channels: 4 } }).png().toBuffer();
-await sharp(rimFile).resize({ width: 510 }).webp({ quality: 70, alphaQuality: 80 }).toFile("public/images/me/hero-rim-cutout.webp");
-
-const tiny = await sharp(out).resize(20).webp({ quality: 40, alphaQuality: 50 }).toBuffer();
-await writeFile("src/generated/hero-blur.json", JSON.stringify(`data:image/webp;base64,${tiny.toString("base64")}`) + "\n");
-
 // Review sheets (git-ignored): the whole figure and 200% edge crops, on the page ground.
-await mkdir("docs/qa/v2-15", { recursive: true });
+await mkdir("docs/qa/portrait", { recursive: true });
 const ground = "#0b0c0b";
-await sharp(out).flatten({ background: ground }).resize({ height: 1200 }).jpeg({ quality: 90 }).toFile("docs/qa/v2-15/portrait-cut.jpg");
+await sharp(out).flatten({ background: ground }).resize({ height: 1200 }).jpeg({ quality: 90 }).toFile("docs/qa/portrait/portrait-cut.jpg");
 const flat = await sharp(out).flatten({ background: "#8a8f88" }).png().toBuffer();
 const crops = [
   { left: Math.round(box.width * 0.22), top: 0 }, // hair
@@ -188,4 +171,4 @@ const tiles = await Promise.all(
 await sharp({ create: { width: 2540, height: 840, channels: 3, background: ground } })
   .composite(tiles.map((input, i) => ({ input, left: i * 850, top: 0 })))
   .jpeg({ quality: 88 })
-  .toFile("docs/qa/v2-15/portrait-edges.jpg");
+  .toFile("docs/qa/portrait/portrait-edges.jpg");
