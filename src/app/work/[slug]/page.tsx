@@ -198,7 +198,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
               </span>
             </TransitionLink>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-              <TransitionLink href={`/work/${prev.slug}`} data-dir="prev" className="group inline-flex min-h-11 items-center gap-2 text-sm text-text/70 hover:text-text">
+              <TransitionLink href={`/work/${prev.slug}`} data-dir="prev" className="group inline-flex min-h-11 items-center gap-2 text-sm text-text/70 transition-colors duration-200 ease-out-soft hover:text-text">
                 <ArrowLeft className="size-3.5" />
                 <span className="link-draw">Previous: {prev.name}</span>
               </TransitionLink>

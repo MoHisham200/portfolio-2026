@@ -231,6 +231,7 @@
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease-out-soft);
 }
 .real__live:hover {
   background: var(--accent-strong);
@@ -242,6 +243,7 @@
   text-decoration: underline;
   text-underline-offset: 0.3em;
   text-decoration-color: var(--line-strong);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out-soft);
 }
 .real__picks {
   display: flex;

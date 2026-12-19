@@ -50,7 +50,7 @@ export default function Opening() {
               <ul className="flex flex-wrap gap-x-6">
                 {contents.map((c) => (
                   <li key={c.id}>
-                    <a href={`#${c.id}`} className="flex min-h-11 items-center text-muted hover:text-text">
+                    <a href={`#${c.id}`} className="flex min-h-11 items-center text-muted transition-colors duration-200 ease-out-soft hover:text-text">
                       <span className="link-draw">{c.label}</span>
                     </a>
                   </li>

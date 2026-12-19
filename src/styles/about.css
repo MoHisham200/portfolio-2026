@@ -484,36 +484,16 @@
     inset 0 1px 0 var(--glass-highlight),
     inset 0 0 0 1px var(--line);
 }
-/* The lime glow is its own layer: it only fades. */
+/* The lit hairline is its own layer: it only fades. */
 .role::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  box-shadow: 0 0 3rem -0.75rem color-mix(in oklab, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
   opacity: 0;
   pointer-events: none;
-}
-/* The border beam: a sweep turning behind a mask that keeps only a 1px ring. */
-.role__beam {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  padding: 1.5px;
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  mask:
-    linear-gradient(var(--mask) 0 0) content-box,
-    linear-gradient(var(--mask) 0 0);
-  mask-composite: exclude;
-}
-.role__beam i {
-  position: absolute;
-  inset: -60%;
-  background: conic-gradient(transparent 0 72%, var(--accent) 94%, transparent 100%);
 }
 .role:focus-visible {
   outline: 2px solid var(--accent);
@@ -637,14 +617,11 @@
       opacity 400ms var(--ease-p3),
       transform 400ms var(--ease-p3);
   }
-  .role::after,
-  .role__beam {
+  .role::after {
     transition: opacity 400ms var(--ease-p3);
   }
   .role:hover::after,
-  .role:focus-within::after,
-  .role:hover .role__beam,
-  .role:focus-within .role__beam {
+  .role:focus-within::after {
     opacity: 1;
     transition-duration: 600ms;
   }
@@ -680,32 +657,14 @@
     color: var(--brand-color);
   }
 }
-/* The beam turns on its own layer (a transform), paused until the card is lit, so
-   moving quickly between cards never restarts or flickers it. One turn is 4s. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .role__beam i {
-    animation: beam 4s linear infinite paused;
-  }
-  .role:hover .role__beam i,
-  .role:focus-within .role__beam i {
-    animation-play-state: running;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .role__did,
   .role__platforms,
   .role__did > li,
-  .role::after,
-  .role__beam {
+  .role::after {
     transition: none !important;
   }
 }
-@keyframes beam {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 /* ---------- Talk: the tall photograph beside the text ---------- */
 .talk {
   display: grid;

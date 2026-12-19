@@ -8,7 +8,7 @@ import { onFrame } from "@/lib/ticker";
  * attribute. The look lives in styles/hover.css, including the keyboard states.
  *
  *   [data-btn]       magnetic, and the fill wipe starts where the pointer entered
- *   [data-tilt]      tilt up to 4deg, specular and border light follow the pointer
+ *   [data-tilt]      tilt up to 4deg; the hairline on hover is in hover.css
  *   [data-scramble]  the label resolves out of code characters
  *
  * Mouse and trackpad only; nothing here runs on touch or under reduced motion.

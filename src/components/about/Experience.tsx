@@ -115,9 +115,6 @@ export default function Experience() {
                   ))}
                 </ul>
               </div>
-              <span className="role__beam" aria-hidden="true">
-                <i />
-              </span>
             </li>
           ))}
         </ol>

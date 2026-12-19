@@ -41,7 +41,7 @@ export default function HomePage() {
         <SelectedWork />
       </HeroSheet>
 
-      <div className="rounded-[clamp(1.25rem,3vw,2.5rem)] bg-surface-1">
+      <div className="overflow-clip rounded-[clamp(1.25rem,3vw,2.5rem)] bg-surface-1">
         <Proof />
         <Platforms />
       </div>
