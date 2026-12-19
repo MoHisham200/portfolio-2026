@@ -1,0 +1,152 @@
+import { gsap } from "@/lib/gsap";
+import { FINE_POINTER_QUERY, prefersReducedMotion } from "@/lib/motion";
+
+/**
+ * "Strings": the dark around the hero as tightly strung threads that bend away from
+ * the pointer and ripple with the scroll. Ported from Mohamed's prototype; the
+ * numbers are his. The wrapper is what the scroll timeline dims, the canvas is what
+ * fades in.
+ */
+export default function StringField() {
+  return (
+    <div className="field" aria-hidden="true">
+      <canvas />
+    </div>
+  );
+}
+
+const INK = "242,244,240";
+const ACC = "143,195,94";
+const SEG = 28;
+
+type Node = { ox: number; x: number; v: number };
+
+/** Starts the threads on the canvas; returns the cleanup. `visible`: is the hero on screen. */
+export function startStringField(cv: HTMLCanvasElement, visible: () => boolean): () => void {
+  const cx = cv.getContext("2d");
+  if (!cx) return () => {};
+  const reduced = prefersReducedMotion();
+  const P = { x: -9999, y: -9999, vx: 0, px: -9999, py: -9999 };
+  let W = 0;
+  let H = 0;
+  let t = 0;
+  let vel = 0;
+  let lastY = window.scrollY;
+  let strings: Node[][] = [];
+  let settled = false;
+  let last = performance.now();
+  let resizing = 0;
+
+  const draw = () => {
+    const R = W < 700 ? 90 : 150;
+    const sh = H / SEG;
+    let moving = false;
+    strings.forEach((pts, si) => {
+      let near = 0;
+      for (let j = 0; j <= SEG; j++) {
+        const p = pts[j];
+        const y = j * sh;
+        const dx = p.x - P.x;
+        const d = Math.hypot(dx, y - P.y);
+        let f = 0;
+        if (d < R) {
+          const k = 1 - d / R;
+          f = (dx >= 0 ? 1 : -1) * k * k * 26 + P.vx * k * 0.6;
+          near = Math.max(near, k);
+        }
+        const wave = Math.sin(y * 0.012 + t * 1.4 + p.ox * 0.02) * vel * 0.9;
+        p.v += (p.ox + f + wave - p.x) * 0.09;
+        p.v *= 0.82;
+        p.x += p.v;
+        if (Math.abs(p.v) > 0.01) moving = true;
+      }
+      cx.beginPath();
+      cx.moveTo(pts[0].x, 0);
+      for (let j = 1; j <= SEG; j++) {
+        const a = pts[j - 1];
+        const b = pts[j];
+        cx.quadraticCurveTo(a.x, (j - 1) * sh, (a.x + b.x) / 2, (j - 0.5) * sh);
+      }
+      cx.lineTo(pts[SEG].x, H);
+      // Every fourth thread is a touch firmer, like the guide lines of a loom; pushed threads take a little of the accent.
+      const base = si % 4 === 0 ? 0.06 : 0.04;
+      cx.strokeStyle = near > 0.05 ? `rgba(${ACC},${(base + near * 0.28).toFixed(3)})` : `rgba(${INK},${base})`;
+      cx.lineWidth = 1;
+      cx.stroke();
+    });
+    settled = !moving;
+  };
+
+  const frame = () => {
+    const now = performance.now();
+    t += Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const sy = window.scrollY;
+    vel += ((sy - lastY) * 0.08 - vel) * 0.15;
+    lastY = sy;
+    vel = Math.max(-12, Math.min(12, vel));
+    // A pointer that has only just arrived has no speed: it would fling the threads.
+    P.vx = P.px < -999 ? 0 : P.x - P.px;
+    const moved = P.x !== P.px || P.y !== P.py;
+    P.px = P.x;
+    P.py = P.y;
+    // At rest with a still pointer and no scroll nothing changes, so draw nothing.
+    if (!moved && Math.abs(vel) < 0.02 && settled) return;
+    cx.clearRect(0, 0, W, H);
+    draw();
+  };
+
+  const size = () => {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    W = r.width;
+    H = r.height;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const gap = W < 700 ? 22 : 18;
+    strings = Array.from({ length: Math.ceil(W / gap) + 1 }, (_, i) =>
+      Array.from({ length: SEG + 1 }, () => ({ ox: i * gap, x: i * gap, v: 0 })),
+    );
+    settled = false;
+    if (reduced) {
+      t = 3;
+      frame();
+    }
+  };
+
+  const onResize = () => {
+    window.clearTimeout(resizing);
+    resizing = window.setTimeout(size, 200);
+  };
+  const onPointer = (e: PointerEvent) => {
+    const r = cv.getBoundingClientRect();
+    P.x = e.clientX - r.left;
+    P.y = e.clientY - r.top;
+  };
+  const onLeave = () => {
+    P.x = P.y = -9999;
+  };
+  const tick = () => {
+    if (visible() && !document.hidden) frame();
+  };
+
+  size();
+  cv.style.opacity = "1";
+  window.addEventListener("resize", onResize);
+  if (!reduced) {
+    if (window.matchMedia(FINE_POINTER_QUERY).matches) {
+      window.addEventListener("pointermove", onPointer, { passive: true });
+      document.addEventListener("pointerleave", onLeave);
+    }
+    gsap.ticker.add(tick);
+  }
+
+  return () => {
+    window.clearTimeout(resizing);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onPointer);
+    document.removeEventListener("pointerleave", onLeave);
+    gsap.ticker.remove(tick);
+  };
+}

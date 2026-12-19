@@ -110,10 +110,16 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
       <div className="rail__stage">
         <div className="rail__head">
           <h2 id="rail-title" className="text-4xl">
-            Selected work
+            <span className="mk">
+              <span>Selected work</span>
+            </span>
           </h2>
           <p className="text-muted">
-            {projects.length} of the {total} live projects shown on this site
+            <span className="mk">
+              <span>
+                {projects.length} of the {total} live projects shown on this site
+              </span>
+            </span>
           </p>
           <Button href="/work" variant="ghost" arrow className="md:ml-auto">
             All {total}

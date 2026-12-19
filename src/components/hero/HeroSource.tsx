@@ -7,6 +7,7 @@ import { onPageReady } from "@/lib/page-events";
 import BigName, { fitName, NAME_BOX } from "./BigName";
 import PortraitPrint from "./PortraitPrint";
 import ScrambleWord from "./ScrambleWord";
+import StringField, { startStringField } from "./StringField";
 
 if (typeof window !== "undefined") gsap.registerPlugin(useGSAP);
 
@@ -85,6 +86,9 @@ export default function HeroSource() {
       };
 
       let alive = true;
+      let visible = true; // the hero is on screen
+      let offField = () => {};
+      let stopField = () => {};
       let wipeWidth = NAME_BOX.width;
       // Positions depend on the faces and the portrait: measure once both are in.
       void Promise.all([
@@ -97,6 +101,8 @@ export default function HeroSource() {
         // Mid-entrance the wipe is already tweening towards the baked width.
         if (!intro || intro.progress() === 1) wipe.setAttribute("width", String(wipeWidth));
         refreshAll(0);
+        // The threads join once the portrait is in and the page is showing.
+        offField = onPageReady(() => (stopField = startStringField(one<HTMLCanvasElement>(".field canvas"), () => visible)));
       });
 
       /* ---------- Entrance: after the preloader or page change, never before ---------- */
@@ -123,7 +129,6 @@ export default function HeroSource() {
       const chars = q(".say .ch") as HTMLElement[];
       const weights: number[] = [];
       const mouse = { x: -999, y: -999, tx: -999, ty: -999 };
-      let visible = true;
       let nameOn = true;
       let inSay = false;
       let lensR = 0;
@@ -235,7 +240,7 @@ export default function HeroSource() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=800%",
+            end: "+=900%",
             pin: true,
             scrub: 1.4,
             anticipatePin: 1,
@@ -299,7 +304,12 @@ export default function HeroSource() {
           .to(q(".end .mk>span"), { yPercent: 0, duration: 0.1, stagger: 0.04, ease: "expo.out" }, 1.03)
           .to(endActs, { opacity: 1, y: 0, duration: 0.07, ease: "expo.out" }, 1.11)
           .to(me, { y: -14, duration: 0.14, ease: "sine.inOut" }, 1.11)
-          .to({}, { duration: 0.08 }, 1.17); // a short rest before the pin releases
+          .to({}, { duration: 0.08 }, 1.17) // a short rest before the sheet rises
+          // the last screen of the pin: the hero steps back under the next section (HeroSheet)
+          .to(q(".veil"), { opacity: 0.6, duration: 0.16, ease: "power1.in" }, 1.25)
+          .to(me, { scale: 0.58, y: -40, duration: 0.16, ease: "power2.in" }, 1.25)
+          .to(q(".end"), { y: -60, opacity: 0.4, duration: 0.16, ease: "power2.in" }, 1.25)
+          .fromTo(q(".field"), { opacity: 1 }, { opacity: 0.3, duration: 0.16, immediateRender: false }, 1.25);
         return () => {
           tone.v = 0;
           applyTone();
@@ -344,6 +354,8 @@ export default function HeroSource() {
       return () => {
         alive = false;
         offReady();
+        offField();
+        stopField();
         io.disconnect();
         gsap.ticker.remove(tick);
         window.removeEventListener("pointermove", move);
@@ -359,6 +371,7 @@ export default function HeroSource() {
     // The pin wraps the section in a spacer: this element keeps React's own child in place.
     <div ref={root}>
       <section className="hero-source" aria-label="Introduction">
+        <StringField />
         <div className="stage1">
           <BigName />
           <svg className="path" viewBox="0 0 1400 300" preserveAspectRatio="none" aria-hidden="true">
@@ -466,6 +479,7 @@ export default function HeroSource() {
             <Actions />
           </div>
         </div>
+        <div className="veil" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
       </section>
     </div>

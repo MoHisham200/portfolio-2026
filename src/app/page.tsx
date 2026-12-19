@@ -1,3 +1,4 @@
+import HeroSheet from "@/components/hero/HeroSheet";
 import HeroSource from "@/components/hero/HeroSource";
 import { PORTRAIT, PORTRAIT_BW, PORTRAIT_SIZES, portraitSet } from "@/components/hero/portrait";
 import Proof from "@/components/home/Proof";
@@ -36,7 +37,9 @@ export default function HomePage() {
   return (
     <>
       <HeroSource />
-      <SelectedWork />
+      <HeroSheet>
+        <SelectedWork />
+      </HeroSheet>
 
       <div className="rounded-[clamp(1.25rem,3vw,2.5rem)] bg-surface-1">
         <Proof />
