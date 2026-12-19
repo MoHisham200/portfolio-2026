@@ -1,27 +1,22 @@
 import type { RefObject } from "react";
 import { FINE_POINTER_QUERY, useMotion, type Motion } from "@/lib/motion";
 import { isCovered, onPageReady } from "@/lib/page-events";
-import { scrollToTarget } from "@/lib/lenis";
-import { onFrame } from "@/lib/ticker";
 
-/** Same query as the CSS that gives the hero its height (styles/hero.css). */
+/** The same queries the CSS uses (styles/hero.css). */
 const HELD = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
-/** Depth the camera travels, px, and the share of the scroll it takes. */
-const TRAVEL = 3400;
-const FLIGHT = 0.74;
+const STACKED = "(max-width: 1023px) and (prefers-reduced-motion: no-preference)";
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-
-/**
- * How visible a screenshot is at a depth: faint far away, gone once it passes the eye.
- * Returned in steps, never a continuous value: opacity is only written when the step
- * changes (and CSS eases between steps), not once per frame on every card.
- */
-const STEPS = 6;
-const seen = (z: number) => {
-  const v = z < 100 ? clamp(0.3 + ((z + 2500) / 2600) * 0.55, 0.3, 0.85) : 0.85 * clamp(1 - (z - 100) / 500, 0, 1);
-  return Math.round(v * STEPS) / STEPS;
-};
+/** The share of the hold the flight into the letter takes. */
+const FLIGHT = 0.6;
+/** Where the face sits in the portrait file, and where it starts on screen. */
+const FACE = { x: 0.47, y: 0.17 };
+const START = { x: 0.555, y: 0.34, scale: 1.34 };
+/** "O" of "I BUILD STORES". */
+const O_INDEX = 10;
+/** The wide knockout's viewBox, as rendered (Hero.tsx). */
+const WIDE_VIEW = "-50 -45 1100 500";
+/* Not zero: the browser then draws every level up front, not mid-scroll (a 70ms frame each). */
+const WAITING = "0";
 
 export function useHeroMotion(root: RefObject<HTMLElement | null>) {
   useMotion(
@@ -30,14 +25,7 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
       if (!el) return;
       const mm = motion.gsap.matchMedia();
       mm.add(HELD, () => held(motion, el));
-      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-        // Phone: no hold. The screenshots just drift up a little slower than the page.
-        motion.gsap.to(el.querySelector(".hero__field"), {
-          y: 64,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.8 },
-        });
-      });
+      mm.add(STACKED, () => stacked(motion, el));
       mm.add("(prefers-reduced-motion: no-preference)", () => enter(motion, el));
       return () => mm.revert();
     },
@@ -47,90 +35,124 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
 }
 
 /** Entrance, only while the preloader or a page transition still covers the page. Under 1.2s. */
-function enter({ gsap, SplitText }: Motion, el: HTMLElement) {
+function enter({ gsap }: Motion, el: HTMLElement) {
   if (!isCovered()) return;
-  const split = SplitText.create(el.querySelectorAll(".hero__word"), { type: "chars" });
+  const all = (s: string) => el.querySelectorAll<HTMLElement>(s);
   const tl = gsap
-    .timeline({ paused: true, onComplete: () => split.revert() })
-    .from(split.chars, { yPercent: 40, autoAlpha: 0, duration: 0.6, stagger: 0.022 }, 0)
-    .from(el.querySelector(".hero__me-in"), { y: 48, autoAlpha: 0, duration: 0.85 }, 0.1)
-    .from(el.querySelectorAll(".hero__copy > *"), { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, 0.3);
+    .timeline({ paused: true })
+    .from(all(".hero__knock"), { scale: 1.07, autoAlpha: 0, duration: 1 }, 0)
+    .from(all(".hero__figure-in"), { y: 40, autoAlpha: 0, duration: 0.9 }, 0.12)
+    .from(all(".hero__path, .hero__stats, .hero__act > *"), { y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, 0.35);
   const off = onPageReady(() => tl.play());
-  return () => {
-    off();
-    split.revert();
-  };
+  return () => off();
+}
+
+/** Phone and tablet: no hold. The letter window opens a little as it leaves. */
+function stacked({ gsap }: Motion, el: HTMLElement) {
+  const win = el.querySelector<HTMLElement>(".hero__window")!;
+  gsap
+    .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: win, start: "top 12%", end: "bottom top", scrub: 0.8 } })
+    .to(el.querySelector(".hero__cut--tall"), { scale: 1.14 }, 0)
+    .to(el.querySelector(".hero__peek"), { scale: 0.94, yPercent: 6 }, 0);
 }
 
 /**
- * Desktop: the hero's stage is sticky for 180vh (height from CSS) and the scroll
- * scrubs one timeline, transform and opacity only: the name halves slide apart, the
- * portrait stays anchored at the bottom and sinks a little while it grows (the
- * camera moving past him), the screenshots rush toward the camera, a lime line types
- * in at 60%, the last screenshot fills the screen and then settles exactly where
- * Selected Work's first card will be.
+ * Desktop: the stage is sticky (height from CSS) and one scrubbed timeline moves a
+ * few large layers, transform and opacity only.
+ *
+ * The flight: scaling one bitmap of the headline 40x would turn it to mush, so the
+ * knockout is drawn once per power of two (1x, 2x, 4x ...), each already zoomed
+ * about the O through its viewBox. The scroll shows the one just below the current
+ * zoom and scales it at most 2x: sharp all the way, nothing repainted per frame.
  */
 function held({ gsap }: Motion, el: HTMLElement) {
-  const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s)!;
+  const q = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)!;
   const stage = q(".hero__stage");
-  const me = q(".hero__me");
-  const feature = el.querySelector<HTMLElement>(".hero__feature");
-  const typed = q(".hero__typed");
-  const typedText = q(".hero__typed-text");
-  const tilt = q(".hero__tilt");
-  const cards = [...el.querySelectorAll<HTMLElement>(".hero__card")].map((node) => ({
-    node,
-    x: Number(node.dataset.x),
-    y: Number(node.dataset.y),
-    z: Number(node.dataset.z),
-    step: -1,
-  }));
-  const rail = el.nextElementSibling as HTMLElement | null;
-  const card = rail?.querySelector<HTMLElement>(".rail__browser") ?? null;
+  const knock = q(".hero__knock");
+  const figure = q(".hero__figure");
 
-  // Selected Work starts one screen early, underneath, so the hand-over is in place.
-  el.setAttribute("data-handoff", "");
-
-  /* The featured shot is laid out large enough to cover the screen, then scaled DOWN
-     into the card, so it is sharp at both ends. */
-  const land = { x: 0, y: 0, scale: 0.4 };
-  const measure = () => {
-    if (!feature || !card) return;
-    const track = card.closest<HTMLElement>(".rail__track")!;
-    const hold = card.closest<HTMLElement>(".rail__stage")!;
-    const c = card.getBoundingClientRect();
-    const t = track.getBoundingClientRect();
-    const h = hold.getBoundingClientRect();
-    const w = card.offsetWidth;
-    const height = card.offsetHeight;
-    const k = Math.max(stage.offsetWidth / w, stage.offsetHeight / height);
-    const bar = card.querySelector<HTMLElement>(".device-browser__bar")!.offsetHeight;
-    feature.style.width = `${w * k}px`;
-    feature.style.height = `${height * k}px`;
-    feature.style.marginLeft = `${(-w * k) / 2}px`;
-    feature.style.marginTop = `${(-height * k) / 2}px`;
-    feature.style.setProperty("--k", String(k));
-    feature.style.setProperty("--bar", `${bar * k}px`);
-    // Measured inside the track and the held stage, so scroll position does not matter.
-    land.x = c.left - t.left + w / 2 - stage.offsetWidth / 2;
-    land.y = c.top - h.top + height / 2 - stage.offsetHeight / 2;
-    land.scale = 1 / k;
-  };
-  measure();
-
-  /* The lime line: written one letter at a time when the scroll passes 60%, and
-     taken back out if it returns. A proxy tween, so it can run backwards. */
-  const line = typedText.dataset.text ?? "";
-  const type = { n: 0 };
+  let levels: { node: HTMLElement; plug: SVGElement; k: number; mx: number; my: number }[] = [];
+  const view = { end: 32, ax: 0, ay: 0, dx: 0, dy: 0 };
+  const zoom = { p: 0 };
   let shown = -1;
-  const write = () => {
-    const n = Math.round(type.n);
-    if (n !== shown) typedText.textContent = line.slice(0, (shown = n));
-  };
-  const typing = gsap.to(type, { n: line.length, duration: 1.1, ease: "none", paused: true, onUpdate: write });
-  let typedOn = false;
+  const template = q(".hero__level");
 
-  const state = { progress: 0, show: isCovered() ? 0 : 1, px: 0, py: 0, tx: 0, ty: 0 };
+  const paint = () => {
+    if (!levels.length) return;
+    const s = Math.pow(view.end, zoom.p);
+    let i = levels.length - 1;
+    while (i > 0 && levels[i].k > s) i--;
+    const level = levels[i];
+    if (i !== shown) {
+      if (levels[shown]) levels[shown].node.style.opacity = WAITING;
+      level.node.style.opacity = "1";
+      shown = i;
+    }
+    const x = view.dx * zoom.p - level.mx;
+    const y = view.dy * zoom.p - level.my;
+    // The counter of the O is plugged at rest and opens as the camera closes in.
+    level.plug.style.opacity = String(1 - gsap.utils.clamp(0, 1, (zoom.p - 0.12) / 0.4));
+    level.node.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(s / level.k).toFixed(5)})`;
+  };
+
+  const clear = () => {
+    levels.slice(1).forEach((l) => l.node.remove());
+    levels = [];
+    shown = -1;
+    template.removeAttribute("style");
+    template.querySelectorAll("svg").forEach((svg) => {
+      svg.removeAttribute("style");
+      svg.setAttribute("viewBox", WIDE_VIEW);
+    });
+  };
+
+  const build = () => {
+    clear();
+    const text = template.querySelector<SVGTextElement>(".hero__measure text")!;
+    const cell = text.getExtentOfChar(O_INDEX);
+    const size = Number(text.getAttribute("font-size"));
+    const world = { x: cell.x + cell.width / 2, y: Number(text.getAttribute("y")) - size * 0.355 };
+    // The plug: an ellipse that covers the counter and stays inside the letter.
+    for (const hole of el.querySelectorAll(".hero__counter")) {
+      hole.setAttribute("cx", String(world.x));
+      hole.setAttribute("cy", String(world.y));
+      hole.setAttribute("rx", String(cell.width * 0.34));
+      hole.setAttribute("ry", String(size * 0.29));
+    }
+    const [x, y, w, h] = WIDE_VIEW.split(" ").map(Number);
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const m = Math.min(W / w, H / h);
+    view.ax = (W - w * m) / 2 + (world.x - x) * m;
+    view.ay = (H - h * m) / 2 + (world.y - y) * m;
+    view.dx = W / 2 - view.ax;
+    view.dy = H / 2 - view.ay;
+    // Far enough that the counter (about 0.42 of the letter cell each way) holds the screen.
+    view.end = 1.45 * Math.max(W / (cell.width * 0.42 * m), H / (size * 0.42 * m));
+    for (let k = 1; k <= view.end; k *= 2) {
+      const p = Math.log(k) / Math.log(view.end);
+      const mx = view.dx * p;
+      const my = view.dy * p;
+      const node = k === 1 ? template : (template.cloneNode(true) as HTMLElement);
+      const box = `${world.x - (world.x - x) / k - mx / (m * k)} ${world.y - (world.y - y) / k - my / (m * k)} ${w / k} ${h / k}`;
+      node.querySelectorAll("svg").forEach((svg) => svg.setAttribute("viewBox", box));
+      node.style.transformOrigin = `${view.ax + mx}px ${view.ay + my}px`;
+      node.style.opacity = WAITING;
+      if (k > 1) {
+        knock.append(node);
+      }
+      levels.push({ node, plug: node.querySelector<SVGElement>(".hero__plug")!, k, mx, my });
+    }
+    paint();
+  };
+
+  /* The portrait starts large and centred, its face behind the first line. */
+  const from = {
+    x: () => stage.clientWidth * START.x - (figure.offsetLeft + figure.offsetWidth * FACE.x),
+    y: () => stage.clientHeight * START.y - (figure.offsetTop + figure.offsetHeight * FACE.y),
+  };
+
+  build();
 
   const tl = gsap.timeline({
     defaults: { ease: "none" },
@@ -139,108 +161,57 @@ function held({ gsap }: Motion, el: HTMLElement) {
       start: "top top",
       end: "bottom bottom",
       scrub: 0.8,
+      refreshPriority: 1,
       invalidateOnRefresh: true,
-      onRefreshInit: measure,
+      onRefreshInit: build,
       onToggle: (self) => stage.toggleAttribute("data-live", self.isActive),
-      onUpdate: (self) => {
-        state.progress = self.progress;
-        if (card) card.style.opacity = self.progress < 0.999 ? "0" : "";
-        const on = self.progress >= 0.6;
-        if (on !== typedOn) {
-          typedOn = on;
-          typing.timeScale(on ? 1 : 2.5);
-          if (on) typing.play();
-          else typing.reverse();
-        }
-      },
-      onRefresh: (self) => {
-        state.progress = self.progress;
-        // A reload or resize in the middle of the scroll: the line is simply there, or not.
-        typedOn = self.progress >= 0.6;
-        type.n = typedOn ? line.length : 0;
-        write();
-        if (card) card.style.opacity = self.progress < 0.999 ? "0" : "";
-        stage.toggleAttribute("data-live", self.isActive);
-      },
+      onRefresh: (self) => stage.toggleAttribute("data-live", self.isActive),
     },
   });
 
-  tl.to(q("[data-word='first']"), { x: () => -window.innerWidth * 0.55, y: -28, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 0.04)
-    .to(q("[data-word='last']"), { x: () => window.innerWidth * 0.55, y: -28, autoAlpha: 0, duration: 0.4, ease: "power2.in" }, 0.04)
-    .to(el.querySelectorAll(".hero__copy"), { y: 32, autoAlpha: 0, duration: 0.14, ease: "power1.in" }, 0.02)
-    // Anchored at the bottom centre; the camera moves past him: a slow sink and a small grow.
-    .to(me, { y: () => window.innerHeight * 0.1, scale: 1.06, duration: 0.74, ease: "none" }, 0)
-    .to(typed, { autoAlpha: 0, duration: 0.06, ease: "power1.in" }, 0.74);
-
-  if (feature) {
-    tl.fromTo(
-      feature,
-      { x: () => window.innerWidth * 0.16, y: () => -window.innerHeight * 0.06, scale: 0.16 },
-      { x: 0, y: 0, scale: 1, duration: 0.42, ease: "power2.in" },
-      0.32,
+  tl.to(el.querySelectorAll(".hero__path, .hero__stats, .hero__caretbox.hero__cut--wide"), { autoAlpha: 0, duration: 0.08 }, 0)
+    .fromTo(zoom, { p: 0 }, { p: 1, duration: FLIGHT, ease: "sine.inOut", onUpdate: paint }, 0)
+    .to(knock, { autoAlpha: 0, duration: 0.1 }, FLIGHT - 0.1)
+    .fromTo(
+      figure,
+      { x: from.x, y: from.y, scale: START.scale },
+      { x: 0, y: 0, scale: 1, duration: 0.64, ease: "power2.inOut" },
+      0.04,
     )
-      .fromTo(feature, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.32).to(feature, { x: () => land.x, y: () => land.y, scale: () => land.scale, duration: 0.19, ease: "power2.inOut", immediateRender: false }, 0.8);
+    .fromTo(q(".hero__veil"), { opacity: 1 }, { opacity: 0, duration: 0.4 }, 0.12)
+    .fromTo(q(".hero__light"), { opacity: 1 }, { opacity: 0, duration: 0.42 }, 0.18)
+    .fromTo(q(".hero__name"), { autoAlpha: 0, x: -48 }, { autoAlpha: 1, x: 0, duration: 0.18, ease: "power2.out" }, 0.58)
+    .fromTo(q(".hero__role"), { autoAlpha: 0, x: -32 }, { autoAlpha: 1, x: 0, duration: 0.18, ease: "power2.out" }, 0.63)
+    .fromTo(q(".hero__platforms"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.68)
+    // A still beat before the stage lets go.
+    .set({}, {}, 1);
+
+  /* Pointer: a small parallax on the portrait and the glyphs, nothing else. */
+  let off = () => {};
+  if (window.matchMedia(FINE_POINTER_QUERY).matches) {
+    const layers = [
+      { node: q(".hero__figure-pointer"), depth: 10 },
+      { node: q(".hero__glyphs pre"), depth: -18 },
+    ].map(({ node, depth }) => ({
+      depth,
+      x: gsap.quickTo(node, "x", { duration: 0.9, ease: "power3.out" }),
+      y: gsap.quickTo(node, "y", { duration: 0.9, ease: "power3.out" }),
+    }));
+    const move = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      layers.forEach((l) => {
+        l.x(nx * l.depth);
+        l.y(ny * l.depth * 0.6);
+      });
+    };
+    stage.addEventListener("pointermove", move, { passive: true });
+    off = () => stage.removeEventListener("pointermove", move);
   }
-
-  tl.to(me, { autoAlpha: 0, duration: 0.08 }, 0.77)
-    .to([q(".hero__ground"), q(".hero__field")], { autoAlpha: 0, duration: 0.14 }, 0.8)
-    // Selected Work is exactly underneath now: the whole stage steps aside.
-    .set(stage, { autoAlpha: 0 }, 1);
-
-  /* The rail sits under the hero until the hand-over: keyboard focus must not land
-     there unseen, so jump to the end of the hero first. */
-  const onRailFocus = () => {
-    const end = tl.scrollTrigger?.end;
-    if (end !== undefined && state.progress < 0.999) scrollToTarget(end, true);
-  };
-  rail?.addEventListener("focusin", onRailFocus);
-
-  /* The screenshots: drift on their own, lean with the pointer, and fly past. */
-  const paint = (now: number) => {
-    if (state.progress > 0.9) return;
-    const time = now / 1000;
-    const flown = Math.pow(clamp(state.progress / FLIGHT, 0, 1), 1.15) * TRAVEL;
-    cards.forEach((c, i) => {
-      const z = c.z + flown + Math.sin(time * 0.35 + i * 1.7) * 45;
-      const y = c.y + Math.sin(time * 0.28 + i * 2.3) * 0.7;
-      c.node.style.transform = `translate(-50%, -50%) translate3d(${c.x}vw, ${y.toFixed(2)}svh, ${z.toFixed(1)}px)`;
-      const step = Math.round(seen(z) * state.show * STEPS);
-      if (step !== c.step) {
-        c.step = step;
-        c.node.style.opacity = String(step / STEPS);
-        c.node.style.visibility = step === 0 ? "hidden" : "";
-      }
-    });
-    state.px += (state.tx - state.px) * 0.06;
-    state.py += (state.ty - state.py) * 0.06;
-    tilt.style.transform = `rotateY(${(state.px * 5).toFixed(3)}deg) rotateX(${(-state.py * 3.5).toFixed(3)}deg)`;
-  };
-  // On the shared loop, and only while the hero is on screen.
-  const stopPaint = onFrame(paint, el);
-  const off = state.show ? () => {} : onPageReady(() => void gsap.to(state, { show: 1, duration: 1, delay: 0.1 }));
-
-  const onMove = (e: PointerEvent) => {
-    state.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    state.ty = (e.clientY / window.innerHeight) * 2 - 1;
-  };
-  if (window.matchMedia(FINE_POINTER_QUERY).matches) window.addEventListener("pointermove", onMove, { passive: true });
 
   return () => {
     off();
-    stopPaint();
-    window.removeEventListener("pointermove", onMove);
-    typing.kill();
-    typedText.textContent = "";
-    el.removeAttribute("data-handoff");
+    clear();
     stage.removeAttribute("data-live");
-    if (card) card.style.opacity = "";
-    rail?.removeEventListener("focusin", onRailFocus);
-    feature?.removeAttribute("style");
-    tilt.style.transform = "";
-    cards.forEach((c) => {
-      c.node.style.transform = "";
-      c.node.style.opacity = "";
-      c.node.style.visibility = "";
-    });
   };
 }

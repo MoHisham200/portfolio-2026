@@ -24,15 +24,15 @@
   --line-strong: rgb(242 244 240 / 0.16);
   --field-line: rgb(242 244 240 / 0.38); /* form field edges: 3:1 on surface-1 */
 
-  /* ---------- Accent: light neon lime (logo #B9F26B) - use sparingly ---------- */
-  --accent: #b9f26b; /* 14.9:1 on --bg */
-  --accent-strong: #ccf78f; /* hover step on accent fills */
-  --accent-ink: #0b0c0b; /* text on accent - 14.9:1 */
-  --accent-soft: rgb(185 242 107 / 0.12); /* tints, selection, hover washes */
-  --accent-glow: rgb(185 242 107 / 0.35);
+  /* ---------- Accent: light neon lime (logo #ADE67D) - use sparingly ---------- */
+  --accent: #ade67d; /* 13.4:1 on --bg */
+  --accent-strong: #c2ee9c; /* hover step on accent fills */
+  --accent-ink: #0b0c0b; /* text on accent - 13.4:1 */
+  --accent-soft: rgb(173 230 125 / 0.11); /* tints, selection, hover washes */
+  --accent-glow: rgb(173 230 125 / 0.38);
   --mask: #000; /* alpha only, for mask-image */
   --contact-shadow: rgb(0 0 0 / 0.75);
-  --rim: rgb(185 242 107 / 0.55); /* lime rim light on the hero cut-out's lit edge */
+  --rim: rgb(173 230 125 / 0.6); /* lime rim light on the hero cut-out's lit edge */
 
   /* ---------- Feedback: form errors only. Amber, not red (red is not part of the identity) ---------- */
   --danger: #f2b36b; /* 10.6:1 on --bg */

@@ -28,10 +28,13 @@ export const newState = (): SceneState => ({ x: -1, y: -1, strength: 0, lit: new
 
 const GLYPHS = "{}<>/;=()[]*+:._#$&|";
 const WHITE = [242, 244, 240];
-const LIME = [185, 242, 107];
+/** --accent as [r, g, b], read once in the browser (painters never run on the server). */
+let limeCache: number[] | null = null;
+const lime = () =>
+  (limeCache ??= (getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().slice(1).match(/../g) ?? []).map((h) => parseInt(h, 16)));
 
 const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-const mix = (k: number) => WHITE.map((v, i) => Math.round(v + (LIME[i] - v) * Math.min(1, k)));
+const mix = (k: number) => WHITE.map((v, i) => Math.round(v + (lime()[i] - v) * Math.min(1, k)));
 /** Stable pseudo-random 0..1 from two integers. */
 const hash = (a: number, b: number) => {
   const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -126,7 +129,7 @@ function rain({ ctx, w, h, t, rich, font }: Frame) {
     for (let i = 0; i < length; i++) {
       const y = head - i * line;
       if (y < -line || y > h + line) continue;
-      ctx.fillStyle = rgba(i === 0 ? LIME : WHITE, (i === 0 ? 0.34 : 0.13 * (1 - i / length)) * edge);
+      ctx.fillStyle = rgba(i === 0 ? lime() : WHITE, (i === 0 ? 0.34 : 0.13 * (1 - i / length)) * edge);
       ctx.fillText(GLYPHS[Math.floor(hash(c, i) * GLYPHS.length)], x, y);
     }
   }
@@ -185,8 +188,8 @@ function blueprint({ ctx, w, h, font, scroll }: Frame) {
   if (p < 0.6) return;
   ctx.globalAlpha = ease((p - 0.6) / 0.4);
   const dim = h - 36.5;
-  ctx.strokeStyle = rgba(LIME, 0.22);
-  ctx.fillStyle = rgba(LIME, 0.45);
+  ctx.strokeStyle = rgba(lime(), 0.22);
+  ctx.fillStyle = rgba(lime(), 0.45);
   ctx.beginPath();
   ctx.moveTo(left, dim);
   ctx.lineTo(right, dim);

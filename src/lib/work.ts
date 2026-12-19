@@ -177,7 +177,7 @@ export function contrast(a: string, b: string): number {
  * that passes on the accent.
  */
 export function brandTint(p: Pick<Project, "brand">): { accent: string; second: string; deep: string; ink: string } {
-  const colors = p.brand.colors.length ? p.brand.colors : ["#b9f26b"];
+  const colors = p.brand.colors.length ? p.brand.colors : ["#ade67d"];
   // Colours are ranked by importance; take the first that reads as a colour
   // (not a grey, not near-white) rather than the most saturated, which is often
   // a stray widget colour.

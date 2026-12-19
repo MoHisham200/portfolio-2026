@@ -1,78 +1,99 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Button from "@/components/ui/Button";
 import Img from "@/components/media/Img";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import blur from "@/generated/hero-blur.json";
-import { onSettled } from "@/lib/idle";
 import { totals } from "@/lib/stats";
-import { getProject, heroTheme, hostOf, platformLabel, projects } from "@/lib/work";
 import { useHeroMotion } from "./hero-motion";
 
-/** The screenshot that grows at the end and lands as Selected Work's first card. */
-export const FEATURED = "elovyn";
+const PORTRAIT = "/images/me/hero-portrait-cutout.webp";
+const ALT = "Mohamed Hisham smiling, arms crossed, in a dark T-shirt";
+/** Rendered width of the portrait: its height is 76svh (desktop), ratio 0.54. */
+const SIZES = "(min-width: 1024px) 41vh, 66vw";
+
+const PLATFORMS = ["Salla", "Zid", "Shopify", "WordPress", "EasyOrder", "Rekaz"];
 
 /*
- * Where each screenshot rests: [x, y] is where it APPEARS, in % of the screen from
- * the centre, z its depth in px, then whether it is a phone shot. Fourteen on a
- * desktop; the first six are the ones a phone keeps.
+ * The headline drawn as letter holes, in its own units. Each line is stretched to
+ * a fixed width (textLength), so the prerendered page lays it out with no script.
+ * Font sizes are close to the face's natural width, so nothing is distorted.
  */
-const PLACES: [number, number, number, boolean][] = [
-  [-38, -27, -500, false],
-  [37, -30, -900, false],
-  [-30, 17, -1100, true],
-  [33, 10, -350, true],
-  [-44, 2, -1500, false],
-  [45, -4, -1300, false],
-  [-17, -34, -1900, false],
-  [19, 27, -1600, false],
-  [-27, -19, -800, false],
-  [31, -17, -600, false],
-  [8, -37, -2100, false],
-  [-23, -12, -2300, true],
-  [25, -15, -1800, true],
-  [-12, 34, -2000, false],
+type Line = { text: string; y: number; size: number; width: number };
+const WIDE: Line[] = [
+  { text: "I BUILD STORES", y: 120, size: 136, width: 1000 },
+  { text: "THAT SELL.", y: 290, size: 190, width: 940 },
 ];
-const PERSPECTIVE = 1200;
+const TALL: Line[] = [
+  { text: "I BUILD", y: 240, size: 280, width: 1000 },
+  { text: "STORES", y: 505, size: 300, width: 1000 },
+  { text: "THAT SELL.", y: 700, size: 196, width: 930 },
+];
 
-const cards = projects
-  .filter((p) => p.slug !== FEATURED)
-  .slice(0, PLACES.length)
-  .map((p, i) => {
-    const [sx, sy, z, phone] = PLACES[i];
-    // Pushed deeper than the table says, so the fourteen last through the whole flight.
-    const deep = Math.round(z * 1.2 - 250);
-    const spread = (PERSPECTIVE - deep) / PERSPECTIVE;
-    return {
-      slug: p.slug,
-      name: p.name,
-      brand: brandFor(platformLabel(p)),
-      color: heroTheme(p).glow,
-      src: phone ? p.thumbs.mobile : p.thumbs.desktop,
-      phone,
-      x: sx * spread,
-      y: sy * spread,
-      z: deep,
-      sx,
-      sy,
-    };
-  });
+/** A faint field of code characters, seeded so server and client agree. */
+const GLYPHS = "{}<>/;=()[]*+:._#$&|";
+const FIELD = Array.from({ length: 40 }, (_, row) =>
+  Array.from({ length: 200 }, (_, col) => {
+    const v = Math.abs(Math.sin(row * 127.1 + col * 311.7) * 43758.5453) % 1;
+    return v > 0.74 ? GLYPHS[Math.floor(((v - 0.74) / 0.26) * GLYPHS.length)] : " ";
+  }).join(""),
+).join("\n");
+
+function Text({ lines }: { lines: Line[] }) {
+  return lines.map((l) => (
+    <text key={l.text} x="0" y={l.y} fontSize={l.size} textLength={l.width} lengthAdjust="spacingAndGlyphs">
+      {l.text}
+    </text>
+  ));
+}
+
+/** The blinking caret, on a layer of its own: a blink must not redraw the knockout. */
+function Caret({ lines, viewBox, className }: { lines: Line[]; viewBox: string; className: string }) {
+  const last = lines[lines.length - 1];
+  return (
+    <svg className={`${className} hero__caretbox`} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <rect className="hero__caret" x={last.width + 18} y={last.y - last.size * 0.68} width={last.size * 0.11} height={last.size * 0.7} />
+    </svg>
+  );
+}
+
+/** One knockout: the page ground with the headline cut out of it. */
+function Knockout({ id, lines, viewBox, className }: { id: string; lines: Line[]; viewBox: string; className: string }) {
+  return (
+    <svg className={className} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <rect className="hero__ink" x="-4000" y="-4000" width="9000" height="9000" mask={`url(#${id})`} />
+      <g className="hero__measure">
+        <Text lines={lines} />
+      </g>
+    </svg>
+  );
+}
+
+function Mask({ id, lines, counter }: { id: string; lines: Line[]; counter?: boolean }) {
+  return (
+    <mask id={id} maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000">
+      <rect x="-4000" y="-4000" width="9000" height="9000" fill="white" />
+      <g className="hero__holes">
+        <Text lines={lines} />
+        {/* Opens the counter of the O (placed by hero-motion.ts); plugged until the flight. */}
+        {counter && <ellipse className="hero__counter" />}
+      </g>
+    </mask>
+  );
+}
 
 /**
- * Home hero, "through the work": the name set across the screen with the portrait
- * in front of it and real project screenshots hanging in depth behind. Desktop:
- * the screen holds for 180vh while the scroll flies through them, and the last one
- * lands as the first card of Selected Work (hero-motion.ts). Phone: no hold. Reduced
- * motion: the first frame, still.
+ * Home hero, "through the letters". The screen opens on the headline, whose
+ * letters are a window onto a lit stage with the portrait. Desktop: the stage
+ * holds for 160vh while the camera flies into the O of STORES and the full
+ * composition is revealed (hero-motion.ts). Phone: headline window and portrait
+ * stacked, a short scale, no hold. Reduced motion: the final composition, still.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const me = useRef<HTMLDivElement>(null);
-  // The screenshots wait until the page has loaded, so they never compete with the portrait.
-  const [ready, setReady] = useState(false);
-  const featured = getProject(FEATURED);
+  useHeroMotion(root);
 
-  useEffect(() => onSettled(() => setReady(true), 1500), []);
-
+  // Drop the blurred placeholder once the see-through portrait has arrived.
   useEffect(() => {
     const box = me.current;
     const img = box?.querySelector("img");
@@ -83,92 +104,85 @@ export default function Hero() {
     return () => img.removeEventListener("load", done);
   }, []);
 
-  useHeroMotion(root);
-
   return (
     <section ref={root} aria-labelledby="hero-title" className="hero">
       <div className="hero__stage">
-        <div className="hero__ground" data-scene="field" data-pointer aria-hidden="true" />
+        <svg width="0" height="0" aria-hidden="true" focusable="false" className="hero__defs">
+          <Mask id="hero-cut" lines={WIDE} counter />
+          {/* The plug: that ellipse minus the letter, so it is exactly the counter. */}
+          <mask id="hero-plug" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000">
+            <ellipse className="hero__counter" fill="white" />
+            <g className="hero__holes">
+              <Text lines={WIDE} />
+            </g>
+          </mask>
+          <Mask id="hero-cut-tall" lines={TALL} />
+        </svg>
 
-        <div className="hero__field" data-ready={ready ? "" : undefined} aria-hidden="true">
-          <div className="hero__tilt">
-            {cards.map((c) => (
-              <div
-                key={c.slug}
-                className={`hero__card${c.phone ? " hero__card--phone" : ""}`}
-                data-x={c.x}
-                data-y={c.y}
-                data-z={c.z}
-                style={
-                  {
-                    "--x": `${c.x}vw`,
-                    "--y": `${c.y}svh`,
-                    "--z": `${c.z}px`,
-                    "--sx": c.sx,
-                    "--sy": c.sy,
-                    "--brand": c.color,
-                  } as CSSProperties
-                }
-              >
-                <div className="hero__face">
-                  <div className="hero__shot">{ready && <Img src={c.src} alt="" fill sizes={c.phone ? "(min-width: 1024px) 128px, 17vw" : "(min-width: 1024px) 320px, 34vw"} className="object-cover object-top" />}</div>
-                  {c.brand && (
-                    <span className="hero__mark">
-                      <BrandIcon name={c.brand} className="size-3.5" />
-                    </span>
-                  )}
-                  <span className="hero__label" translate="no">{c.name}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="hero__glyphs" aria-hidden="true">
+          <pre>{FIELD}</pre>
         </div>
+        <div className="hero__light" aria-hidden="true" />
 
-        <h1 id="hero-title" className="hero__name" translate="no">
-          <span className="hero__word" data-word="first">
-            Mohamed
-          </span>{" "}
-          <span className="hero__word" data-word="last">
-            Hisham
-          </span>
-        </h1>
-
-        {featured && (
-          <div className="hero__feature device-browser" aria-hidden="true">
-            <div className="device-browser__bar">
-              <i />
-              <i />
-              <i />
-              <span className="hero__host">{hostOf(featured.url)}</span>
+        <div className="hero__window">
+          <div className="hero__peek" aria-hidden="true">
+            <Img src={PORTRAIT} alt="" sizes="100vw" loading="eager" />
+          </div>
+          <div className="hero__knock">
+            <div className="hero__level">
+              <Knockout id="hero-cut" lines={WIDE} viewBox="-50 -45 1100 500" className="hero__cut hero__cut--wide" />
+              <svg className="hero__cut hero__cut--wide hero__plug" viewBox="-50 -45 1100 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                <rect className="hero__ink" x="-4000" y="-4000" width="9000" height="9000" mask="url(#hero-plug)" />
+              </svg>
             </div>
-            <div className="device-browser__screen">{ready && <Img src={featured.images.desktop} alt="" fill sizes="100vw" className="object-cover object-top" />}</div>
-          </div>
-        )}
-
-        <p className="hero__typed" aria-hidden="true">
-          <span className="hero__typed-text" data-text={`${totals.sitesLabel} websites`} />
-          <i className="hero__caret" />
-        </p>
-
-        <div ref={me} className="hero__me" style={{ "--blur": `url("${blur}")` } as CSSProperties}>
-          <div className="hero__me-in">
-            <Img
-              src="/images/me/hero-cutout.webp"
-              alt="Mohamed Hisham smiling on a beach at night, in a black T-shirt with a white collar"
-              priority
-              sizes="(min-width: 1024px) 330px, 72vw"
-              className="hero__portrait"
-            />
+            <Knockout id="hero-cut-tall" lines={TALL} viewBox="-25 -10 1050 760" className="hero__cut hero__cut--tall" />
+            <Caret lines={WIDE} viewBox="-50 -45 1100 500" className="hero__cut hero__cut--wide" />
+            <Caret lines={TALL} viewBox="-25 -10 1050 760" className="hero__cut hero__cut--tall" />
           </div>
         </div>
 
-        <div className="hero__copy hero__copy--who">
-          <p className="hero__role">WordPress &amp; E-commerce Developer · Vibe&nbsp;coder</p>
-          <p className="hero__count">
-            <strong>{totals.sitesLabel}</strong> websites built
+        <div className="hero__figure">
+          <div className="hero__figure-pointer">
+            <div ref={me} className="hero__figure-in" style={{ "--blur": `url("${blur}")` } as CSSProperties}>
+              <div className="hero__halo" aria-hidden="true" />
+              <Img src={PORTRAIT} alt={ALT} priority sizes={SIZES} className="hero__portrait" />
+              <div className="hero__rim" aria-hidden="true" />
+              {/* The veil lifts the dark clothes while they are only seen through letters. */}
+              <div className="hero__veil" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+
+        <div className="hero__who">
+          <h1 id="hero-title" className="hero__title">
+            I build stores that sell.
+          </h1>
+          <p className="hero__name" translate="no">
+            Mohamed Hisham
           </p>
+          <p className="hero__role">WordPress &amp; E-commerce Developer · Vibe&nbsp;coder</p>
         </div>
-        <div className="hero__copy hero__copy--act">
+
+        <ul className="hero__platforms" aria-label="Platforms I build on">
+          {PLATFORMS.map((label) => {
+            const brand = brandFor(label);
+            return (
+              <li key={label} translate="no">
+                {brand && <BrandIcon name={brand} className="size-4" />}
+                {label}
+              </li>
+            );
+          })}
+          <li>Custom code</li>
+        </ul>
+
+        <p className="hero__path" aria-hidden="true">
+          ~/mohamed-hisham
+        </p>
+        <p className="hero__stats">
+          <span>{totals.sitesLabel} websites</span> · <span>{totals.yearsLabel} years</span>
+        </p>
+        <div className="hero__act">
           <Button href="/contact" size="lg" arrow>
             Start a project
           </Button>

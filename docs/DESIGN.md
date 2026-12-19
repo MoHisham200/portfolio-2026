@@ -23,10 +23,11 @@ A dark, calm, code-flavoured studio site for one developer. The work (Work page)
 | `--text-subtle` | `#80857E` | Meta labels, copyright | 5.2:1 |
 | `--line` / `--line-strong` | white at 8% / 16% | Dividers, outlines | — |
 | `--field-line` | white at 38% | Form field edges (3:1 as a control boundary) | — |
-| `--accent` | `#B9F26B` | The logo's lime: primary button, active state, cursor, focus ring | 14.9:1 |
-| `--accent-ink` | `#0B0C0B` | Text on lime | 14.9:1 |
-| `--accent-soft` | lime at 12% | Selected chips, hover washes | — |
-| `--rim` | lime at 55% | The rim light on the hero cut-out only | — |
+| `--accent` | `#ADE67D` | The logo's lime, softened: primary button, active state, cursor, focus ring | 13.4:1 |
+| `--accent-ink` | `#0B0C0B` | Text on lime | 13.4:1 |
+| `--accent-soft` | lime at 11% | Selected chips, hover washes | — |
+| `--accent-glow` | lime at 38% | Soft halo: large display text (`text-shadow`) and still gradient layers only | — |
+| `--rim` | lime at 60% | The rim light on the hero cut-out only | — |
 | `--danger` | `#F2B36B` | Form errors only (field ring, error text, terminal errors) | 10.6:1 |
 
 Why:
@@ -149,7 +150,7 @@ One engine (`SceneEngine.tsx`), five painters (`scenes.ts`). A section asks for 
 
 | Scene | Where | Motion |
 |---|---|---|
-| `field` | Home hero (pointer), system pages | Pixels that turn into code near a light |
+| `field` | System pages, Contact | Pixels that turn into code near a light |
 | `wave` | Home proof strip | Rows of dots carrying a wave that moves only with scroll |
 | `blueprint` | About opening and closing | Construction lines that draw themselves as the section scrolls in, then stay |
 | `rain` | Work custom code | A few slow columns of glyphs, quieter in the middle |
@@ -354,7 +355,7 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 
 | # | Section | Composition | Ground |
 | --- | --- | --- | --- |
-| 1 | Hero (`Hero`, "through the work") | The name across the screen, the beach portrait (black tee) anchored at the bottom centre in front of it, 14 real screenshots in CSS 3D depth behind. Desktop: the stage is sticky for 180vh; the name halves slide apart (opacity + x/y), the portrait sinks and grows to 1.06 from the bottom, the camera flies through the screenshots (opacity in steps), a lime "2,000+ websites" line types in at 60%, and the last screenshot fills the screen and lands as the first card of Selected work (`FEATURED` in Hero.tsx). Phone: no hold, six screenshots, no pointer | `field`, pointer |
+| 1 | Hero (`Hero`, "through the letters") | "I build stores / that sell." set full width, the letters a window onto a lit stage with the studio portrait (arms crossed). Desktop: the stage is sticky for 160vh and the camera flies into the O of STORES (the knockout is drawn once per power of two and only composited), its counter opens, the light dims, and the portrait settles beside the name, role and platform row. Phone: headline window and portrait stacked, a short scale, no hold. Reduced motion or no script: the final composition, still | own glyph field, lime rim |
 | 2 | Selected work | Pinned sideways rail with drag; phone and reduced motion: swipe | none |
 | 3 | Proof | Ruled figures that roll like an odometer | `wave` |
 | 4 | Platforms (`PlatformSwitcher`) | Tactile platform keys beside a panel of 2–3 real projects with live links and one line of what I do there; platforms without public projects show "Examples on request". Auto-cycles every 6s when idle | `grid-calm` (still) |
@@ -368,10 +369,10 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 
 - **Numbers:** the site states two figures and no others: "2,000+ websites" and "5+ years", both in `src/lib/stats.ts`. No per-platform counts, bars or "N shown" lines, and no prices, budgets or payment terms. No clock or local time.
 - **Auto-advance (`useCycle`, `src/lib/use-cycle.ts`):** a CSS timer bar drives the next step; hover and focus hold it, a pause button stops it (WCAG 2.2.2), it runs only in view and never under reduced motion.
-- **Hero cut-out:** `npm run hero:cutout` (`scripts/hero-cutout.mts`) cuts the figure out of `.cache/cutouts/beach-2x.png` with `@imgly/background-removal-node`, chokes and feathers the edge 1px, lifts the night shadows and writes `public/images/me/hero-cutout.webp` (630x1672, the figure's own pixels) and the placeholder `src/generated/hero-blur.json`. The beach photo only exists as a 960x1280 WhatsApp file in `raw/`: `beach-2x.png` is Real-ESRGAN x4plus (`realesrgan-ncnn-vulkan`) downscaled to 1920x2560 and blended 55/45 with a plain Lanczos 2x so skin keeps its texture. Never display it larger than 315 CSS px wide.
+- **Hero portrait:** `npm run hero:portrait` (`scripts/hero-portrait.mts`) crops the camera original in `raw/` waist-up, removes the curtain with `@imgly/background-removal-node` (medium), chokes and feathers the edge 1px, pulls the red curtain light out of skin and clothes, adds soft contrast and clarity, and fades the foot into the alpha. Writes `public/images/me/hero-portrait-cutout.webp` (1020x1890), the rim shape `hero-rim-cutout.webp` and the placeholder. Never displayed taller than 945 CSS px. The lime rim light and halo are drawn by the page from tokens.
 - **Gap to fill:** the data has no standalone landing page, so that tab shows the closest one and says so (`TODO(Mohamed)` in `RealWork.tsx`). Portfolio and custom app show the same two sites.
 - **Heavy pictures:** rail and switcher images mount through `useNear`, because native lazy loading started them during the first paint.
-- **Reduced motion:** the hero is its first frame, still, one screen tall, the deck does not stack, the process is a plain list, the carousel and project tour do not auto-move.
+- **Reduced motion:** the hero is its final composition, still, one screen tall, the deck does not stack, the process is a plain list, the carousel and project tour do not auto-move.
 
 ## 18. About and Contact
 

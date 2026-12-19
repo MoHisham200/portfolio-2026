@@ -15,7 +15,8 @@ type LogoProps = {
   speed?: number;
 };
 
-const ACCENT = "#B9F26B";
+/** The lime comes from the tokens; GSAP needs the computed value to tween from it. */
+const ACCENT = "var(--accent)";
 const WHITE = "#F2F4F0";
 
 /**
@@ -49,7 +50,7 @@ export default function Logo({
             .timeline({ delay })
             .fromTo(
               q(".mh-l"),
-              { opacity: 0, y: 180, fill: ACCENT },
+              { opacity: 0, y: 180, fill: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() },
               { opacity: 1, y: 0, fill: WHITE, duration: 0.6, ease: "power3.out", stagger: 0.16 },
             )
             .fromTo(q(".mh-bl"), { x: 360, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "back.out(2.2)" }, 0.45)

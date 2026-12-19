@@ -32,8 +32,8 @@ export default function CustomCode() {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-12 xl:gap-6">
           <figure className="xl:col-span-7">
             <DeviceStage
-              accent="#b9f26b"
-              second="#b9f26b"
+              accent="var(--accent)"
+              second="var(--accent)"
               desktop={{ src: "/showcase/this-site/desktop-800.webp", alt: "This portfolio's home page on a laptop" }}
               mobile={{ src: "/showcase/this-site/mobile-400.webp", alt: "This portfolio's home page on a phone" }}
             />

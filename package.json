@@ -18,7 +18,7 @@
     "build:work": "tsx scripts/build-work-data.mts",
     "capture:showcase": "tsx scripts/capture-showcase.mts && npm run -s build:work",
     "photos": "tsx scripts/cutout.mts && tsx scripts/photos.mts",
-    "hero:cutout": "tsx scripts/hero-cutout.mts"
+    "hero:portrait": "tsx scripts/hero-portrait.mts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
