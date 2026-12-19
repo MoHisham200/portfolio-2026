@@ -113,10 +113,10 @@ html.lenis body {
 
 /* ---------- Intro loader (components/transition/IntroLoader.tsx) ----------
  * Visible in the server HTML so there is no flash of the page before it.
- * data-intro="play": the full preloader, GSAP (first visit this session).
- * data-intro="short": first visit with reduced motion. CSS only: the frame is shown
+ * data-intro="play": the full preloader, GSAP (every page load).
+ * data-intro="short": reduced motion or a lite device. CSS only: the frame is shown
  * complete for a beat, then the panel fades. No movement.
- * data-intro="skip": later visits. Not shown at all.
+ * data-intro="skip": the head script failed. Not shown at all.
  * Safety net: if JS never runs, the loader hides itself after 5s.
  */
 .intro-loader {

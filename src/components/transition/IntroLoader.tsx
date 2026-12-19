@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { loadMotion } from "@/lib/motion";
-import { lockScroll } from "@/lib/lenis";
+import { getLenis, lockScroll } from "@/lib/lenis";
 import { markIntroDone } from "@/lib/page-events";
-
-export const INTRO_KEY = "mh-intro-seen";
 
 /**
  * Inline head script: runs before first paint.
@@ -11,16 +9,16 @@ export const INTRO_KEY = "mh-intro-seen";
  *   smooth-scroll library and animation code loaded late.
  *   Not "3g": Chrome's effectiveType is an RTT estimate and reports "3g" on ordinary
  *   desktop broadband with a high round trip.
- * - data-intro="play": first visit this session on a desktop-class device, no
- *   reduced motion. The full preloader (about 2.9s, skippable).
- * - data-intro="short": first visit with reduced motion, or on a lite device
+ * - data-intro="play": every page load on a desktop-class device, no reduced
+ *   motion. The full preloader (about 2.9s, skippable).
+ * - data-intro="short": every load with reduced motion, or on a lite device
  *   (phones: the full version held the page's first paint behind GSAP loading,
  *   Lighthouse mobile LCP ~5s). A calm CSS-only version: everything shown at
  *   once, the panel fades after ~0.75s. No movement.
- * - data-intro="skip": every later visit this session, or if this script throws.
+ * - data-intro="skip": only if this script throws.
  * - data-fonts once the web fonts are ready (used by .await-fonts).
  */
-export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,slow=!!(c&&(c.saveData||/2g/.test(c.effectiveType||"")));var lite=slow||matchMedia("(pointer: coarse)").matches||innerWidth<768;if(lite)d.dataset.lite="";if(sessionStorage.getItem("${INTRO_KEY}")){d.dataset.intro="skip"}else if(lite||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="short"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
+export const introHeadScript = `try{var d=document.documentElement;d.dataset.js="";addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(function(){d.dataset.fonts=""}):d.dataset.fonts=""})});var c=navigator.connection,slow=!!(c&&(c.saveData||/2g/.test(c.effectiveType||"")));var lite=slow||matchMedia("(pointer: coarse)").matches||innerWidth<768;if(lite)d.dataset.lite="";if(lite||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="short"}else{d.dataset.intro="play"}}catch(e){document.documentElement.dataset.intro="skip"}`;
 
 /** Short version: the CSS fade in base.css ends at ~0.75s; unmount just after it. */
 const SHORT_MS = 900;
@@ -45,16 +43,28 @@ function pageAssets(): Promise<unknown> {
   ]);
 }
 
-function remember() {
-  try {
-    sessionStorage.setItem(INTRO_KEY, "1");
-  } catch {
-    // Storage blocked (private mode): the intro simply plays again next visit.
-  }
+/**
+ * The page under the cover is still hydrating and measuring for its first moments
+ * (tasks of 0.2 to 0.3s). Resolves once frames have run freely for 200ms, so the
+ * sequence starts on a free main thread. A busy machine waits 1.5s at most.
+ */
+function pageQuiet(): Promise<void> {
+  return new Promise((done) => {
+    const start = performance.now();
+    let last = start;
+    let free = start;
+    const check = (now: number) => {
+      if (now - last > 34) free = now;
+      last = now;
+      if (now - free >= 200 || now - start >= 1500) done();
+      else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
 }
 
 /**
- * The preloader, "Loom + Iris", first visit only. Slack threads tighten while the
+ * The preloader, "Loom + Iris", on every page load (not on in-site navigation). Slack threads tighten while the
  * page gets ready, the <MH/> mark and the name set themselves, a lime line traces
  * the frame as the progress, and the screen opens as a circle from the ring that
  * follows the pointer. A click or key skips the wait. Reduced motion and lite
@@ -66,9 +76,8 @@ export default function IntroLoader() {
   const [mode] = useState(() => (typeof document === "undefined" ? "play" : document.documentElement.dataset.intro));
 
   useEffect(() => {
-    // Later visits: CSS keeps the loader hidden (display: none); nothing to run.
+    // The head script failed: CSS keeps the loader hidden; nothing to run.
     if (mode === "skip") return;
-    remember();
     if (mode !== "play") {
       // The page under the fading panel is final: entrances need not wait for it.
       markIntroDone();
@@ -178,13 +187,19 @@ export default function IntroLoader() {
         ringSvg.setAttribute("cy", ring.y.toFixed(1));
         ringSvg.setAttribute("r", Math.max(0, r).toFixed(1));
         ringSvg.style.opacity = String(S.ring * (1 - S.out));
-        panel.style.setProperty("--mx", `${ring.x.toFixed(1)}px`);
-        panel.style.setProperty("--my", `${ring.y.toFixed(1)}px`);
-        panel.style.setProperty("--hole", `${S.hole.toFixed(1)}px`);
+        // Until the screen opens the mask covers everything: leave it alone.
+        if (S.hole > 0) {
+          panel.style.setProperty("--mx", `${ring.x.toFixed(1)}px`);
+          panel.style.setProperty("--my", `${ring.y.toFixed(1)}px`);
+          panel.style.setProperty("--hole", `${S.hole.toFixed(1)}px`);
+        }
       };
 
       const t0 = performance.now();
       const frame = () => {
+        // A hitch must pause the sequence, not make it jump ahead. Set on every tick:
+        // smooth scroll switches lag smoothing off when it arrives.
+        gsap.ticker.lagSmoothing(50, 33);
         P.vx = P.px < -999 ? 0 : P.x - P.px;
         P.px = P.x;
         draw((performance.now() - t0) / 1000);
@@ -207,7 +222,10 @@ export default function IntroLoader() {
         lockScroll(false);
         markIntroDone();
       };
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({ paused: true });
+      void pageQuiet().then(() => {
+        if (alive) tl.play();
+      });
       tl.to(S, { p: 0.8, duration: HOLD, ease: "power2.inOut", onUpdate: () => prog(S.p) }, 0)
         .to(S, { ring: 1, duration: 0.7, ease: "power3.out" }, 0.2)
         .to(q(".mark .lt"), { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, 0.12)
@@ -244,6 +262,9 @@ export default function IntroLoader() {
       gsap.ticker.add(frame);
       kill = () => {
         gsap.ticker.remove(frame);
+        // Back to what the page runs with: none under smooth scroll, else GSAP's default.
+        if (getLenis()) gsap.ticker.lagSmoothing(0);
+        else gsap.ticker.lagSmoothing(500, 33);
         window.removeEventListener("pointermove", move);
         document.removeEventListener("pointerleave", leave);
         window.removeEventListener("pointerdown", skip);
