@@ -5,7 +5,7 @@
 @import "../styles/base.css";
 @import "../styles/work.css";
 @import "../styles/home.css";
-@import "../styles/hero.css";
+@import "../components/hero/hero-source.css";
 @import "../styles/real.css";
 @import "../styles/about.css";
 @import "../styles/contact.css";

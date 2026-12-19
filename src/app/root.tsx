@@ -11,6 +11,7 @@ import IntroLoader, { introHeadScript } from "@/components/transition/IntroLoade
 import SceneEngine from "@/components/background/SceneEngine";
 import HoverSystem from "@/components/providers/HoverSystem";
 import Toaster from "@/components/ui/Toaster";
+import { heroHeadScript } from "@/components/hero/head-script";
 import { platformLabel, projects } from "@/lib/work";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -65,6 +66,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="theme-color" content="#0b0c0b" />
         <meta name="color-scheme" content="dark" />
         <script dangerouslySetInnerHTML={{ __html: introHeadScript }} />
+        <script dangerouslySetInnerHTML={{ __html: heroHeadScript }} />
         <Meta />
         <Links />
         <PersonJsonLd />

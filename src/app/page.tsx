@@ -1,6 +1,5 @@
-import Hero from "@/components/home/Hero";
-import { PORTRAIT, PORTRAIT_SIZES } from "@/components/home/hero-portrait";
-import { imageSources } from "@/components/media/Img";
+import HeroSource from "@/components/hero/HeroSource";
+import { PORTRAIT, PORTRAIT_BW, PORTRAIT_SIZES, portraitSet } from "@/components/hero/portrait";
 import Proof from "@/components/home/Proof";
 import Platforms from "@/components/home/Platforms";
 import SelectedWork from "@/components/home/SelectedWork";
@@ -15,24 +14,20 @@ import { site } from "@/lib/site";
 export const meta = () =>
   pageMeta({ description: site.description, path: "/" });
 
-/** The hero portrait is the largest paint: asked for with the document. */
-export const links = () => {
-  const s = imageSources(PORTRAIT);
-  return [
-    {
-      rel: "preload",
-      as: "image" as const,
-      type: s.avif ? "image/avif" : "image/webp",
-      imageSrcSet: s.avif ?? s.srcSet,
-      imageSizes: PORTRAIT_SIZES,
-      fetchPriority: "high" as const,
-    },
-  ];
-};
+/** The hero portrait is the largest paint: both prints are asked for with the document. */
+export const links = () =>
+  [PORTRAIT_BW, PORTRAIT].map((src) => ({
+    rel: "preload",
+    as: "image" as const,
+    type: "image/avif",
+    imageSrcSet: portraitSet(src, "avif"),
+    imageSizes: PORTRAIT_SIZES,
+    fetchPriority: "high" as const,
+  }));
 
 /**
  * Home. Each section has its own grid, density and background so the page never
- * repeats itself: the inspected portrait, which the work rail slides over, then proof,
+ * repeats itself: the portrait that takes its colour (components/hero), the work rail, proof,
  * the platform switcher, a band of the platforms, live samples, a band of the code,
  * the glass service deck, the git log, the portfolio carousel, then the closing
  * call in the footer.
@@ -40,8 +35,7 @@ export const links = () => {
 export default function HomePage() {
   return (
     <>
-      {/* The rail slides up over the end of the hero: keep these two siblings. */}
-      <Hero />
+      <HeroSource />
       <SelectedWork />
 
       <div className="rounded-[clamp(1.25rem,3vw,2.5rem)] bg-surface-1">

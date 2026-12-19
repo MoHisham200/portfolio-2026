@@ -1,0 +1,479 @@
+/*
+ * Home hero, "Source" (components/hero). Reference: docs/hero-source-reference.html.
+ * The base rules are the stacked layout (small screens, reduced motion, no script);
+ * desktop with motion lays the chapters over one pinned screen.
+ * Direction: exact, warm, unhurried; a darkroom print coming to life.
+ */
+@font-face {
+  font-family: "BGStatic";
+  src: url("./bg-static-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+.hero-source {
+  --hs-ink2: #b4bab3;
+  --hs-mut: #878e86;
+  --hs-lift: #141713;
+  --hs-btn-hover: #a1d06f;
+  --hs-scrim: rgb(11 12 11 / 0.92);
+  --hs-name: "BGStatic", var(--font-display);
+  /* No metric fallback here: the arrow comes from the system mono, as in the reference. */
+  --hs-arrow: "JetBrains Mono Variable", ui-monospace, monospace;
+  --hs-ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --hs-h: 80vh;
+  --hs-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.55 var(--font-sans);
+}
+.hero-source :is(h1, h2) {
+  font-variation-settings: normal;
+  text-wrap: wrap;
+}
+.hero-source p {
+  text-wrap: wrap;
+}
+.hero-source .stage1 {
+  position: relative;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 70%, var(--hs-lift), var(--bg) 70%);
+}
+.hero-source .grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: var(--hs-noise);
+}
+
+/* ---------- Name ---------- */
+.hero-source .name {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 16vh;
+  width: min(84vw, 1400px);
+  translate: -50% 0;
+  overflow: visible;
+  margin: 0;
+}
+.hero-source .name svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.hero-source .name text {
+  font: 700 100px var(--hs-name);
+  letter-spacing: -0.045em;
+}
+.hero-source .t1 {
+  fill: var(--text);
+  fill-opacity: 0.09;
+}
+.hero-source .t1l {
+  fill: var(--text);
+  fill-opacity: 0.92;
+}
+.hero-source .t2-outline {
+  fill: white;
+}
+.hero-source .t2-fill {
+  fill: var(--accent);
+}
+.hero-source .flood {
+  flood-color: var(--accent);
+}
+
+/* ---------- Portrait ---------- */
+.hero-source .me {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - var(--hs-h) * 320 / 1185);
+  bottom: 0;
+  height: var(--hs-h);
+  width: calc(var(--hs-h) * 640 / 1185);
+  transform-origin: 50% 100%;
+}
+.hero-source .me .in {
+  position: absolute;
+  inset: 0;
+}
+.hero-source .me picture {
+  display: contents;
+}
+.hero-source .me img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.hero-source .me .fade {
+  -webkit-mask: linear-gradient(black 80%, transparent);
+  mask: linear-gradient(black 80%, transparent);
+}
+.hero-source .me .lens {
+  clip-path: circle(0px at 50% 50%);
+  pointer-events: none;
+}
+.hero-source .me .bw {
+  pointer-events: none;
+}
+/* The line that rides the boundary: its box moves, so only transform changes. */
+.hero-source .me .edge {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(100%);
+}
+.hero-source .me .edge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4%;
+  right: -4%;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ---------- Copy and actions ---------- */
+.hero-source .lead {
+  position: absolute;
+  z-index: 4;
+  left: max(5vw, 24px);
+  bottom: clamp(28px, 6vh, 56px);
+  max-width: 34ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--hs-ink2);
+}
+.hero-source .acts {
+  position: absolute;
+  z-index: 4;
+  right: max(5vw, 24px);
+  bottom: clamp(28px, 6vh, 56px);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.hero-source .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font: 500 15px var(--font-sans);
+  text-decoration: none;
+  color: var(--accent-ink);
+  background: var(--accent);
+  transition:
+    background-color 0.2s var(--hs-ease),
+    transform 0.2s var(--hs-ease);
+}
+.hero-source .btn:hover {
+  background: var(--hs-btn-hover);
+}
+.hero-source .btn:active {
+  transform: scale(0.98);
+}
+.hero-source .btn .k {
+  font: 500 12px var(--hs-arrow);
+  opacity: 0.7;
+}
+.hero-source .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 15px;
+  text-decoration: none;
+}
+/* The underline sits under the words, not under the 44px target. */
+.hero-source .link {
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.8em) / 0% 1px no-repeat;
+  transition: background-size 0.35s var(--hs-ease);
+}
+.hero-source .link:hover {
+  background-size: 100% 1px;
+}
+.hero-source a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ---------- Chapters ---------- */
+.hero-source .panel,
+.hero-source .end {
+  position: relative;
+  z-index: 3;
+  padding: 14vh max(7vw, 24px);
+}
+.hero-source .mk {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.hero-source .mk > span {
+  display: inline-block;
+}
+.hero-source .say h2 {
+  font: 600 clamp(44px, 5.8vw, 100px) / 0.98 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.hero-source .say .ch {
+  display: inline-block;
+  font-variation-settings:
+    "wght" 560,
+    "opsz" 96;
+  transition: font-variation-settings 0.35s var(--hs-ease);
+}
+.hero-source .rot {
+  color: var(--accent);
+}
+.hero-source .rot .s {
+  color: var(--hs-mut);
+}
+.hero-source .say .sub {
+  margin: 28px 0 0;
+  font-size: 17px;
+  color: var(--hs-ink2);
+  max-width: 36ch;
+}
+.hero-source .nums .row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 18px;
+}
+.hero-source .nums b {
+  font: 500 clamp(64px, 7.4vw, 128px) / 0.85 var(--font-display);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-source .nums .row > span {
+  font-size: 15px;
+  color: var(--hs-ink2);
+  padding-bottom: 10px;
+}
+.hero-source .how .step {
+  display: block;
+  font: 600 clamp(72px, 9vw, 160px) / 0.95 var(--font-display);
+  letter-spacing: -0.05em;
+}
+.hero-source .how .meta {
+  display: none;
+}
+.hero-source .how .note2 {
+  margin: 22px 0 0;
+  font-size: 17px;
+  color: var(--hs-ink2);
+  max-width: 34ch;
+}
+.hero-source .end {
+  text-align: center;
+}
+.hero-source .end h2 {
+  font: 600 clamp(52px, 8vw, 140px) / 0.92 var(--font-display);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.hero-source .end h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.hero-source .end .acts {
+  position: static;
+  justify-content: center;
+  margin-top: 28px;
+}
+.hero-source .path {
+  display: none;
+}
+
+/* ---------- Desktop with motion: one pinned screen ---------- */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  html.hs .hero-source {
+    height: 100vh;
+    min-height: 640px;
+    overflow: hidden;
+    background: radial-gradient(70% 60% at 50% 70%, var(--hs-lift), var(--bg) 70%);
+  }
+  html.hs .hero-source .stage1 {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    background: none;
+  }
+  html.hs .hero-source .panel {
+    position: absolute;
+    right: 7vw;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(44vw, 640px);
+    padding: 0;
+    pointer-events: none;
+  }
+  html.hs .hero-source .how .words {
+    display: grid;
+  }
+  html.hs .hero-source .how .step {
+    grid-area: 1 / 1;
+  }
+  html.hs .hero-source .how .meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--hs-mut);
+    font-variant-numeric: tabular-nums;
+  }
+  html.hs .hero-source .how .idx b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  html.hs .hero-source .how .bar {
+    flex: 1;
+    max-width: 260px;
+    height: 1px;
+    background: var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  html.hs .hero-source .how .bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  html.hs .hero-source .end {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 14vh;
+    padding: 0;
+    pointer-events: none;
+  }
+  html.hs .hero-source .end .acts {
+    pointer-events: auto;
+  }
+  html.hs .hero-source .path {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: -5vw;
+    width: 110vw;
+    top: 74%;
+    height: 30vh;
+    translate: 0 -50%;
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .hero-source .path text {
+    font: 500 17px var(--font-sans);
+    fill: var(--hs-ink2);
+  }
+  .hero-source .path .sl {
+    fill: var(--accent);
+    font-family: var(--font-mono);
+  }
+  /* Until the script takes the chapters over, only the first screen shows. */
+  html.hs-pre .hero-source :is(.panel, .end) {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 900px) {
+  .hero-source {
+    --hs-h: 66svh;
+  }
+  .hero-source .stage1 {
+    height: 100svh;
+    min-height: 620px;
+    background: radial-gradient(90% 60% at 50% 75%, var(--hs-lift), var(--bg) 70%);
+  }
+  .hero-source .name {
+    top: 13svh;
+    width: 92vw;
+  }
+  .hero-source .lead {
+    left: 24px;
+    right: 24px;
+    bottom: 96px;
+    max-width: none;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .hero-source .stage1::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38svh;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--hs-scrim) 62%);
+  }
+  .hero-source .how .step {
+    font-size: clamp(56px, 16vw, 88px);
+  }
+  .hero-source .stage1 .acts {
+    left: 24px;
+    right: 24px;
+    justify-content: space-between;
+    bottom: 24px;
+  }
+  .hero-source .panel,
+  .hero-source .end {
+    padding: 14vh 24px;
+  }
+  .hero-source .say h2 {
+    font-size: clamp(44px, 12.5vw, 72px);
+  }
+  .hero-source .nums b {
+    font-size: clamp(64px, 19vw, 104px);
+  }
+  .hero-source .end h2 {
+    font-size: clamp(48px, 15vw, 84px);
+  }
+}
+
+/* ---------- Before the entrance (head-script.ts) ---------- */
+html.hs-pre .hero-source :is(.name, .lead, .stage1 .acts) {
+  opacity: 0;
+}
+/* 0.01, not 0: the portrait is the LCP and counts as painted from the first frame. */
+html.hs-pre .hero-source .me .in {
+  opacity: 0.01;
+}
+
+/* ---------- Reduced motion: the colour photo, everything still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-source .me :is(.bw, .lens, .edge) {
+    display: none;
+  }
+  .hero-source * {
+    transition: none;
+  }
+}

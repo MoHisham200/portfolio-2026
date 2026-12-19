@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" class="js-pre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero prototype · Source</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@500&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Direction — product: Mohamed builds websites and online stores (WordPress, Salla, Zid, Shopify) for businesses.
+   character: exact, warm, unhurried. world: a darkroom print coming to life, the page rendering.
+   moment: the portrait, black and white, taking its colour as you scroll. signature: a colour peek lens on the portrait. */
+:root{--bg:#0B0C0B;--s1:#111311;--ink:#F2F4F0;--ink2:#B4BAB3;--mut:#878E86;--line:rgb(242 244 240/.08);--a:#8fc35e;--a-ink:#0B0C0B;
+ --f-display:"Bricolage Grotesque",system-ui,sans-serif;--f-name:"BGStatic","Bricolage Grotesque",sans-serif;--f-body:"Schibsted Grotesk",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+ --e-out:cubic-bezier(.22,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);overflow-x:clip}
+.note{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;font-size:12px;color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;pointer-events:none;max-width:92vw;text-align:center}
+.hero{position:relative;height:100vh;min-height:640px;overflow:hidden;isolation:isolate;background:radial-gradient(70% 60% at 50% 70%,#141713,var(--bg) 70%)}
+.grain{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* name */
+.name{position:absolute;z-index:0;left:50%;top:16vh;width:min(84vw,1400px);translate:-50% 0;overflow:visible;margin:0}
+.name svg{width:100%;height:auto;display:block;overflow:visible}
+.name text{font:700 100px var(--f-name);letter-spacing:-.045em}
+/* portrait */
+.me{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:0;height:80vh;aspect-ratio:640/1185;transform-origin:50% 100%}
+.me .in{position:absolute;inset:0}
+.me img,.me canvas{position:absolute;inset:0;width:100%;height:100%}
+.me img{object-fit:contain;object-position:50% 100%}
+.me .fade{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.me canvas.lens{clip-path:circle(0px at 50% 50%);pointer-events:none}
+.me canvas{pointer-events:none}
+.me .edge{position:absolute;left:-4%;right:-4%;height:1px;top:100%;background:var(--a);opacity:0}
+/* intro copy */
+.lead{position:absolute;z-index:4;left:max(5vw,24px);bottom:clamp(28px,6vh,56px);max-width:34ch;margin:0;font-size:17px;line-height:1.5;color:var(--ink2)}
+.acts{position:absolute;z-index:4;right:max(5vw,24px);bottom:clamp(28px,6vh,56px);display:flex;align-items:center;gap:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font:500 15px var(--f-body);text-decoration:none;color:var(--a-ink);background:var(--a);transition:background-color .2s var(--e-out),transform .2s var(--e-out)}
+.btn:hover{background:#a1d06f}.btn:active{transform:scale(.98)}
+.btn .k{font:500 12px var(--f-mono);opacity:.7}
+.link{color:var(--ink);font-size:15px;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0% 1px no-repeat;padding-bottom:2px;transition:background-size .35s var(--e-out)}
+.link:hover{background-size:100% 1px}
+a:focus-visible{outline:2px solid var(--a);outline-offset:4px}
+/* chapters */
+.panel{position:absolute;z-index:3;right:7vw;top:50%;translate:0 -50%;width:min(44vw,640px);pointer-events:none}
+.mk{display:block;overflow:hidden;padding-bottom:.08em}.mk>span{display:inline-block}
+.say h2{font:600 clamp(44px,5.8vw,100px)/.98 var(--f-display);letter-spacing:-.04em;margin:0}
+.say .ch{display:inline-block;font-variation-settings:"wght" 560,"opsz" 96;transition:font-variation-settings .35s var(--e-out)}
+.rot{color:var(--a)}.rot .s{color:var(--mut)}
+.say .sub{margin:28px 0 0;font-size:17px;color:var(--ink2);max-width:36ch}
+.nums .row{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:20px;border-top:1px solid var(--line);padding:22px 0 18px}
+.nums b{font:500 clamp(64px,7.4vw,128px)/.85 var(--f-display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.nums .row>span{font-size:15px;color:var(--ink2);padding-bottom:10px}
+.proc .words{display:grid}.proc .step{grid-area:1/1;font:600 clamp(72px,9vw,160px)/.95 var(--f-display);letter-spacing:-.05em}
+.proc .meta{display:flex;align-items:center;gap:16px;margin-top:28px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.proc .idx b{font-weight:500;color:var(--ink)}
+.proc .bar{flex:1;max-width:260px;height:1px;background:var(--line);position:relative;overflow:hidden}
+.proc .bar i{position:absolute;inset:0;background:var(--a);transform:scaleX(0);transform-origin:0 50%}
+.proc .note2{margin:22px 0 0;font-size:17px;color:var(--ink2);max-width:34ch}
+.end{position:absolute;z-index:3;left:0;right:0;top:14vh;text-align:center;pointer-events:none}
+.end h2{font:600 clamp(52px,8vw,140px)/.92 var(--f-display);letter-spacing:-.045em;margin:0}
+.end h2 em{font-style:normal;color:var(--a)}
+.end .acts{position:static;justify-content:center;margin-top:28px;pointer-events:auto}
+svg.path{position:absolute;z-index:1;left:-5vw;width:110vw;top:74%;height:30vh;translate:0 -50%;opacity:0;pointer-events:none;overflow:visible}
+svg.path text{font:500 17px var(--f-body);fill:var(--ink2)}
+svg.path .sl{fill:var(--a);font-family:var(--f-mono)}
+.after{position:relative;z-index:2;min-height:100vh;padding:120px 6vw;background:var(--s1);border-top:1px solid var(--line)}
+.after h2{font:600 clamp(32px,5vw,60px)/1.05 var(--f-display);margin:0 0 14px;letter-spacing:-.03em}.after p{color:var(--mut);max-width:60ch}
+.js-pre .lead,.js-pre .acts,.js-pre .me .in{opacity:0}
+@media (max-width:900px){
+ .hero{height:auto;min-height:0;overflow:visible;background:var(--bg)}
+ .hero .stage1{position:relative;height:100svh;min-height:620px;overflow:hidden;background:radial-gradient(90% 60% at 50% 75%,#141713,var(--bg) 70%)}
+ .me{height:66svh}.name{top:13svh;width:92vw}
+ .lead{left:24px;right:24px;bottom:96px;max-width:none;font-size:15px;line-height:1.45;color:var(--ink)}
+ .stage1::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38svh;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgb(11 12 11/.92) 62%)}
+ .proc .words{display:block}.proc .step{display:block;font-size:clamp(56px,16vw,88px)}
+ .proc .meta{display:none}
+ .stage1 .acts{left:24px;right:24px;justify-content:space-between;bottom:24px}
+ .panel,.end{position:relative;inset:auto;translate:none;width:auto;padding:14vh 24px;top:auto;right:auto}
+ .say h2{font-size:clamp(44px,12.5vw,72px)}.nums b{font-size:clamp(64px,19vw,104px)}
+ .end h2{font-size:clamp(48px,15vw,84px)}
+ svg.path{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<p class="note">Prototype. Hover the photo to peek its colour, then scroll slowly</p>
+<section class="hero" id="hero">
+ <div class="stage1">
+  <h1 class="name" aria-label="Mohamed Hisham">
+   <svg id="big" viewBox="0 0 1000 300" aria-hidden="true">
+    <defs>
+     <filter id="ol" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="o"/><feFlood flood-color="#8fc35e"/><feComposite in2="o" operator="in"/></filter>
+     <clipPath id="wipe"><rect id="wipeR" x="-2000" y="-2000" width="0" height="5000"/></clipPath>
+     <radialGradient id="rm" gradientUnits="userSpaceOnUse" r="120" cx="-900" cy="-900"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000"/></radialGradient>
+     <mask id="mk"><rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#rm)"/></mask>
+    </defs>
+    <g id="l1"><text id="t1" x="0" y="0" text-anchor="middle" fill="#F2F4F0" fill-opacity=".09">MOHAMED</text><text class="t1l" x="0" y="0" text-anchor="middle" fill="#F2F4F0" fill-opacity=".92" mask="url(#mk)">MOHAMED</text></g>
+    <g id="l2">
+     <g clip-path="url(#wipe)"><text class="t2" x="0" y="0" text-anchor="middle" fill="#fff" filter="url(#ol)">HISHAM</text></g>
+     <text class="t2" x="0" y="0" text-anchor="middle" fill="#8fc35e" mask="url(#mk)">HISHAM</text>
+    </g>
+   </svg>
+  </h1>
+  <svg class="path" id="path" viewBox="0 0 1400 300" preserveAspectRatio="none" aria-hidden="true">
+   <path id="cp" d="M0,210 C300,40 520,40 700,150 S1100,270 1400,90" fill="none"/>
+   <text><textPath href="#cp" id="tp" startOffset="0">WordPress <tspan class="sl">/</tspan> WooCommerce <tspan class="sl">/</tspan> Salla <tspan class="sl">/</tspan> Zid <tspan class="sl">/</tspan> Shopify <tspan class="sl">/</tspan> Elementor <tspan class="sl">/</tspan> EasyOrder <tspan class="sl">/</tspan> Rekaz <tspan class="sl">/</tspan> custom code <tspan class="sl">/</tspan> WordPress <tspan class="sl">/</tspan> WooCommerce <tspan class="sl">/</tspan> Salla <tspan class="sl">/</tspan> Zid <tspan class="sl">/</tspan> Shopify <tspan class="sl">/</tspan> Elementor</textPath></text>
+  </svg>
+  <div class="me" id="me"><div class="in" id="meIn">
+   <img id="meImg" class="fade" src="/images/me/hero-portrait-cutout.webp" alt="Mohamed Hisham, arms crossed, smiling" width="640" height="1185" fetchpriority="high">
+   <canvas id="bw" class="fade" aria-hidden="true"></canvas>
+   <canvas id="lens" class="lens fade" aria-hidden="true"></canvas>
+   <span class="edge" id="edge"></span>
+  </div></div>
+  <p class="lead" id="lead">I build websites and online stores that sell, on WordPress, Salla, Zid and Shopify, and write custom code when a template is not enough.</p>
+  <div class="acts" id="acts"><a class="link" href="#hero">See the work</a><a class="btn" href="#hero">Start a project <span class="k">→</span></a></div>
+ </div>
+ <div class="panel say" id="say">
+  <h2><span class="mk"><span class="w">I build</span></span><span class="mk"><span class="rot" id="rot">WordPress</span></span><span class="mk"><span class="w">stores that</span></span><span class="mk"><span class="w">sell</span></span></h2>
+  <p class="sub"><span class="mk"><span>Fast pages, clear checkout, built to be edited by the people who run them.</span></span></p>
+ </div>
+ <div class="panel nums" id="nums">
+  <div class="row"><b><span class="n" data-n="5">5</span>+</b><span>years building for the web</span></div>
+  <div class="row"><b><span class="n" data-n="2000">2,000</span>+</b><span>websites and stores delivered</span></div>
+ </div>
+ <div class="panel proc" id="proc" aria-label="How a project goes: brief, design, build, launch">
+  <div class="words" aria-hidden="true"><span class="mk step"><span>Brief</span></span><span class="mk step"><span>Design</span></span><span class="mk step"><span>Build</span></span><span class="mk step"><span>Launch</span></span></div>
+  <div class="meta"><span class="idx"><b>01</b> of 04</span><span class="bar"><i></i></span></div>
+  <p class="note2"><span class="mk"><span>One person from the first call to the live site, so nothing gets lost between hand-offs.</span></span></p>
+ </div>
+ <div class="end" id="end">
+  <h2><span class="mk"><span>Let's build</span></span><span class="mk"><span><em>yours</em></span></span></h2>
+  <div class="acts"><a class="link" href="#hero">See the work</a><a class="btn" href="#hero">Start a project <span class="k">→</span></a></div>
+ </div>
+ <div class="grain"></div>
+</section>
+<section class="after"><h2>Next section</h2><p>The hero handed over. Scroll back up and every chapter plays in reverse.</p></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+gsap.registerPlugin(ScrollTrigger);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=matchMedia('(pointer: fine)').matches;
+const hero=document.getElementById('hero');
+const mouse={x:-999,y:-999,tx:-999,ty:-999};let heroVisible=true;
+new IntersectionObserver(e=>{heroVisible=e[0].isIntersecting}).observe(hero);
+
+/* static 700 instance without overlapping contours, for the outline name */
+function staticFont(){return fetch('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@96,700&text=MOHAMEDIS').then(r=>r.text()).then(css=>{const u=css.match(/url\((.*?)\)/);if(!u)return;const f=new FontFace('BGStatic',`url(${u[1]})`);return f.load().then(ff=>document.fonts.add(ff));}).catch(()=>{});}
+
+/* 1. the portrait: a black-and-white print (pixels read once) and a colour copy for the lens */
+const img=document.getElementById('meImg'),bw=document.getElementById('bw'),lens=document.getElementById('lens');
+function drawPrints(){
+ const r=bw.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);
+ const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);[bw,lens].forEach(c=>{c.width=W;c.height=H});
+ const ir=img.naturalWidth/img.naturalHeight,cr=W/H;let dw=W,dh=H,dx=0,dy=0;if(ir>cr){dh=W/ir;dy=H-dh}else{dw=H*ir;dx=(W-dw)/2}
+ const lx=lens.getContext('2d');lx.drawImage(img,dx,dy,dw,dh);
+ const bx=bw.getContext('2d',{willReadFrequently:true});bx.drawImage(img,dx,dy,dw,dh);
+ const d=bx.getImageData(0,0,W,H),p=d.data;
+ for(let i=0;i<p.length;i+=4){let l=0.2126*p[i]+0.7152*p[i+1]+0.0722*p[i+2];l=Math.min(255,Math.max(0,(l-128)*1.12+128+6));p[i]=l;p[i+1]=l;p[i+2]=Math.min(255,l*1.01);}
+ bx.putImageData(d,0,0);
+}
+
+/* 2. fit the name */
+const big=document.getElementById('big'),rm=document.getElementById('rm'),wipeR=document.getElementById('wipeR');
+function fitBig(){const t1=document.getElementById('t1');const t2=big.querySelectorAll('.t2');
+ const W=t1.getBBox().width;const fs2=100*W*.8/(t2[0].getComputedTextLength()||W);t2.forEach(t=>{t.style.fontSize=fs2+'px'});
+ t1.setAttribute('y',80);big.querySelectorAll('.t1l').forEach(t=>t.setAttribute('y',80));const b2=t2[0].getBBox();t2.forEach(t=>t.setAttribute('y',80+b2.height*.86));
+ const bb=big.getBBox();big.setAttribute('viewBox',`${bb.x-6} ${bb.y-6} ${bb.width+12} ${bb.height+12}`);
+ rm.setAttribute('r',(b2.height*.45).toFixed(0));const B=big.viewBox.baseVal;wipeR.setAttribute('x',B.x);wipeR.setAttribute('y',B.y);wipeR.setAttribute('height',B.height);wipeR.dataset.w=B.width;}
+
+/* 3. one ticker: pointer easing, name lens, view-source lens, weight proximity */
+const chars=[];document.querySelectorAll('.say .w').forEach(el=>{const t=el.textContent;el.textContent='';[...t].forEach(c=>{const s=document.createElement('span');s.className='ch';s.textContent=c===' '?'\u00a0':c;el.appendChild(s);chars.push(s)})});
+addEventListener('pointermove',e=>{mouse.tx=e.clientX;mouse.ty=e.clientY;if(mouse.x<-900){mouse.x=mouse.tx;mouse.y=mouse.ty}},{passive:true});
+let lastCx,lastCy,lastCp,nameOn=true;let lensR=0,lensTo=0,lastProx=0,inSay=false;
+const meEl=document.getElementById('me');
+if(FINE&&!RM){meEl.addEventListener('pointerenter',()=>lensTo=1);meEl.addEventListener('pointerleave',()=>lensTo=0);}
+gsap.ticker.add(()=>{
+ if(!heroVisible)return;
+ mouse.x+=(mouse.tx-mouse.x)*.14;mouse.y+=(mouse.ty-mouse.y)*.14;
+ if(nameOn){const r=big.getBoundingClientRect(),vb=big.viewBox.baseVal;
+ const cx=((mouse.x-r.left)/r.width*vb.width+vb.x).toFixed(0),cy=((mouse.y-r.top)/r.height*vb.height+vb.y).toFixed(0);
+ if(cx!==lastCx||cy!==lastCy){lastCx=cx;lastCy=cy;rm.setAttribute('cx',cx);rm.setAttribute('cy',cy);}}// touch the SVG only when the pointer really moved, and only while the name is on screen
+ lensR+=(lensTo-lensR)*.12;
+ if(lensR>.005||lensTo){const b=lens.getBoundingClientRect();const R=(b.width*.3)*lensR;const cp=`circle(${R.toFixed(0)}px at ${(mouse.x-b.left).toFixed(0)}px ${(mouse.y-b.top).toFixed(0)}px)`;if(cp!==lastCp){lastCp=cp;lens.style.clipPath=cp;}}
+ const now=performance.now();if(FINE&&inSay&&now-lastProx>50){lastProx=now;chars.forEach(c=>{const b=c.getBoundingClientRect();const d=Math.hypot(b.left+b.width/2-mouse.tx,b.top+b.height/2-mouse.ty);const w=Math.round(560+200*Math.max(0,1-d/240));if(c._w!==w){c._w=w;c.style.fontVariationSettings=`"wght" ${w},"opsz" 96`;}})}
+});
+
+/* 4. scramble rotator */
+const words=['WordPress','Salla','Zid','Shopify','custom'];const rot=document.getElementById('rot');const G='<>/{}[]=+*#_$01';let wi=0;
+function scramble(to){const from=rot.textContent;const len=Math.max(from.length,to.length);let f=0;const total=18;
+ const step=()=>{let out='';for(let i=0;i<len;i++){if(f>=total*(i/len)+4)out+=to[i]||'';else out+='<span class="s">'+G[(Math.random()*G.length)|0]+'</span>'}rot.innerHTML=out;f++;if(f<=total+4)gsap.delayedCall(1/40,step);else rot.textContent=to;};step();}
+function cycle(){if(RM)return;gsap.delayedCall(2.4,()=>{wi=(wi+1)%words.length;scramble(words[wi]);cycle();});}
+
+const nums=[...document.querySelectorAll('#nums .n')];const cnt={v:1};const fmt=()=>nums.forEach(n=>n.textContent=Math.round(n.dataset.n*cnt.v).toLocaleString('en-US'));
+const tone={v:0};// 0 = black and white, 1 = full colour; colour arrives from the top down
+const edge=document.getElementById('edge');
+const applyTone=()=>{const p=tone.v*100;bw.style.clipPath=`inset(${p.toFixed(2)}% 0 0 0)`;edge.style.top=p.toFixed(2)+'%';edge.style.opacity=(tone.v>.005&&tone.v<.995)?.9:0;lens.style.visibility=tone.v>.995?'hidden':'visible';};
+
+/* 5. intro + chapters */
+const start=()=>{
+ fitBig();drawPrints();applyTone();
+ document.documentElement.classList.remove('js-pre');
+ const wipeW=+wipeR.dataset.w;
+ if(RM){wipeR.setAttribute('width',wipeW);tone.v=1;applyTone();return;}
+ const intro=gsap.timeline({defaults:{ease:'power3.out'}});
+ intro.from('#l1',{yPercent:24,opacity:0,duration:1.6,ease:'expo.out'},0)
+  .to(wipeR,{attr:{width:wipeW},duration:2.2,ease:'power2.inOut'},.2)
+  .from('#meIn',{opacity:0,y:60,duration:1.8,ease:'expo.out'},.35)
+  .from('#meIn img,#bw',{scale:1.06,duration:2.4,ease:'power2.out',transformOrigin:'50% 100%'},.35)
+  .from('#lead',{opacity:0,y:16,duration:1,ease:'expo.out'},1.4)
+  .from('#acts',{opacity:0,y:16,duration:1,ease:'expo.out'},1.55)
+  .add(cycle,2);
+ gsap.set('#lead,#acts,#meIn',{opacity:1});
+
+ buildScroll();
+ function buildScroll(){
+ const mm=gsap.matchMedia();
+ mm.add('(min-width: 901px)',()=>{
+  gsap.set('#say .mk>span,#end .mk>span,#proc .mk>span',{yPercent:110});gsap.set('#proc .idx',{opacity:0});
+  gsap.set('#nums .row',{opacity:0,y:30});
+  gsap.set('#end .acts',{opacity:0,y:16,pointerEvents:'none'});
+  let tl;const T=t=>t/tl.duration();// timeline positions are in seconds-like units; convert to progress
+  tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:hero,start:'top top',end:'+=800%',pin:true,scrub:1.4,anticipatePin:1,invalidateOnRefresh:true,
+   onUpdate:s=>{const t=s.progress*tl.duration();inSay=t>.1&&t<.34;nameOn=t<.17;const on=t>1.11;if(on!==endOn){endOn=on;gsap.set('#end .acts',{pointerEvents:on?'auto':'none'});}}}});
+  let endOn=false;
+  // 1 -> 2: the name parts slowly, the intro copy leaves, the portrait steps left
+  tl.fromTo('#l1',{x:0,yPercent:0,opacity:1},{x:-280,opacity:0,duration:.14,ease:'power2.inOut',immediateRender:false},0)
+    .fromTo('#l2',{x:0,opacity:1},{x:280,opacity:0,duration:.14,ease:'power2.inOut',immediateRender:false},.015)
+    .fromTo('#lead',{opacity:1,y:0},{opacity:0,y:24,duration:.07,ease:'power2.in',immediateRender:false},0)
+    .fromTo('#acts',{opacity:1,y:0},{opacity:0,y:24,duration:.07,ease:'power2.in',immediateRender:false},.01)
+    .to('#me',{x:()=>-innerWidth*.27,scale:.9,duration:.18,ease:'power3.inOut'},.03)
+  // colour arrives from the top down across chapters 2 to 4, never in one jump
+    .to(tone,{v:1,duration:.6,ease:'power1.inOut',onUpdate:applyTone},.08)
+  // 2: the statement, line by line
+    .to('#say .mk>span',{yPercent:0,duration:.1,stagger:.03,ease:'expo.out'},.12)
+    .to('#say .mk>span',{yPercent:-110,duration:.08,stagger:.02,ease:'power3.in'},.31)
+  // 3: platforms along the path, numbers counting, the portrait drifts
+    .to('#path',{opacity:1,duration:.06},.36)
+    .fromTo('#tp',{attr:{startOffset:'-80%'}},{attr:{startOffset:'8%'},duration:.38},.36)
+    .to('#me',{x:()=>-innerWidth*.29,scale:.92,duration:.24,ease:'sine.inOut'},.36)
+    .to('#nums .row',{opacity:1,y:0,duration:.08,stagger:.04,ease:'expo.out'},.42)
+    .fromTo(cnt,{v:0},{v:1,duration:.14,ease:'power2.out',onUpdate:fmt},.43)
+    .to('#nums .row',{opacity:0,y:-30,duration:.07,stagger:.025,ease:'power3.in'},.56)
+    .to('#path',{opacity:0,duration:.06},.7)
+  // 3b: how a project goes, one word at a time, while the portrait breathes
+    .to('#me',{x:()=>-innerWidth*.27,scale:.96,duration:.32,ease:'sine.inOut'},.62);
+  const steps=gsap.utils.toArray('#proc .step>span');const idx=document.querySelector('#proc .idx b');
+  ['01','02','03','04'].forEach((n,i)=>tl.call(()=>{idx.textContent=n},null,.68+i*.06+.001));
+  steps.forEach((w,i)=>{const t0=.68+i*.06;tl.fromTo(w,{yPercent:110},{yPercent:0,duration:.03,ease:'expo.out',immediateRender:false},t0);
+   if(i<steps.length-1)tl.to(w,{yPercent:-110,duration:.025,ease:'power3.in'},t0+.045);else tl.to(w,{yPercent:-110,duration:.04,ease:'power3.in'},.94);});
+  tl.fromTo('#proc .idx',{opacity:0},{opacity:1,duration:.03,immediateRender:false},.68)
+    .fromTo('#proc .bar i',{scaleX:0},{scaleX:1,duration:.24,ease:'none',immediateRender:false},.68)
+    .fromTo('#proc .note2 .mk>span',{yPercent:110},{yPercent:0,duration:.05,ease:'expo.out',immediateRender:false},.7)
+    .to('#proc .meta,#proc .note2',{opacity:0,duration:.04},.94)
+  // 4: back to the centre, the last line and the action
+    .to('#me',{x:0,scale:.64,duration:.16,ease:'power3.inOut'},.96)
+    .to('#end .mk>span',{yPercent:0,duration:.1,stagger:.04,ease:'expo.out'},1.03)
+    .to('#end .acts',{opacity:1,y:0,duration:.07,ease:'expo.out'},1.11)
+    .to('#me',{y:-14,duration:.14,ease:'sine.inOut'},1.11)
+    .to({},{duration:.08},1.17);// a short rest before the pin releases
+  return ()=>{tone.v=0;applyTone();};
+ });
+ mm.add('(max-width: 900px)',()=>{
+  gsap.to('#me',{y:'6svh',ease:'none',scrollTrigger:{trigger:'.stage1',start:'top top',end:'bottom top',scrub:.6}});
+  gsap.to(tone,{v:1,ease:'none',onUpdate:applyTone,scrollTrigger:{trigger:'.stage1',start:'top top',end:'bottom 30%',scrub:.8}});
+  gsap.fromTo('#big',{yPercent:0,opacity:1},{yPercent:-20,opacity:.3,ease:'none',immediateRender:false,scrollTrigger:{trigger:'.stage1',start:'top top',end:'bottom top',scrub:.6}});
+  document.querySelectorAll('.panel,.end').forEach(p=>{
+   const mks=p.querySelectorAll('.mk>span');if(mks.length)gsap.from(mks,{yPercent:110,duration:.9,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 75%'}});
+   const rows=p.querySelectorAll('.row,.acts');if(rows.length)gsap.from(rows,{opacity:0,y:24,duration:.8,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 70%'}});
+  });
+  ScrollTrigger.create({trigger:'#nums',start:'top 70%',once:true,onEnter:()=>gsap.fromTo(cnt,{v:0},{v:1,duration:1.4,ease:'power2.out',onUpdate:fmt})});
+ });
+ ScrollTrigger.refresh();
+ }
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawPrints,200)});
+ ScrollTrigger.refresh();
+};
+Promise.all([document.fonts.ready,staticFont(),img.decode().catch(()=>{})]).then(()=>document.fonts.ready).then(()=>requestAnimationFrame(start));
+})();
+</script>
+</body>
+</html>
