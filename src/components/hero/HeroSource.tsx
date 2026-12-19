@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import TransitionLink from "@/components/transition/TransitionLink";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { FINE_POINTER_QUERY, prefersReducedMotion, refreshAll } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
 import BigName, { fitName, NAME_BOX } from "./BigName";
+import HeroAction from "./HeroAction";
 import PortraitPrint from "./PortraitPrint";
 import ScrambleWord from "./ScrambleWord";
 import StringField, { startStringField } from "./StringField";
@@ -36,15 +36,8 @@ function Letters({ text }: { text: string }) {
 function Actions() {
   return (
     <>
-      <TransitionLink className="link" href="/work">
-        See the work
-      </TransitionLink>
-      <TransitionLink className="btn" href="/contact">
-        Start a project{" "}
-        <span className="k" aria-hidden="true">
-          →
-        </span>
-      </TransitionLink>
+      <HeroAction to="/work" label="See the work" variant="secondary" />
+      <HeroAction to="/contact" label="Start a project" variant="primary" />
     </>
   );
 }
@@ -223,6 +216,12 @@ export default function HeroSource() {
 
         // Where the reference stands the portrait: its left edge, not its middle, is measured off the centre.
         const aside = (share: number) => me.offsetWidth / 2 - window.innerWidth * share;
+        // In chapter 4 the whole portrait stands below the last line and the actions, 28px clear.
+        const endScale = () => {
+          const end = one(".end");
+          const room = window.innerHeight - (end.offsetTop + end.offsetHeight + 28);
+          return Math.max(0.38, Math.min(0.64, room / me.offsetHeight));
+        };
         const idx = one(".how .idx b");
         let step = 0;
         let endOn = false;
@@ -300,14 +299,14 @@ export default function HeroSource() {
           .fromTo(q(".how .note2 .mk>span"), { yPercent: 110 }, { yPercent: 0, duration: 0.05, ease: "expo.out", immediateRender: false }, 0.7)
           .to(q(".how .meta, .how .note2"), { opacity: 0, duration: 0.04 }, 0.94)
           // 4: back to the centre, the last line and the action
-          .to(me, { x: 0, scale: 0.64, duration: 0.16, ease: "power3.inOut" }, 0.96)
+          .to(me, { x: 0, scale: endScale, duration: 0.16, ease: "power3.inOut" }, 0.96)
           .to(q(".end .mk>span"), { yPercent: 0, duration: 0.1, stagger: 0.04, ease: "expo.out" }, 1.03)
           .to(endActs, { opacity: 1, y: 0, duration: 0.07, ease: "expo.out" }, 1.11)
           .to(me, { y: -14, duration: 0.14, ease: "sine.inOut" }, 1.11)
           .to({}, { duration: 0.08 }, 1.17) // a short rest before the sheet rises
           // the last screen of the pin: the hero steps back under the next section (HeroSheet)
           .to(q(".veil"), { opacity: 0.6, duration: 0.16, ease: "power1.in" }, 1.25)
-          .to(me, { scale: 0.58, y: -40, duration: 0.16, ease: "power2.in" }, 1.25)
+          .to(me, { scale: () => endScale() * 0.9, y: -40, duration: 0.16, ease: "power2.in" }, 1.25)
           .to(q(".end"), { y: -60, opacity: 0.4, duration: 0.16, ease: "power2.in" }, 1.25)
           .fromTo(q(".field"), { opacity: 1 }, { opacity: 0.3, duration: 0.16, immediateRender: false }, 1.25);
         return () => {
