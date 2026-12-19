@@ -290,5 +290,21 @@
     "industry": "Perfumes",
     "categories": ["Perfumes", "Home fragrance", "Oud"],
     "description": "A perfume and home fragrance brand. Set up and customised its Salla storefront around its own visual identity."
+  },
+  "moosalwasama": {
+    "name": "Moos Al Wasama",
+    "nameAr": "موس الوسامة",
+    "platform": "rekaz",
+    "industry": "Men's grooming salon",
+    "categories": ["Services", "Location", "FAQ"],
+    "description": "A men's grooming salon in Jeddah. Set up and styled its Rekaz site, with services and booking in a dark, gold-toned layout."
+  },
+  "sparkle-cw": {
+    "name": "Sparkle",
+    "nameAr": "سباركل",
+    "platform": "rekaz",
+    "industry": "Mobile car wash",
+    "categories": ["Services", "Booking", "Blog"],
+    "description": "A mobile car wash and care service. Set up and styled its Rekaz site, so customers can pick a service and book it from a phone."
   }
 }

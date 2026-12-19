@@ -213,8 +213,14 @@ const nodeTable = {
         mark: "claudecode",
       },
       {
-        label: t("EasyOrder & Rekaz", "إيزي أوردر و ركاز"),
-        action: go("/work#on-request"),
+        label: t("EasyOrder", "إيزي أوردر"),
+        action: go("/work#easyorder"),
+        mark: "easyorder",
+      },
+      {
+        label: t("Rekaz", "ركاز"),
+        action: go("/work#rekaz"),
+        mark: "rekaz",
       },
       { label: t("All the work", "كل الأعمال"), action: go("/work") },
     ],
@@ -523,11 +529,10 @@ const nodeTable = {
         "It suits services and bookings: clients pick a service and a time.",
         "يناسب الخدمات والحجوزات: العميل يختار الخدمة والموعد.",
       ),
-      t("Rekaz projects are shown on request.", "مشاريع ركاز تنعرض عند الطلب."),
     ],
     {
-      href: "/work#on-request",
-      label: t("About on-request work", "عن الأعمال عند الطلب"),
+      href: "/work/sparkle-cw",
+      label: t("See a Rekaz site", "شوف موقع على ركاز"),
     },
     brief("WordPress site", "Rekaz"),
     "rekaz",
@@ -690,9 +695,9 @@ const nodeTable = {
     "Stores on EasyOrder, set up and styled to the brand.",
     "متاجر على إيزي أوردر، تنجهز وتتصمم على هوية البراند.",
   ]),
-  rekaz: platform("Rekaz", "ركاز", "rekaz", "/work#on-request", "Rekaz", [
-    "Sites on Rekaz, set up and styled to the brand. Examples are shown on request.",
-    "مواقع على ركاز، تنجهز وتتصمم على هوية البراند. الأمثلة تنعرض عند الطلب.",
+  rekaz: platform("Rekaz", "ركاز", "rekaz", "/work#rekaz", "Rekaz", [
+    "Sites on Rekaz, set up and styled to the brand.",
+    "مواقع على ركاز، تنجهز وتتصمم على هوية البراند.",
   ]),
   custom: platform("custom code", "البرمجة الخاصة", "claudecode", "/work#custom-code", "Custom code", [
     "Sites and web apps built from scratch when a store platform is not the right fit. This site is one.",

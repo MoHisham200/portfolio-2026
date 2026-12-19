@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T22:07:20.497Z",
-  "count": 43,
+  "generatedAt": "2026-12-19T22:11:16.764Z",
+  "count": 45,
   "platforms": {
     "salla": [
       {
@@ -2608,7 +2608,126 @@
         "nameAr": "أرتريا"
       }
     ],
-    "rekaz": [],
+    "rekaz": [
+      {
+        "slug": "moosalwasama",
+        "name": "Moos Al Wasama",
+        "url": "https://moosalwasama.com/",
+        "platform": "rekaz",
+        "platformConfidence": "medium",
+        "platformSignals": [
+          "rekaz: rekaz assets",
+          "rekaz: Rekaz reference"
+        ],
+        "description": "A men's grooming salon in Jeddah. Set up and styled its Rekaz site, with services and booking in a dark, gold-toned layout.",
+        "industry": "Men's grooming salon",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Services",
+          "Location",
+          "FAQ"
+        ],
+        "meta": {
+          "title": "صالون موس الوسامة",
+          "description": "صالون موس الوسامة، افضل صالون حلاقة رجالي في جدة يضم فريقًا متخصصًا لتقديم قصات شعر احترافية وعناية متكاملة بالشعر والبشرة بأعلى جودة.",
+          "ogImage": "https://img.rekaz.io/cdn-cgi/image/width=1200,height=630,fit=pad,background=white,format=jpeg/https://cdn.rekaz.io/tenants/3a151c94-071d-2ea4-7669-28c7b530a5b7/3a1b6ef0-cd01-5bbd-c34b-0a01542162de.png",
+          "logo": "https://img.rekaz.io/cdn-cgi/image/quality=85,fit=scale-down,width=208,height=48,f=auto/https://cdn.rekaz.io/tenants/3a151c94-071d-2ea4-7669-28c7b530a5b7/3a1b6ef0-cd01-5bbd-c34b-0a01542162de.png",
+          "favicon": "https://cdn.rekaz.io/tenants/3a151c94-071d-2ea4-7669-28c7b530a5b7/3a1b6ef0-cd01-5bbd-c34b-0a01542162de.png"
+        },
+        "brand": {
+          "colors": [
+            "#b68d13",
+            "#2a2004",
+            "#f1d771",
+            "#ecca41"
+          ],
+          "fonts": [
+            "Almarai",
+            "IBM Plex Sans Arabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/moosalwasama/desktop.webp",
+          "desktopFull": "/projects/moosalwasama/desktop-full.webp",
+          "mobile": "/projects/moosalwasama/mobile.webp",
+          "mobileFull": "/projects/moosalwasama/mobile-full.webp"
+        },
+        "delivered": [
+          "Rekaz site setup",
+          "Theme customisation",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/moosalwasama/desktop-800.webp",
+          "desktopFull": "/projects/moosalwasama/desktop-full-800.webp",
+          "mobile": "/projects/moosalwasama/mobile-400.webp"
+        },
+        "ogImage": "/projects/moosalwasama/og.jpg",
+        "capturedAt": "2026-12-19T22:10:07.193Z",
+        "nameAr": "موس الوسامة"
+      },
+      {
+        "slug": "sparkle-cw",
+        "name": "Sparkle",
+        "url": "https://sparkle-cw.com/",
+        "platform": "rekaz",
+        "platformConfidence": "medium",
+        "platformSignals": [
+          "rekaz: rekaz assets",
+          "rekaz: Rekaz reference"
+        ],
+        "description": "A mobile car wash and care service. Set up and styled its Rekaz site, so customers can pick a service and book it from a phone.",
+        "industry": "Mobile car wash",
+        "country": "Saudi Arabia",
+        "language": "ar",
+        "categories": [
+          "Services",
+          "Booking",
+          "Blog"
+        ],
+        "meta": {
+          "title": "سباركل | Sparkle غسيل سيارات متنقل",
+          "description": "سباركل تقدم خدمة غسيل سيارات متنقلة لتنظيف السيارة من الداخل والخارج باحترافية في أي مكان. فريق متخصص ومعدات حديثة لنتائج مثالية ولمعان يدوم.",
+          "ogImage": "https://img.rekaz.io/cdn-cgi/image/width=1200,height=630,fit=pad,background=white,format=jpeg/https://cdn.rekaz.io/tenants/3a1bf312-34b0-b22e-45b6-f0bc0721b4e1/3a24bd9b-0c99-a71c-0f2a-37968ae54d0f.jpg",
+          "logo": "https://img.rekaz.io/cdn-cgi/image/quality=85,fit=scale-down,width=208,height=48,f=auto/https://cdn.rekaz.io/tenants/3a1bf312-34b0-b22e-45b6-f0bc0721b4e1/3a24bd9b-0c99-a71c-0f2a-37968ae54d0f.jpg",
+          "favicon": "https://cdn.rekaz.io/tenants/3a1bf312-34b0-b22e-45b6-f0bc0721b4e1/3a216b56-9cf1-64eb-d29b-19822c236518.png"
+        },
+        "brand": {
+          "colors": [
+            "#1b626d",
+            "#e1882e",
+            "#d4e0ed",
+            "#935415"
+          ],
+          "fonts": [
+            "Noto Naskh Arabic",
+            "IBM Plex Sans Arabic"
+          ]
+        },
+        "images": {
+          "desktop": "/projects/sparkle-cw/desktop.webp",
+          "desktopFull": "/projects/sparkle-cw/desktop-full.webp",
+          "mobile": "/projects/sparkle-cw/mobile.webp",
+          "mobileFull": "/projects/sparkle-cw/mobile-full.webp"
+        },
+        "delivered": [
+          "Rekaz site setup",
+          "Theme customisation",
+          "Responsive layout",
+          "Arabic RTL layout"
+        ],
+        "thumbs": {
+          "desktop": "/projects/sparkle-cw/desktop-800.webp",
+          "desktopFull": "/projects/sparkle-cw/desktop-full-800.webp",
+          "mobile": "/projects/sparkle-cw/mobile-400.webp"
+        },
+        "ogImage": "/projects/sparkle-cw/og.jpg",
+        "capturedAt": "2026-12-19T22:11:16.573Z",
+        "nameAr": "سباركل"
+      }
+    ],
     "custom": [],
     "vibe-coding": []
   }

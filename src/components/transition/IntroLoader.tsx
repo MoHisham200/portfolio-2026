@@ -12,7 +12,7 @@ export const INTRO_KEY = "mh-intro-seen";
  *   Not "3g": Chrome's effectiveType is an RTT estimate and reports "3g" on ordinary
  *   desktop broadband with a high round trip.
  * - data-intro="play": first visit this session on a desktop-class device, no
- *   reduced motion. The full preloader (about 2.6s, skippable).
+ *   reduced motion. The full preloader (about 2.9s, skippable).
  * - data-intro="short": first visit with reduced motion, or on a lite device
  *   (phones: the full version held the page's first paint behind GSAP loading,
  *   Lighthouse mobile LCP ~5s). A calm CSS-only version: everything shown at
@@ -24,10 +24,13 @@ export const introHeadScript = `try{var d=document.documentElement;d.dataset.js=
 
 /** Short version: the CSS fade in base.css ends at ~0.75s; unmount just after it. */
 const SHORT_MS = 900;
-/** Where the mark has set itself and the timeline waits for the page; a skip jumps here. */
-const HOLD = 1.1;
+/** Where the frame line waits for the page; a skip jumps here. */
+const HOLD = 1.35;
 /** A picture that never decodes must not keep the page covered. */
-const MAX_WAIT_MS = 4000;
+const MAX_WAIT_MS = 3500;
+/** Threads: the hero's gap, and the points along each one. */
+const SEG = 26;
+const NAME = ["Mohamed", "Hisham"];
 
 /** The faces and, on Home, both portrait prints: what the hero itself waits for. */
 function pageAssets(): Promise<unknown> {
@@ -51,10 +54,11 @@ function remember() {
 }
 
 /**
- * The preloader, "Mark", first visit only. The <MH/> mark sets itself over a
- * hairline that fills while the page gets ready; the line becomes a lime seam and
- * two halves open the way the page transition does. A click or key skips to the
- * opening. Reduced motion and lite devices: the mark shown still, then a fade.
+ * The preloader, "Loom + Iris", first visit only. Slack threads tighten while the
+ * page gets ready, the <MH/> mark and the name set themselves, a lime line traces
+ * the frame as the progress, and the screen opens as a circle from the ring that
+ * follows the pointer. A click or key skips the wait. Reduced motion and lite
+ * devices: the mark and name shown still, then a fade.
  */
 export default function IntroLoader() {
   const root = useRef<HTMLDivElement>(null);
@@ -77,49 +81,171 @@ export default function IntroLoader() {
     // The page is covered, so the motion runtime is needed now, not at idle.
     loadMotion().then(({ gsap }) => {
       const el = root.current;
-      if (!alive || !el) return;
+      const cv = el?.querySelector("canvas");
+      const cx = cv?.getContext("2d");
+      if (!alive || !el || !cv || !cx) return;
       // The script is running: the no-script failsafe must not cut the sequence.
       el.style.animation = "none";
       const q = gsap.utils.selector(el);
+      const panel = q(".ld")[0] as HTMLElement;
+      const ringSvg = q(".lring circle")[0] as unknown as SVGCircleElement;
+      const run = q(".frame .run")[0] as unknown as SVGRectElement;
       const ready = pageAssets();
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const css = getComputedStyle(document.documentElement);
+      const rgb = (name: string) =>
+        (css.getPropertyValue(name).trim().slice(1).match(/../g) ?? []).map((h) => parseInt(h, 16)).join(",");
+      const INK = rgb("--text");
+      const ACC = rgb("--accent");
+
+      // The progress line: a rect 14px inside the viewport.
+      const fw = W - 28;
+      const fh = H - 28;
+      const frameSvg = q(".frame")[0];
+      frameSvg.setAttribute("width", String(fw));
+      frameSvg.setAttribute("height", String(fh));
+      frameSvg.setAttribute("viewBox", `0 0 ${fw} ${fh}`);
+      q(".frame rect").forEach((r) => {
+        r.setAttribute("x", "0.6");
+        r.setAttribute("y", "0.6");
+        r.setAttribute("width", String(fw - 1.2));
+        r.setAttribute("height", String(fh - 1.2));
+      });
+      const total = run.getTotalLength();
+      const prog = (v: number) => run.setAttribute("stroke-dasharray", `${(v * total).toFixed(1)} ${total.toFixed(1)}`);
+      prog(0);
+
+      const S = { p: 0, out: 0, ring: 0, hole: 0 };
+      // The ring follows the pointer (or drifts without one) and is where the screen opens.
+      const ring = { x: W / 2, y: H / 2 };
+      const P = { x: -9999, y: -9999, px: -9999, vx: 0, on: false };
+      const gap = W < 700 ? 22 : 18;
+      const sh = H / SEG;
+      const threads = Array.from({ length: Math.ceil(W / gap) + 1 }, (_, i) => ({
+        ox: i * gap + 0.5,
+        ph: i * 0.37,
+        pts: Array.from({ length: SEG + 1 }, () => ({ x: 0, v: 0 })),
+      }));
+
+      const draw = (t: number) => {
+        cx.clearRect(0, 0, W, H);
+        const tx = P.on ? P.x : W * (0.5 + 0.22 * Math.sin(t * 0.55));
+        const ty = P.on ? P.y : H * (0.5 + 0.2 * Math.sin(t * 0.41 + 1.2));
+        ring.x += (tx - ring.x) * 0.12;
+        ring.y += (ty - ring.y) * 0.12;
+        const R = W < 700 ? 90 : 150;
+        const slack = (1 - S.p) * (1 - S.p);
+        cx.lineWidth = 1;
+        threads.forEach((th, si) => {
+          let near = 0;
+          let prev = 0;
+          cx.beginPath();
+          for (let j = 0; j <= SEG; j++) {
+            const p = th.pts[j];
+            const y = j * sh;
+            const env = Math.sin((Math.PI * j) / SEG);
+            const rest = Math.sin(j * 0.38 + th.ph + t * 1.05) * 22 * slack * env;
+            let f = 0;
+            const dx = th.ox + p.x - ring.x;
+            const d = Math.hypot(dx, y - ring.y);
+            if (d < R) {
+              const k = 1 - d / R;
+              f = (dx >= 0 ? 1 : -1) * k * k * 26 * (P.on ? 1 : 0.55) + P.vx * k * 0.6;
+              near = Math.max(near, k);
+            }
+            p.v += (rest + f - p.x) * 0.085;
+            p.v *= 0.84;
+            p.x += p.v;
+            const x = th.ox + p.x;
+            if (j === 0) cx.moveTo(x, 0);
+            else cx.quadraticCurveTo(prev, (j - 1) * sh, (prev + x) / 2, (j - 0.5) * sh);
+            prev = x;
+          }
+          cx.lineTo(prev, H);
+          const base = si % 4 === 0 ? 0.08 : 0.048;
+          cx.strokeStyle = near > 0.05 ? `rgba(${ACC},${(base + near * 0.36).toFixed(3)})` : `rgba(${INK},${base})`;
+          cx.stroke();
+        });
+        const r = S.ring * (W < 700 ? 26 : 34) + S.hole;
+        ringSvg.setAttribute("cx", ring.x.toFixed(1));
+        ringSvg.setAttribute("cy", ring.y.toFixed(1));
+        ringSvg.setAttribute("r", Math.max(0, r).toFixed(1));
+        ringSvg.style.opacity = String(S.ring * (1 - S.out));
+        panel.style.setProperty("--mx", `${ring.x.toFixed(1)}px`);
+        panel.style.setProperty("--my", `${ring.y.toFixed(1)}px`);
+        panel.style.setProperty("--hole", `${S.hole.toFixed(1)}px`);
+      };
+
+      const t0 = performance.now();
+      const frame = () => {
+        P.vx = P.px < -999 ? 0 : P.x - P.px;
+        P.px = P.x;
+        draw((performance.now() - t0) / 1000);
+      };
+      const move = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        P.x = e.clientX;
+        P.y = e.clientY;
+        P.on = true;
+      };
+      const leave = () => (P.on = false);
+
+      gsap.set(q(".mark .lt"), { opacity: 0, y: 70 });
+      gsap.set(q(".mark .bl"), { x: 560, opacity: 0 });
+      gsap.set(q(".mark .brr"), { x: -560, opacity: 0 });
+      gsap.set(q(".mark .sl"), { opacity: 0, y: 120 });
+      gsap.set(q(".nm .wd > span"), { yPercent: 115, opacity: 1 });
+
       const release = () => {
         lockScroll(false);
         markIntroDone();
       };
-      const tl = gsap.timeline({ paused: true });
-      const resume = () =>
-        void ready.then(() => {
-          if (alive) tl.play();
-        });
-
-      gsap.set(q(".lt"), { opacity: 0, y: 60 });
-      gsap.set(q(".bl"), { x: 520, opacity: 0 });
-      gsap.set(q(".brr"), { x: -520, opacity: 0 });
-      gsap.set(q(".sl"), { opacity: 0 });
-      gsap.set(q(".rule i"), { scaleX: 0 });
-      tl.to(q(".lt"), { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.07 }, 0.1)
-        .to(q(".bl, .brr"), { x: 0, opacity: 1, duration: 0.75, ease: "power4.out" }, 0.28)
-        .to(q(".sl"), { opacity: 1, duration: 0.3, ease: "none" }, 0.6)
-        .to(q(".rule i"), { scaleX: 0.7, duration: 0.9, ease: "power2.inOut" }, 0.2)
-        .addPause(HOLD, resume)
-        .to(q(".rule i"), { scaleX: 1, duration: 0.25, ease: "power2.out" }, HOLD)
-        .to(q(".mark"), { y: -14, opacity: 0, duration: 0.35, ease: "power2.in" }, 1.32)
-        .to(q(".rule"), { opacity: 0, duration: 0.2, ease: "none" }, 1.42)
-        .fromTo(el, { "--seam": 0 }, { "--seam": 1, duration: 0.42, ease: "power3.inOut" }, 1.38)
-        // 40ms into the opening: the hero's entrance starts.
-        .call(release, [], 1.86)
-        .to(q(".bar.t"), { yPercent: -101, duration: 0.78, ease: "power4.inOut" }, 1.82)
-        .to(q(".bar.b"), { yPercent: 101, duration: 0.78, ease: "power4.inOut" }, 1.82)
-        .to(el, { "--seam": 0, duration: 0.3, ease: "none" }, 2.3);
+      const tl = gsap.timeline();
+      tl.to(S, { p: 0.8, duration: HOLD, ease: "power2.inOut", onUpdate: () => prog(S.p) }, 0)
+        .to(S, { ring: 1, duration: 0.7, ease: "power3.out" }, 0.2)
+        .to(q(".mark .lt"), { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, 0.12)
+        .to(q(".mark .bl, .mark .brr"), { x: 0, opacity: 1, duration: 0.9, ease: "expo.out" }, 0.3)
+        .to(q(".mark .sl"), { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.55)
+        .to(q(".nm .wd > span"), { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.028 }, 0.55)
+        .addPause(HOLD, () => {
+          void ready.then(() => {
+            if (alive) tl.play();
+          });
+        })
+        .to(S, { p: 1, duration: 0.4, ease: "power2.out", onUpdate: () => prog(S.p) }, HOLD)
+        // The identity steps back, the frame line lets go, and the ring opens the screen from where it stands.
+        .to(q(".nm .wd > span"), { yPercent: -115, duration: 0.45, ease: "power3.in", stagger: 0.012 }, 1.62)
+        .to(q(".mark"), { y: -16, opacity: 0, duration: 0.45, ease: "power3.in" }, 1.66)
+        .to(q(".frame"), { opacity: 0, duration: 0.4, ease: "none" }, 1.8)
+        .to(S, { hole: Math.hypot(W, H) * 1.05, duration: 1.05, ease: "power3.inOut" }, 1.95)
+        // 150ms into the opening: the hero's entrance starts.
+        .call(release, [], 2.1)
+        .to(S, { out: 1, duration: 0.35, ease: "none" }, 2.65);
 
       const skip = () => {
-        if (tl.time() >= HOLD) return;
-        tl.pause(HOLD);
-        resume();
+        void ready.then(() => {
+          if (alive && tl.time() < HOLD) {
+            tl.play();
+            tl.time(HOLD);
+          }
+        });
       };
-      window.addEventListener("pointerdown", skip);
-      window.addEventListener("keydown", skip);
+      window.addEventListener("pointermove", move, { passive: true });
+      document.addEventListener("pointerleave", leave);
+      window.addEventListener("pointerdown", skip, { once: true });
+      window.addEventListener("keydown", skip, { once: true });
+      gsap.ticker.add(frame);
       kill = () => {
+        gsap.ticker.remove(frame);
+        window.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerleave", leave);
         window.removeEventListener("pointerdown", skip);
         window.removeEventListener("keydown", skip);
         tl.kill();
@@ -128,7 +254,6 @@ export default function IntroLoader() {
         kill();
         setGone(true);
       });
-      tl.play();
     });
     return () => {
       alive = false;
@@ -141,21 +266,36 @@ export default function IntroLoader() {
 
   return (
     <div ref={root} className="intro-loader fixed inset-0 z-(--z-loader)" aria-hidden="true">
-      <div className="bar t" />
-      <div className="bar b" />
-      <div className="stage">
-        {/* The mark of public/brand/logo.svg, drawn here so each part can move on its own. */}
-        <svg className="mark" viewBox="-10 -63 3714 875">
-          <path className="br bl" d="M328 26 L82 375 L328 724" />
-          <path className="sl" d="M2956 764 L3182 -14" />
-          <path className="br brr" d="M3366 26 L3612 375 L3366 724" />
-          <path className="lt" d="M1716 0V750H1519V74L1563 79L1273 750H1063L772 81L817 76V750H620V0H940L1209 644H1129L1396 0Z" />
-          <path className="lt" d="M1866 0H2073V750H1866ZM2456 0H2664V750H2456ZM1982 277H2542V461H1982Z" />
+      <div className="ld">
+        <canvas />
+        <svg className="frame">
+          <rect className="track" rx="18" />
+          <rect className="run" rx="18" strokeDasharray="0 99999" />
         </svg>
+        <div className="id">
+          {/* The mark of public/brand/logo.svg, drawn here so each part can move on its own. */}
+          <svg className="mark" viewBox="-10 -63 3714 875">
+            <path className="br bl" d="M328 26 L82 375 L328 724" />
+            <path className="sl" d="M2956 764 L3182 -14" />
+            <path className="br brr" d="M3366 26 L3612 375 L3366 724" />
+            <path className="lt" d="M1716 0V750H1519V74L1563 79L1273 750H1063L772 81L817 76V750H620V0H940L1209 644H1129L1396 0Z" />
+            <path className="lt" d="M1866 0H2073V750H1866ZM2456 0H2664V750H2456ZM1982 277H2542V461H1982Z" />
+          </svg>
+          <div className="nm">
+            {NAME.map((word) => (
+              <span key={word} className="wd">
+                {[...word].map((c, i) => (
+                  <span key={i}>{c}</span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="rule">
-        <i />
-      </div>
+      {/* Outside the masked panel: the ring rides the edge of the opening. */}
+      <svg className="lring">
+        <circle cx="-99" cy="-99" r="0" />
+      </svg>
     </div>
   );
 }

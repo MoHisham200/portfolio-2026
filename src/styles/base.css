@@ -117,52 +117,60 @@ html.lenis body {
  * data-intro="short": first visit with reduced motion. CSS only: the frame is shown
  * complete for a beat, then the panel fades. No movement.
  * data-intro="skip": later visits. Not shown at all.
- * Safety net: if JS never runs, the loader hides itself after 4s.
+ * Safety net: if JS never runs, the loader hides itself after 5s.
  */
 .intro-loader {
-  animation: intro-failsafe 0s linear 4s forwards;
+  animation: intro-failsafe 0s linear 5s forwards;
 }
 html[data-intro="skip"] .intro-loader {
   display: none;
 }
-.intro-loader .bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background: var(--bg);
-  will-change: transform;
-}
-.intro-loader .bar.t {
-  top: 0;
-}
-.intro-loader .bar.b {
-  bottom: 0;
-}
-/* The seam: a lime hairline on each inner edge, grown from the centre. */
-.intro-loader .bar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(var(--seam, 0));
-}
-.intro-loader .bar.t::after {
-  bottom: 0;
-}
-.intro-loader .bar.b::after {
-  top: 0;
-}
-.intro-loader .stage {
+.intro-loader .ld {
+  --hole: 0px;
+  --mx: 50vw;
+  --my: 50vh;
   position: absolute;
   inset: 0;
+  background: var(--bg);
+  -webkit-mask: radial-gradient(circle var(--hole) at var(--mx) var(--my), transparent 99.5%, #000 100%);
+  mask: radial-gradient(circle var(--hole) at var(--mx) var(--my), transparent 99.5%, #000 100%);
+}
+.intro-loader canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.intro-loader .frame {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  overflow: visible;
+  pointer-events: none;
+}
+.intro-loader .frame rect {
+  fill: none;
+  stroke-width: 1.25;
+}
+.intro-loader .frame .track {
+  stroke: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.intro-loader .frame .run {
+  stroke: var(--accent);
+}
+.intro-loader .id {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  gap: clamp(18px, 2.4vw, 26px);
+  pointer-events: none;
 }
 .intro-loader .mark {
-  width: min(46vw, 300px);
+  width: min(44vw, 280px);
   height: auto;
   overflow: visible;
 }
@@ -176,29 +184,45 @@ html[data-intro="skip"] .intro-loader {
 .intro-loader .mark .lt {
   fill: var(--text);
 }
-.intro-loader .rule {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + min(7vw, 46px));
-  width: min(40vw, 240px);
-  height: 1px;
-  translate: -50% 0;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
+.intro-loader .nm {
+  display: flex;
+  gap: 0.32em;
+  font: 500 clamp(15px, 1.25vw, 18px) / 1 var(--font-display);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: var(--text-muted);
 }
-.intro-loader .rule i {
+.intro-loader .nm .wd {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.12em 0;
+}
+.intro-loader .nm .wd > span {
+  display: inline-block;
+}
+.intro-loader .nm .wd + .wd > span {
+  color: var(--text);
+}
+.intro-loader .lring {
   position: absolute;
   inset: 0;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.intro-loader .lring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.25;
 }
 /* The parts arrive with the motion runtime: start them blank. */
-html[data-intro="play"] .intro-loader .mark path {
+html[data-intro="play"] .intro-loader :is(.mark path, .nm .wd > span) {
   opacity: 0;
 }
-html[data-intro="short"] .intro-loader .rule {
-  visibility: hidden;
+/* Short: the mark and name, still. */
+html[data-intro="short"] .intro-loader :is(canvas, .frame, .lring) {
+  display: none;
 }
 html[data-intro="short"] .intro-loader {
   animation: intro-fade 0.4s var(--ease-out) 0.35s forwards;
