@@ -54,8 +54,6 @@ const paletteProjects = projects.map((p) => ({
   industry: p.industry,
   country: p.country,
 }));
-// The transition panel names the destination: a project page shows the project.
-const projectNames = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
 
 /** The document shell: shared by every page, the 404 and the error page. */
 export function Layout({ children }: { children: ReactNode }) {
@@ -76,7 +74,7 @@ export function Layout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SmoothScroll>
-          <TransitionProvider names={projectNames}>
+          <TransitionProvider>
             <Header projects={paletteProjects} />
             {/* The sheet: what a page transition moves (the header stays put). */}
             <div data-page-sheet>

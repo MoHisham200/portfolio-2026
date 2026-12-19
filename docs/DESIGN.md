@@ -101,7 +101,7 @@ Rules:
 | `--dur-fast` | 200ms | Hover colour |
 | `--dur-base` | 350ms | Small moves |
 | `--dur-slow` | 650ms | Header hide/show, menu |
-| `--dur-page` | 900ms | Route transition, reveals |
+| `--dur-page` | 900ms | Reveals |
 | `--ease-out` / GSAP `mh-out` | `cubic-bezier(.16,1,.3,1)` | Arrivals (expo out) |
 | `--ease-out-soft` | `cubic-bezier(.25,1,.5,1)` | Hovers |
 | `--ease-in-out` / GSAP `mh-in-out` | `cubic-bezier(.65,0,.35,1)` | Pages and sheets crossing the screen |
@@ -114,8 +114,9 @@ Principles:
 - **One authored moment per screen.** On a hero that is the headline's masked line reveal. Sections do not all fade in.
 - **Deferred runtime.** GSAP and Lenis are not in the first-load bundle (`src/lib/motion.ts`; use `useMotion`, never import `@/lib/gsap` statically). They load after the first paint: at once when the intro plays, otherwise when idle after `load` or on the first interaction.
 - **Never hide what is showing.** Because the runtime arrives late, an entrance runs only if the page is still covered (intro or page transition) or the element is still below the fold. Otherwise it stays as rendered.
-- **Smooth scroll.** Desktop only. Lenis runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
-- **Back / forward.** Browser scroll restoration is manual. `TransitionProvider` remembers each path's last scroll position and restores it after the page is measured. A link navigation always starts at the top. A jump first stops any Lenis glide still running; without that the glide drags the new page back to the old position.
+- **Performance rules.** No scroll listener reads layout; moving strips are Web Animations transforms (`lib/ribbon.ts`), script only changes their speed; no full-screen grain at rest; page changes start within 100ms; transitions animate transform and opacity only.
+- **Smooth scroll.** Desktop only. Lenis (`duration: 1.15`, skipping dialogs and `[data-lenis-prevent]`) runs on `gsap.ticker`, synced with ScrollTrigger. After every route change the scroll is reset and triggers are refreshed. Triggers are also refreshed after `document.fonts.ready` and the window `load` event.
+- **Back / forward.** Browser scroll restoration is manual; back and forward go through the letterbox and open at the top, like any link.
 - **Only transform and opacity animate.** Never blur, filter, colour or layout properties. The exceptions are small elements and one-off reveals: button wipes and photo sheets (`clip-path`), the brand-icon glow (`filter`), colour and shadow on hover and focus, the services accordion (`grid-template-rows`, so the page below follows it), the drawn link underline (`background-size`) and the service figure's line (`stroke-dashoffset`). The header does not animate its size: it snaps and drops in.
 - **Durations:** feedback 120 to 200ms, small moves 350ms. Longer is kept for things that are watched, not waited on: the magnetic follow (500ms), image zoom (600ms), the hero odometer (1.5s), route transitions (about 1.2s) and the work-card page scroll. Keyboard tools (the palette) do not animate.
 - **`will-change` is never permanent.** GSAP promotes layers while it animates and releases them after.
@@ -205,21 +206,18 @@ Ctrl+K / ⌘K, the header search button, or "Find a project" on phones. A modal 
 - **Left out on purpose:** no clock, no time zone, no reply-time line.
 
 ### Page transitions
+The letterbox (`TransitionProvider.tsx` drives the router, `letterbox.ts` the cover, `styles/transitions.css` the look), ported from radwa-portfolio. Web Animations on transform and opacity only; no GSAP, no View Transitions API.
 
-GSAP, not the View Transitions API (`TransitionProvider.tsx`, `styles/transitions.css`). The page (main + footer) is one sheet, `[data-page-sheet]`; the header stays put.
-
-| Kind | When | What moves |
+| Kind | When | What happens |
 |---|---|---|
-| `lift` | Page to page | The sheet recedes (scale 0.94, rounded, dimmed) while six slats of the glass panel sweep up over it carrying the destination's name in Bricolage; the route swaps under the panel; the panel lifts away as the new sheet rises from 10vh |
-| `back` | Going up a level | The same, mirrored: the panel falls in from above |
-| `swipe` | Project to next project | The panel crosses sideways |
-| `morph` | Work card to project | The card's browser frame flies into the project hero (`Flip.fit` on a copy), the rest of the page fades through the ground |
-| `fade` | Reduced motion | A crossfade, nothing moves |
+| letterbox | Every route change | Two `--surface-1` bars with a lime hairline and soft glow close from top and bottom, the destination (`~/work/slug`) on the seam line, film grain (0.08) while covered. The old page steps back (-14px, 0.5); the new one is built behind the bars and settles (18px, 0.6 -> 1) as they open |
+| fade | Reduced motion | Instant change, the new page fades in (150ms) |
 | anchor | Same page | Lenis scroll, then a short lime wash where you land |
 
-- **Timing:** about 0.55s to cover and 0.65s to reveal (1.2 to 1.4s end to end). While the cover comes down the next route's chunk, HTML and priority image are fetched (`PrefetchPageLinks`, `warm`); the reveal starts only once the new page has painted and its first pictures have decoded (700ms at most). Clicks during a transition are ignored and leftover tweens are killed.
-- **Every link goes through it:** header, footer, palette, mobile menu, cards and buttons (`TransitionLink`, `Button href`, `usePageTransition().navigate`).
-- **Never animated:** back/forward (it restores the scroll position).
+- **Timing:** `src/lib/motion-tokens.ts` is the one place (cover 470ms, hold 170ms, reveal 560ms; easings `cover`, `inOut`, `out`), also published as `--t-*` / `--e-*`.
+- **Never stuck, never restarted:** a request during the cover is built under the same cover; during the reveal the bars reverse from where they are; timers back up every wait.
+- **Scroll:** every new page opens at the top (back and forward too), Lenis stopped during the cover, ScrollTrigger refreshed before the reveal.
+- **Every link goes through it:** header, footer, palette, mobile menu, cards and buttons, the assistant, the arrow keys, and back / forward (a router blocker holds them until the bars have met).
 - **Focus:** after a transition, focus moves to `main` (or to the anchor named by the link).
 - **Failsafe:** a route that takes over 3s to commit is shown without waiting further.
 
@@ -344,7 +342,7 @@ These were run at 375, 768 and 1440 on a production build:
 - **Rail (`WorkRail`):** the chapters as marks and names, stuck beside the chapters on wide screens and as a sideways strip under the header below 64rem. Scrollspy by IntersectionObserver (a line a third down the screen); one lime line slides to the current link (transform only). Links are plain `#anchors`, scrolled smoothly by Lenis (`scroll-margin-top` on chapters). Links from elsewhere use `workHref(id)`; old `?platform=` links still land on the chapter.
 - **Views:** Gallery (default: the first project of a chapter as a wide feature card, the rest two a row) and List (`?view=list`: dense rows, Arabic and English name, industry, market, live link; with a mouse the hovered row's home page follows the pointer by `gsap.quickTo`). The switch is a segmented control with a sliding thumb.
 - **Search:** in the command palette. "Find a project" (or Ctrl K) opens it limited to projects (`openPalette("projects")` in `lib/page-events.ts`). Matching folds accents, Arabic marks, hamza forms, ta marbuta and alef maqsura, so Arabic names match as typed.
-- **Cards:** the project's colour tints the ground and washes up on hover; the site accent stays lime. The full page scrolls inside the browser on hover; the cursor reads "view case"; the browser frame morphs into the case page. Touch shows everything without hover.
+- **Cards:** the project's colour tints the ground and washes up on hover; the site accent stays lime. The full page scrolls inside the browser on hover; the cursor reads "view case". Touch shows everything without hover.
 - **Case pages:** brand-coloured hero, then desktop and phone screenshots that scroll by hand through the whole page (keyboard too), a facts row, "What I built" (one generic sentence per delivery item, `BUILT` in `lib/work.ts`), palette and fonts, and the sticky next project: click, swipe it sideways (it follows the drag and springs back short of 90px), or press the arrow keys.
 - **Portfolios and custom code:** laptop and phone on a tinted ground (`DeviceStage`). The custom-code example is this site (`public/showcase/this-site/`). Its anchor is `#custom-code`.
 - **Arabic names:** Readex Pro, Arabic subset, not preloaded, `lang="ar" dir="rtl"` on the span only.

@@ -1,17 +1,16 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { Link } from "react-router";
 import { prefetchPage } from "@/lib/prefetch";
-import { usePageTransition, type TransitionKind } from "./TransitionProvider";
+import { usePageTransition } from "./TransitionProvider";
 
-type Props = Omit<ComponentProps<typeof Link>, "to"> & { href: string; kind?: TransitionKind };
+type Props = Omit<ComponentProps<typeof Link>, "to"> & { href: string };
 
 /**
- * React Router <Link> that routes through the page transition. A link that contains
- * a [data-shared] image morphs it into the destination's [data-shared-target].
+ * React Router <Link> that routes through the page transition.
  * Modified clicks behave natively. The next route's code is fetched on hover or
  * focus (prefetch="intent"), so the transition rarely waits for it.
  */
-export default function TransitionLink({ href, kind, onClick, onPointerEnter, onFocus, onTouchStart, target, ...rest }: Props) {
+export default function TransitionLink({ href, onClick, onPointerEnter, onFocus, onTouchStart, target, ...rest }: Props) {
   const { navigate } = usePageTransition();
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -27,8 +26,7 @@ export default function TransitionLink({ href, kind, onClick, onPointerEnter, on
     )
       return;
     e.preventDefault();
-    const shared = kind ? null : e.currentTarget.querySelector("[data-shared]");
-    navigate(href, { kind: shared ? "morph" : kind, shared });
+    navigate(href);
   };
 
   // Intent (hover, focus, first touch): the next page's HTML and hero picture too.

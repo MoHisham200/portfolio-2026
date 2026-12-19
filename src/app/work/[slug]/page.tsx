@@ -72,7 +72,6 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
           <Container>
             <TransitionLink
               href="/work"
-              kind="back"
               className="group inline-flex min-h-10 items-center gap-2 text-sm text-text/80 transition-colors hover:text-text"
             >
               <ArrowLeft className="size-3.5" />
@@ -181,7 +180,6 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
           <Container>
             <TransitionLink
               href={`/work/${next.slug}`}
-              kind="swipe"
               data-cursor="next case"
               className="group grid items-center gap-8 md:grid-cols-12"
             >
@@ -200,7 +198,7 @@ export default function ProjectPage({ params }: Route.ComponentProps) {
               </span>
             </TransitionLink>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-              <TransitionLink href={`/work/${prev.slug}`} kind="back" className="group inline-flex min-h-11 items-center gap-2 text-sm text-text/70 hover:text-text">
+              <TransitionLink href={`/work/${prev.slug}`} className="group inline-flex min-h-11 items-center gap-2 text-sm text-text/70 hover:text-text">
                 <ArrowLeft className="size-3.5" />
                 <span className="link-draw">Previous: {prev.name}</span>
               </TransitionLink>

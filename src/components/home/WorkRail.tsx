@@ -148,7 +148,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
                     className="group flex h-full flex-col rounded-xl outline-offset-4"
                   >
                     <div className="rail__media" style={{ "--ground": p.ground, "--glow": p.glow } as CSSProperties}>
-                      <div data-shared className="device-browser rail__browser">
+                      <div className="device-browser rail__browser">
                         <div className="device-browser__bar" aria-hidden="true">
                           <i />
                           <i />

@@ -1,5 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
-import { useMotion } from "@/lib/motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
+import { createRibbon } from "@/lib/ribbon";
+import { onFrame } from "@/lib/ticker";
 
 export type MarqueeItem = { key: string; label: string; icon?: ReactNode };
 
@@ -17,7 +19,7 @@ type Props = {
 
 /**
  * A slow band of names that moves by itself. Two identical groups side by side;
- * the track slides by one group's width and wraps, so the loop has no seam.
+ * the track slides by one group's width (a Web Animations transform) and wraps, so the loop has no seam.
  * - Scrolling speeds it up and turns it with the scroll direction, then it eases
  *   back to its resting pace.
  * - Hovering it (or focusing inside it) brings it to a stop.
@@ -31,60 +33,70 @@ export default function Marquee({ items, label, duration = 40, direction = -1, s
   // this switch (shown on keyboard focus) stops it for everyone else.
   const [stopped, setStopped] = useState(false);
 
-  useMotion(
-    ({ gsap, ScrollTrigger }) => {
-      const el = root.current;
-      const t = track.current;
-      if (!el || !t) return;
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const loop = gsap.fromTo(t, { xPercent: direction < 0 ? 0 : -50 }, { xPercent: direction < 0 ? -50 : 0, duration, ease: "none", repeat: -1 });
-        // Far into the repeats, so a reversed loop (scrolling up) never runs out of past.
-        loop.totalTime(duration * 1000);
-        let held = el.hasAttribute("data-stopped");
-        let way = 1;
-        // Rest pace; scroll pushes it faster, in the scroll's direction.
-        const settle = () => gsap.to(loop, { timeScale: held ? 0 : way, duration: 0.8, ease: "power2.out", overwrite: true });
-        const st = ScrollTrigger.create({
-          trigger: el,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => (self.isActive ? loop.resume() : loop.pause()),
-          onUpdate: (self) => {
-            if (held || el.hasAttribute("data-stopped")) return;
-            way = self.direction;
-            const boost = Math.min(Math.abs(self.getVelocity()) / 300, 5);
-            gsap.to(loop, { timeScale: way * (1 + boost), duration: 0.2, overwrite: true, onComplete: settle });
-          },
-        });
-        if (!st.isActive) loop.pause();
-        const hold = () => {
-          held = true;
-          settle();
-        };
-        const release = () => {
-          held = el.hasAttribute("data-stopped");
-          settle();
-        };
-        // The stop switch flips data-stopped, then tells the loop to settle.
-        el.addEventListener("marquee:toggle", release);
-        el.addEventListener("pointerenter", hold);
-        el.addEventListener("pointerleave", release);
-        el.addEventListener("focusin", hold);
-        el.addEventListener("focusout", release);
-        return () => {
-          el.removeEventListener("marquee:toggle", release);
-          el.removeEventListener("pointerenter", hold);
-          el.removeEventListener("pointerleave", release);
-          el.removeEventListener("focusin", hold);
-          el.removeEventListener("focusout", release);
-        };
-      });
-      return () => mm.revert();
-    },
-    [duration, direction],
-    root,
-  );
+  useEffect(() => {
+    const el = root.current;
+    const t = track.current;
+    const set = t?.firstElementChild as HTMLElement | null;
+    if (!el || !t || !set || prefersReducedMotion()) return;
+    // The strip itself runs off the main thread (lib/ribbon); here only its speed changes.
+    let loop: ReturnType<typeof createRibbon> | null = null;
+    let way = 1; // the last scroll direction
+    let velocity: number = 1; // current speed, in multiples of the resting pace
+    let scrollSpeed = 0;
+    let lastY = window.scrollY;
+    let hovered = false;
+    let shown = false;
+    const forward = direction < 0 ? 1 : -1;
+
+    const sizes = new ResizeObserver(() => {
+      const width = set.offsetWidth;
+      if (!width) return;
+      loop ??= createRibbon(t, width / duration);
+      loop.size(width);
+    });
+    sizes.observe(set);
+
+    const step = onFrame((_now, ms) => {
+      if (!shown || !loop) return;
+      const dt = Math.min(0.1, Math.max(0.001, ms / 1000));
+      const y = window.scrollY;
+      const raw = (y - lastY) / dt;
+      lastY = y;
+      // Jumps (page changes) are not scrolling.
+      scrollSpeed += ((Math.abs(raw) > 9000 ? 0 : raw) - scrollSpeed) * (1 - Math.exp(-dt * 8));
+      if (Math.abs(raw) > 1 && Math.abs(raw) <= 9000) way = Math.sign(raw);
+      const held = hovered || el.hasAttribute("data-stopped");
+      // Rest pace; scroll pushes it faster, in the scroll's direction.
+      const target = held ? 0 : way * (1 + Math.min(Math.abs(scrollSpeed) / 300, 5));
+      velocity += (target - velocity) * (1 - Math.exp(-dt * (Math.abs(target) > Math.abs(velocity) ? 10 : 4)));
+      loop.rate(Math.abs(velocity) < 0.02 ? 0 : velocity * forward);
+    });
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      shown = entry.isIntersecting;
+      lastY = window.scrollY;
+      scrollSpeed = 0;
+      if (!shown) loop?.rate(0);
+    });
+    visibility.observe(el);
+
+    const hold = () => (hovered = true);
+    const release = () => (hovered = false);
+    el.addEventListener("pointerenter", hold);
+    el.addEventListener("pointerleave", release);
+    el.addEventListener("focusin", hold);
+    el.addEventListener("focusout", release);
+    return () => {
+      step();
+      sizes.disconnect();
+      visibility.disconnect();
+      loop?.destroy();
+      el.removeEventListener("pointerenter", hold);
+      el.removeEventListener("pointerleave", release);
+      el.removeEventListener("focusin", hold);
+      el.removeEventListener("focusout", release);
+    };
+  }, [duration, direction]);
 
   const group = (copy: number) => (
     <ul className="marquee__group" aria-hidden="true" key={copy}>
@@ -105,7 +117,6 @@ export default function Marquee({ items, label, duration = 40, direction = -1, s
       </p>
       <button type="button" className="marquee__toggle" aria-pressed={stopped} onClick={() => {
           root.current?.toggleAttribute("data-stopped", !stopped);
-          root.current?.dispatchEvent(new Event("marquee:toggle"));
           setStopped(!stopped);
         }}>
         {stopped ? "Play the moving band" : "Pause the moving band"}

@@ -3,6 +3,9 @@ import type Lenis from "lenis";
 import { REDUCED_MOTION_QUERY, isLite, onMotion, refreshAll, refreshWhenSettled } from "@/lib/motion";
 import { setLenis } from "@/lib/lenis";
 
+/** Places that scroll on their own: menus, dialogs and inner scrollers. */
+const prevent = (node: HTMLElement) => Boolean(node.closest?.("dialog, [data-lenis-prevent]"));
+
 /**
  * Global Lenis smooth scroll, driven by gsap.ticker and synced with ScrollTrigger.
  * Loaded after the motion runtime, and only where it does something: never on lite
@@ -23,7 +26,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
         if (lenis || isLite()) return;
         const { default: LenisCtor } = await import("lenis");
         if (!alive || lenis || mq.matches) return;
-        const instance = new LenisCtor({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false, autoRaf: false });
+        const instance = new LenisCtor({ duration: 1.15, smoothWheel: true, prevent, autoRaf: false });
         const tick = (time: number) => instance.raf(time * 1000);
         instance.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);

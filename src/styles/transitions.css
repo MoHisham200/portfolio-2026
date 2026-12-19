@@ -1,93 +1,73 @@
 /*
- * Route transitions (components/transition/TransitionProvider.tsx), driven by GSAP.
- * [data-page-sheet] holds the page (main + footer). While a transition runs,
- * html[data-transition] names its kind. Three fixed layers live above the sheet:
- *   .page-dim    darkens the receding sheet (under the header)
- *   .page-panel  the slatted glass panel with the destination's name (over the header)
- *   .page-clone  the travelling copy of a project card's frame (morph)
- * All three are hidden at rest and only ever moved with transform and opacity.
+ * Route transitions: the letterbox (components/transition/letterbox.ts). Hidden, and
+ * costing nothing, except while a page changes. Only transform and opacity move.
  */
 [data-page-sheet] {
   position: relative;
   background: var(--bg);
 }
-html[data-transition] [data-page-sheet] {
-  box-shadow: 0 -1px 0 var(--line-strong);
-}
-html[data-transition] {
-  cursor: progress;
-}
-/* Input is locked for the whole transition: no double clicks, no clicks into the leaving page. */
-html[data-transition] body {
-  pointer-events: none;
-}
-
-.page-dim {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--z-header) - 1);
-  background: var(--panel-dim);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.page-panel {
+.letterbox {
   position: fixed;
   inset: 0;
   z-index: var(--z-panel);
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }
-.page-panel__slat {
-  /* Glass over code: a panel ground with a fine vertical grain, a lime leading edge
-   * and a hairline seam between slats. */
-  background:
-    linear-gradient(var(--accent), var(--accent)) top / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, var(--slat-grain) 0 1px, transparent 1px 6px),
-    var(--surface-1);
-  box-shadow: inset -1px 0 0 var(--line);
+.letterbox.on {
+  visibility: visible;
 }
-html[data-transition="back"] .page-panel__slat {
-  background-position: bottom, 0 0, 0 0;
+/* While the bars are closed or closing, nothing under them takes input. */
+.letterbox.busy {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: progress;
 }
-html[data-transition="swipe"] .page-panel__slat {
-  background:
-    linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
-    repeating-linear-gradient(90deg, var(--slat-grain) 0 1px, transparent 1px 6px),
-    var(--surface-1);
+.letterbox__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--surface-1);
+  transform: translateY(-101%);
 }
-.page-panel__label {
+/* A lime hairline and a soft glow mark each inner edge. */
+.letterbox__bar--top {
+  top: 0;
+  height: 50.5%;
+  box-shadow:
+    inset 0 -1px 0 var(--accent),
+    0 0 1.5rem var(--accent-glow);
+}
+.letterbox__bar--bottom {
+  top: 50%;
+  bottom: 0;
+  box-shadow:
+    inset 0 1px 0 var(--accent),
+    0 0 1.5rem var(--accent-glow);
+  transform: translateY(101%);
+}
+.letterbox__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* The destination, sitting on the seam line. */
+.letterbox__label {
   position: absolute;
   top: 50%;
   left: 50%;
   translate: -50% -50%;
   max-width: calc(100% - 2 * var(--gutter));
+  padding-inline: 0.75rem;
   overflow: hidden;
-  padding-block: 0.08em;
-}
-.page-panel__name {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--step-display);
-  font-weight: 700;
-  font-variation-settings: "opsz" 96;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: var(--text);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--muted);
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.page-clone {
-  position: fixed;
-  z-index: calc(var(--z-panel) + 1);
-  margin: 0;
-  pointer-events: none;
-  transform-origin: 0 0;
+  opacity: 0;
 }
 
 /* ---------- In-page anchors: a short highlight where you land ---------- */

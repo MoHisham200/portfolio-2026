@@ -8,6 +8,7 @@ import { Copy, Search } from "@/components/icons/ui";
 import { loadMotion, onMotion, prefersReducedMotion } from "@/lib/motion";
 import { lockScroll } from "@/lib/lenis";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
+import { time } from "@/lib/motion-tokens";
 import { isActivePath, nav, site, socials } from "@/lib/site";
 
 type Props = {
@@ -159,9 +160,9 @@ export default function MobileMenu({ open, onClose, onSearch, toggleRef }: Props
   }, [onClose]);
 
   const go = (href: string) => {
-    onClose();
-    // Let the menu start closing before the next page slides in.
-    window.setTimeout(() => navigate(href), 180);
+    // The bars close over the open menu; it goes away once they have met.
+    navigate(href);
+    window.setTimeout(onClose, time.pageCover);
   };
 
   return (

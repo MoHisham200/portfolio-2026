@@ -46,19 +46,41 @@ const loadFlip = () =>
 /** The glass shape: insets from the header box, corner radius, opacity. */
 type Geo = { t: number; l: number; r: number; b: number; rad: number; o: number };
 
-/** The heading of the section under the header line, for the tucked tab. */
-function currentSection(): string {
-  const line = 96;
-  const sections = document.querySelectorAll<HTMLElement>("[data-page-sheet] section[aria-labelledby], [data-page-sheet] section[aria-label]");
-  for (const s of sections) {
-    const r = s.getBoundingClientRect();
-    if (r.top <= line && r.bottom > line) {
-      const id = s.getAttribute("aria-labelledby");
-      const text = (id ? document.getElementById(id)?.textContent : s.getAttribute("aria-label")) ?? "";
-      return text.replace(/\s+/g, " ").trim();
-    }
-  }
-  return "";
+const SECTIONS = "[data-page-sheet] section[aria-labelledby], [data-page-sheet] section[aria-label]";
+/** The header line, px from the top of the screen. */
+const LINE = 96;
+
+const headingOf = (s: Element) => {
+  const id = s.getAttribute("aria-labelledby");
+  const text = (id ? document.getElementById(id)?.textContent : s.getAttribute("aria-label")) ?? "";
+  return text.replace(/\s+/g, " ").trim();
+};
+
+/**
+ * Keeps track of the section under the header line (for the tucked tab) with an
+ * observer over that one line, so scrolling reads no layout.
+ */
+function watchSections() {
+  const under = new Set<Element>();
+  let observer: IntersectionObserver | null = null;
+  const watch = () => {
+    observer?.disconnect();
+    under.clear();
+    observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.isIntersecting ? under.add(e.target) : under.delete(e.target))),
+      { rootMargin: `-${LINE}px 0px -${Math.max(0, window.innerHeight - LINE - 1)}px 0px` },
+    );
+    document.querySelectorAll(SECTIONS).forEach((s) => observer!.observe(s));
+  };
+  return {
+    watch,
+    // The first in page order, as the sections are laid over one another.
+    current: () => {
+      const first = [...under].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+      return first ? headingOf(first) : "";
+    },
+    stop: () => observer?.disconnect(),
+  };
 }
 
 /**
@@ -92,6 +114,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
   const liquid = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const state = useRef<HeaderState>("hero");
+  const sections = useRef<ReturnType<typeof watchSections> | null>(null);
   const rim = useRef<SVGRectElement>(null);
   const progress = useRef<HTMLElement>(null);
   const sectionLabel = useRef<HTMLParagraphElement>(null);
@@ -160,7 +183,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
         state.current = next;
         h.dataset.state = next;
         // Written before the shape is measured: the label sets the tab's width.
-        if (next === "tab" && sectionLabel.current) sectionLabel.current.textContent = currentSection() || sectionLabel.current.dataset.crumb || "";
+        if (next === "tab" && sectionLabel.current) sectionLabel.current.textContent = sections.current?.current() || sectionLabel.current.dataset.crumb || "";
       };
       if (!motion || prefersReducedMotion()) {
         apply();
@@ -211,7 +234,7 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
       else if (s === "tab" && delta < -6) setShape("pill");
       if (state.current === "tab" && now - sectionAt > 400 && sectionLabel.current) {
         sectionAt = now;
-        const text = currentSection();
+        const text = sections.current?.current();
         if (text && text !== sectionLabel.current.textContent) {
           sectionLabel.current.textContent = text;
           fitGlass(true);
@@ -226,6 +249,20 @@ export default function Header({ projects }: { projects: PaletteProject[] }) {
       cancel();
     };
   }, [setShape, fitGlass]);
+
+  // The sections of this page; watched again when the page or the window changes.
+  useEffect(() => {
+    const watcher = (sections.current ??= watchSections());
+    watcher.watch();
+    // Lazy sections arrive a moment after the page does.
+    const later = window.setTimeout(watcher.watch, 1200);
+    window.addEventListener("resize", watcher.watch);
+    return () => {
+      window.clearTimeout(later);
+      window.removeEventListener("resize", watcher.watch);
+      watcher.stop();
+    };
+  }, [pathname]);
 
   // A new page starts at the top: back to the hero shape at once.
   useLayoutEffect(() => {

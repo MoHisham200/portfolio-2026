@@ -3,7 +3,7 @@ import { useLayoutEffect, type DependencyList, type RefObject } from "react";
 import { getLenis } from "./lenis";
 
 /**
- * Motion runtime: GSAP, ScrollTrigger, SplitText, CustomEase and Flip live in one
+ * Motion runtime: GSAP, ScrollTrigger, SplitText and CustomEase live in one
  * chunk (`./gsap`), kept out of the entry bundle but fetched EAGERLY: the request
  * starts as soon as this module is evaluated in the browser (before hydration ends),
  * so every ScrollTrigger, pin and scrub exists before the visitor can scroll in any
@@ -15,7 +15,7 @@ import { getLenis } from "./lenis";
  */
 
 type GsapModule = typeof import("./gsap");
-export type Motion = Pick<GsapModule, "gsap" | "ScrollTrigger" | "SplitText" | "Flip">;
+export type Motion = Pick<GsapModule, "gsap" | "ScrollTrigger" | "SplitText">;
 
 /** Media query string for users who prefer reduced motion. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -43,7 +43,7 @@ export function getMotion(): Motion | null {
 /** Load the runtime now (the intro, or an interaction that needs it). */
 export function loadMotion(): Promise<Motion> {
   loading ??= import("./gsap").then((mod) => {
-    runtime = { gsap: mod.gsap, ScrollTrigger: mod.ScrollTrigger, SplitText: mod.SplitText, Flip: mod.Flip };
+    runtime = { gsap: mod.gsap, ScrollTrigger: mod.ScrollTrigger, SplitText: mod.SplitText };
     drain(runtime);
     return runtime;
   });

@@ -7,6 +7,7 @@ import { brandTint, hostOf, platformLabel, projects, platformId } from "@/lib/wo
 import { prefersReducedMotion } from "@/lib/motion";
 import { useNear } from "@/lib/use-near";
 import { onFrame } from "@/lib/ticker";
+import { createRibbon } from "@/lib/ribbon";
 import type { BrandName } from "@/components/icons/BrandIcon";
 import type { Project } from "@/types/project";
 
@@ -54,44 +55,37 @@ export default function WorkLoop() {
     if (!view || !el) return;
 
     const reduced = prefersReducedMotion();
-    let x = 0;
+    const ribbon = createRibbon(el, DRIFT);
     let v = 0; // px/s from a throw, decays to 0
     let hover = 0; // 0..1, eased toward the target
     let hoverTarget = 0;
-    let half = el.scrollWidth / 2;
     let visible = false;
     let drag: { id: number; x0: number; xs: number; lastX: number; lastT: number; moved: boolean } | null = null;
 
-    const wrap = (n: number) => (half > 0 ? ((n % half) + half) % half : 0);
-    const paint = () => {
-      el.style.transform = `translate3d(${-wrap(x)}px,0,0)`;
-    };
-
+    // The strip itself runs off the main thread (lib/ribbon); here only its speed changes.
     const stopFrame = onFrame((_now, ms) => {
-      if (!visible) return;
+      if (!visible || drag) return;
       const dt = Math.min(0.05, ms / 1000);
       hover += (hoverTarget - hover) * Math.min(1, dt * 6);
-      if (!drag) {
-        const base = reduced ? 0 : DRIFT * (1 - hover * 0.85);
-        x += (base + v) * dt;
-        v *= Math.pow(0.04, dt); // a throw fades out in about a second
-      }
-      paint();
+      const base = reduced ? 0 : DRIFT * (1 - hover * 0.85);
+      v *= Math.pow(0.04, dt); // a throw fades out in about a second
+      if (Math.abs(v) < 0.5) v = 0;
+      ribbon.rate((base + v) / DRIFT);
     });
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (!visible) ribbon.rate(0);
     });
     io.observe(view);
-    const ro = new ResizeObserver(() => {
-      half = el.scrollWidth / 2;
-      paint();
-    });
+    // Two identical runs: one loop moves exactly one of them.
+    const ro = new ResizeObserver(() => ribbon.size(el.offsetWidth / 2));
     ro.observe(el);
 
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      drag = { id: e.pointerId, x0: e.clientX, xs: x, lastX: e.clientX, lastT: e.timeStamp, moved: false };
+      ribbon.rate(0);
+      drag = { id: e.pointerId, x0: e.clientX, xs: ribbon.position(), lastX: e.clientX, lastT: e.timeStamp, moved: false };
       v = 0;
     };
     const move = (e: PointerEvent) => {
@@ -107,7 +101,7 @@ export default function WorkLoop() {
       v = (-(e.clientX - drag.lastX) / dtm) * 1000;
       drag.lastX = e.clientX;
       drag.lastT = e.timeStamp;
-      x = drag.xs - dx;
+      ribbon.seek(drag.xs - dx);
     };
     const up = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -125,10 +119,9 @@ export default function WorkLoop() {
       const card = (e.target as HTMLElement).closest<HTMLElement>(".loop__card");
       if (!card) return;
       view.scrollLeft = 0; // focus must not scroll the clipped view
-      x = card.offsetLeft - view.clientWidth / 2 + card.offsetWidth / 2;
+      ribbon.seek(card.offsetLeft - view.clientWidth / 2 + card.offsetWidth / 2);
       v = 0;
       hoverTarget = 1;
-      paint();
     };
 
     view.addEventListener("pointerdown", down);
@@ -143,6 +136,7 @@ export default function WorkLoop() {
       stopFrame();
       io.disconnect();
       ro.disconnect();
+      ribbon.destroy();
       view.removeEventListener("pointerdown", down);
       view.removeEventListener("pointermove", move);
       view.removeEventListener("pointerup", up);

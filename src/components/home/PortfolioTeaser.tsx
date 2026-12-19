@@ -51,21 +51,29 @@ export default function PortfolioTeaser() {
     if (!el) return;
     let dirty = true;
     let current = -1;
+    // Sizes are read when they change, never while the strip scrolls.
+    let width = 0;
+    let centers: number[] = [];
+    const measure = () => {
+      width = el.clientWidth;
+      centers = Array.from(el.children, (node) => (node as HTMLElement).offsetLeft + (node as HTMLElement).offsetWidth / 2);
+      dirty = true;
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(el);
     const paint = () => {
-      if (!dirty) return;
+      if (!dirty || !width) return;
       dirty = false;
-      const mid = el.scrollLeft + el.clientWidth / 2;
+      const mid = el.scrollLeft + width / 2;
       let best = 0;
       let bestD = Infinity;
       Array.from(el.children).forEach((node, i) => {
-        const slide = node as HTMLElement;
-        const center = slide.offsetLeft + slide.offsetWidth / 2;
-        const d = (center - mid) / el.clientWidth;
+        const d = (centers[i] - mid) / width;
         if (Math.abs(d) < bestD) {
           bestD = Math.abs(d);
           best = i;
         }
-        slide.style.setProperty("--d", Math.min(1, Math.abs(d)).toFixed(3));
+        (node as HTMLElement).style.setProperty("--d", Math.min(1, Math.abs(d)).toFixed(3));
       });
       // React hears about it only when the current slide actually changes.
       if (best !== current) {
@@ -79,11 +87,10 @@ export default function PortfolioTeaser() {
     // The strip scrolls on its own; the shared ticker repaints it, only while it is on screen.
     const stop = onFrame(paint, el);
     el.addEventListener("scroll", mark, { passive: true });
-    window.addEventListener("resize", mark);
     return () => {
       stop();
+      sizes.disconnect();
       el.removeEventListener("scroll", mark);
-      window.removeEventListener("resize", mark);
     };
   }, []);
 

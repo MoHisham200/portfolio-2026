@@ -53,7 +53,6 @@
   --panel-dim: #000; /* the receding page darkens toward black */
   /* Film grain for the closing call: SVG noise, alpha only. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --slat-grain: rgb(242 244 240 / 0.025); /* fine vertical grain on the transition slats */
 
 
   /* ---------- Fluid type scale: 375px -> 1440px ---------- */
@@ -93,7 +92,7 @@
   --z-header: 50;
   --z-assistant: 35; /* the chat bubble and panel: over the page, under the mobile menu */
   --z-menu: 40; /* under the header bar, so the menu button stays on top */
-  --z-panel: 80; /* page transition panel: over the header, under the intro */
+  --z-panel: 80; /* page transition letterbox: over the header, under the intro */
   --z-loader: 90;
   --z-cursor: 100;
 

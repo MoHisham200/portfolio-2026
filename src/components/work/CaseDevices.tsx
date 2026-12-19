@@ -37,12 +37,11 @@ function Screen({ shot, label, alt, sizes, box, fold }: ScreenProps) {
 
 /**
  * The project's home page on a desktop and a phone, side by side, each scrollable.
- * The browser frame is where a project card's image lands ([data-shared-target]).
  */
 export default function CaseDevices({ name, host, desktop, mobile }: Props) {
   return (
     <div className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_23%] md:gap-6">
-      <figure data-shared-target className="device-browser device-browser--static [container-type:inline-size]">
+      <figure className="device-browser device-browser--static [container-type:inline-size]">
         <div className="device-browser__bar" aria-hidden="true">
           <i />
           <i />
