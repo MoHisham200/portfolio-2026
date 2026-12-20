@@ -261,7 +261,7 @@ export default function HeroSource() {
             start: "top top",
             end: "+=900%",
             pin: true,
-            scrub: 1.4,
+            scrub: 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1, // it adds height above everything else on the page
