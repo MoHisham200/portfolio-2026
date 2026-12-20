@@ -86,8 +86,8 @@ export default function HeroSource() {
         // Whole device pixels: the box and its counter-move then cancel exactly.
         const dpr = window.devicePixelRatio || 1;
         const y = Math.round(tone.v * printH * dpr) / dpr;
-        bwClip.style.transform = y ? `translate3d(0,${y}px,0)` : "";
-        bwUn.style.transform = y ? `translate3d(0,${-y}px,0)` : "";
+        bwClip.style.transform = `translate3d(0,${y}px,0)`;
+        bwUn.style.transform = `translate3d(0,${-y}px,0)`;
         edge.style.transform = `translateY(${p}%)`;
         edge.style.opacity = tone.v > 0.005 && tone.v < 0.995 ? "0.9" : "0";
         lens.style.visibility = tone.v > 0.995 ? "hidden" : "visible";
@@ -97,6 +97,7 @@ export default function HeroSource() {
         if (tone.v) applyTone();
       });
       printSize.observe(print);
+      applyTone();
 
       let alive = true;
       let visible = true; // the hero is on screen

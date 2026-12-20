@@ -515,8 +515,8 @@
   }
 }
 
-/* Own layers only while the pin is scrubbing them. */
-.hero-source[data-pin-active] :is(.me, .bw-clip, .bw-un, .l1, .l2, .panel, .end) {
+/* On screen from the first frame, so their layers are permanent: nothing is made or destroyed at the pin's ends. */
+.hero-source :is(.me, .l1, .l2) {
   will-change: transform;
 }
 
