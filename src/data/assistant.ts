@@ -49,7 +49,7 @@ const brief = (type: string, platform?: string) =>
 
 export const ui = {
   name: t("Mohamed's assistant", "مساعد محمد"),
-  note: t("Scripted answers, no AI", "ردود جاهزة، من غير ذكاء اصطناعي"),
+  note: t("Scripted answers, no AI", "ردود جاهزة، مش AI"),
   greeting: t("Hi, I'm Mohamed's assistant. Need a hand?", "أهلاً يا باشا، أنا مساعد محمد. تحب أساعدك؟"),
   open: t("Open Mohamed's assistant", "افتح مساعد محمد"),
   close: t("Close the assistant", "اقفل المساعد"),
