@@ -3,7 +3,6 @@ import { greeting, reactions, saysFor, type Lang, type Line } from "@/data/assis
 import { onMotion, prefersReducedMotion } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
 import { isScrolling, onScroll, onScrollEnd } from "@/lib/scroll";
-import { onFrame } from "@/lib/ticker";
 
 const DESKTOP = "(min-width: 64rem)";
 /** Walking pace, px per second. */
@@ -56,19 +55,27 @@ export function useWalker(
     let max = 0;
     let x = 0;
     let y = 0;
+    let from = 0;
+    let goal = 0;
     let near = false;
     let next = 0;
     let waveTimer = 0;
     let outTimer = 0;
-    let walk: { kill: () => void } | null = null;
+    let walk: Animation | null = null;
+    let breath: Animation | null = null;
     let look: ((dx: number, dy: number) => void) | null = null;
-    let gsapApi: typeof import("gsap").gsap | null = null;
 
     const place = () => (el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`);
 
     const stop = () => {
-      walk?.kill();
-      walk = null;
+      if (walk) {
+        // Stay where the walk had got to.
+        const done = walk.effect?.getComputedTiming().progress ?? 1;
+        x = from + (goal - from) * done;
+        walk.cancel();
+        walk = null;
+        place();
+      }
       window.clearTimeout(outTimer);
       el.removeAttribute("data-walk");
     };
@@ -101,23 +108,21 @@ export function useWalker(
       el.dataset.wave = "";
       waveTimer = window.setTimeout(() => el.removeAttribute("data-wave"), 1600);
     };
+    const at = (v: number) => ({ transform: `translate3d(${v.toFixed(1)}px,0,0)` });
     const walkTo = (to: number, then?: () => void) => {
-      if (!gsapApi || Math.abs(to - x) < 2) return then?.();
-      const pos = { x };
+      if (still || Math.abs(to - x) < 2) return then?.();
+      from = x;
+      goal = to;
       el.dataset.walk = to > x ? "right" : "left";
-      walk = gsapApi.to(pos, {
-        x: to,
-        duration: Math.abs(to - x) / PACE,
-        ease: "none",
-        onUpdate: () => {
-          x = pos.x;
-          place();
-        },
-        onComplete: () => {
-          stop();
-          then?.();
-        },
-      });
+      walk = el.animate([at(from), at(to)], { duration: (Math.abs(to - from) / PACE) * 1000, easing: "linear" });
+      // The resting place is set underneath, so nothing jumps when the animation ends.
+      x = to;
+      place();
+      walk.onfinish = () => {
+        walk = null;
+        stop();
+        then?.();
+      };
     };
     /** Out along the floor, a wave, a pause, and back home. */
     const outing = () => {
@@ -143,7 +148,8 @@ export function useWalker(
     };
 
     const move = (e: PointerEvent) => {
-      const cx = x + w / 2;
+      const here = walk ? from + (goal - from) * (walk.effect?.getComputedTiming().progress ?? 1) : x;
+      const cx = here + w / 2;
       const dx = e.clientX - cx;
       const dy = e.clientY - y;
       const close = Math.hypot(dx, dy) < NEAR;
@@ -170,16 +176,23 @@ export function useWalker(
     // He stands while the page moves: scrolling gets the whole frame.
     const offScroll = onScroll(() => {
       if (walk) stop();
+      breath?.pause(); // the page moving gets the whole frame
       // On a phone the bubble sits over the page: scrolling takes it away, so it
       // never covers a card title the visitor is reading.
       if (!window.matchMedia(DESKTOP).matches) setLine("");
     });
+    const offRest = onScrollEnd(() => breath?.play());
     let cancel = () => {};
-    let stopBreath = () => {};
     if (!still) {
       blinkNext();
+      // Idle breathing: a scale on his own layer (the button), 4.9s a breath, on the compositor.
+      breath = el.querySelector<HTMLElement>(".mm-man")!.animate([{ transform: "scaleY(0.988)" }, { transform: "scaleY(1.012)" }], {
+        duration: 2450,
+        iterations: Infinity,
+        direction: "alternate",
+        easing: "cubic-bezier(0.37, 0, 0.63, 1)", // a sine
+      });
       cancel = onMotion(({ gsap }) => {
-        gsapApi = gsap;
         const head = el.querySelector<SVGGElement>(".toon-head")!;
         const pupils = el.querySelector<SVGGElement>(".toon-pupils")!;
         gsap.set(head, { svgOrigin: "50 60" });
@@ -191,13 +204,6 @@ export function useWalker(
           ex(dx * 1.6);
           ey(dy * 1.1);
         };
-        // Idle breathing, on the shared loop: paused off-screen and in a hidden tab.
-        // A scale on his own layer (the button): composited, no repaint of the drawing.
-        const man = el.querySelector<HTMLElement>(".mm-man")!;
-        stopBreath = onFrame((now) => {
-          if (isScrolling()) return; // the page moving gets the whole frame
-          man.style.transform = `scaleY(${(1 + Math.sin(now / 780) * 0.012).toFixed(4)})`;
-        }, el);
         think();
       });
       window.addEventListener("pointermove", move, { passive: true });
@@ -205,8 +211,9 @@ export function useWalker(
 
     return () => {
       cancel();
-      stopBreath();
+      breath?.cancel();
       stop();
+      offRest();
       offScroll();
       window.clearTimeout(blink);
       window.clearTimeout(next);
