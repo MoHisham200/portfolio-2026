@@ -6,7 +6,7 @@ function Picture({ src, alt, className }: { src: string; alt: string; className:
     <picture>
       <source type="image/avif" srcSet={portraitSet(src, "avif")} sizes={PORTRAIT_SIZES} />
       <img
-        className={`fade ${className}`}
+        className={className}
         src={variantUrl(src, 640, "webp")}
         srcSet={portraitSet(src, "webp")}
         sizes={PORTRAIT_SIZES}
