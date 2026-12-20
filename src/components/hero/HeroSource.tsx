@@ -145,13 +145,15 @@ export default function HeroSource() {
 
       /* ---------- Warm-up: after the preloader, while idle, so no layer is first drawn mid-scroll ---------- */
       let idle = 0;
-      const unwarm = () => delete hero.dataset.warm;
+      const unwarm = () => {
+        delete hero.dataset.warm;
+      };
       const warm = () => {
         hero.querySelectorAll<HTMLImageElement>(".me img").forEach((img) => void img.decode().catch(() => {}));
         if (window.scrollY > 4) return; // already scrolling: they are being drawn anyway
         hero.dataset.warm = "";
-        // Two ticks: one frame is painted with everything on it, then it is put back.
-        gsap.ticker.add(() => void gsap.ticker.add(unwarm, true), true);
+        // Long enough for a frame to be painted with everything on it, then it is put back.
+        gsap.delayedCall(0.1, unwarm);
       };
       const offWarm = reduced
         ? () => {}
