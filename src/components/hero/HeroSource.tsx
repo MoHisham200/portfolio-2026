@@ -63,20 +63,37 @@ export default function HeroSource() {
       const svg = one<SVGSVGElement>(".big");
       const radial = one<SVGRadialGradientElement>("radialGradient");
       const wipe = one<SVGRectElement>("clipPath rect");
-      const bw = one(".bw");
+      const print = one(".me .in");
+      const bwClip = one(".bw-clip");
+      const bwUn = one(".bw-un");
       const lens = one(".lens");
       const edge = one(".edge");
       const me = one(".me");
 
       /* The colour arrives from the top down: one value drives the print and its edge. */
       const tone = { v: 0 }; // 0 = black and white, 1 = full colour
+      // Its height is kept here, so a scroll frame reads no layout.
+      let printH = print.offsetHeight;
+      let lastTone = "";
       const applyTone = () => {
         const p = (tone.v * 100).toFixed(2);
-        bw.style.clipPath = `inset(${p}% 0 0 0)`;
+        const key = `${p}/${printH}`;
+        if (key === lastTone) return;
+        lastTone = key;
+        // Whole device pixels: the box and its counter-move then cancel exactly.
+        const dpr = window.devicePixelRatio || 1;
+        const y = Math.round(tone.v * printH * dpr) / dpr;
+        bwClip.style.transform = y ? `translate3d(0,${y}px,0)` : "";
+        bwUn.style.transform = y ? `translate3d(0,${-y}px,0)` : "";
         edge.style.transform = `translateY(${p}%)`;
         edge.style.opacity = tone.v > 0.005 && tone.v < 0.995 ? "0.9" : "0";
         lens.style.visibility = tone.v > 0.995 ? "hidden" : "visible";
       };
+      const printSize = new ResizeObserver(() => {
+        printH = print.offsetHeight;
+        if (tone.v) applyTone();
+      });
+      printSize.observe(print);
 
       let alive = true;
       let visible = true; // the hero is on screen
@@ -110,7 +127,7 @@ export default function HeroSource() {
           .fromTo(wipe, { attr: { width: 0 } }, { attr: { width: NAME_BOX.width + 4 }, duration: 2.2, ease: "power2.inOut" }, 0.2)
           // 0.01, not 0: the portrait counts as painted from the first frame (it is the LCP).
           .from(q(".in"), { opacity: 0.01, y: 60, duration: 1.8, ease: "expo.out" }, 0.35)
-          .from(q(".me img"), { scale: 1.06, duration: 2.4, ease: "power2.out", transformOrigin: "50% 100%" }, 0.35)
+          .from(q(".me .colour, .me .lens, .me .bw-layer"), { scale: 1.06, duration: 2.4, ease: "power2.out", transformOrigin: "50% 100%" }, 0.35)
           .from(q(".lead"), { opacity: 0, y: 16, duration: 1, ease: "expo.out" }, 1.4)
           .from(q(".stage1 .acts"), { opacity: 0, y: 16, duration: 1, ease: "expo.out" }, 1.55);
         offReady = onPageReady(() => intro?.play());
@@ -356,6 +373,7 @@ export default function HeroSource() {
         offField();
         stopField();
         io.disconnect();
+        printSize.disconnect();
         gsap.ticker.remove(tick);
         window.removeEventListener("pointermove", move);
         me.removeEventListener("pointerenter", enter);

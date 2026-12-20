@@ -155,8 +155,13 @@
   clip-path: circle(0px at 50% 50%);
   pointer-events: none;
 }
-.hero-source .me .bw {
+.hero-source .me :is(.bw-layer, .bw-clip, .bw-un) {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+}
+.hero-source .me .bw-clip {
+  overflow: hidden;
 }
 /* The line that rides the boundary: its box moves, so only transform changes. */
 .hero-source .me .edge {
@@ -580,7 +585,7 @@ html.hs-pre .hero-source .me .in {
 
 /* ---------- Reduced motion: the colour photo, everything still ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .hero-source .me :is(.bw, .lens, .edge) {
+  .hero-source .me :is(.bw-layer, .lens, .edge) {
     display: none;
   }
   .hero-source * {

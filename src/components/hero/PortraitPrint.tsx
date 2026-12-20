@@ -31,7 +31,14 @@ export default function PortraitPrint() {
     <div className="me">
       <div className="in">
         <Picture src={PORTRAIT} alt="Mohamed Hisham, arms crossed, smiling" className="colour" />
-        <Picture src={PORTRAIT_BW} alt="" className="bw" />
+        {/* The wipe is two counter-moving boxes (transforms only), so the print itself never repaints. */}
+        <div className="bw-layer">
+          <div className="bw-clip">
+            <div className="bw-un">
+              <Picture src={PORTRAIT_BW} alt="" className="bw" />
+            </div>
+          </div>
+        </div>
         <Picture src={PORTRAIT} alt="" className="lens" />
         <span className="edge" aria-hidden="true" />
       </div>
