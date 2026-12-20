@@ -280,7 +280,7 @@ export default function HeroSource() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=900%",
+            end: "+=560%",
             pin: true,
             scrub: 0.8,
             anticipatePin: 1,

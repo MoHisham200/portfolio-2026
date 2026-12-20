@@ -224,7 +224,7 @@
 /* With motion the section holds on screen and the store builds itself. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-js] .proc {
-    height: 520svh;
+    height: 340svh;
     padding-block: 0;
   }
   html[data-js] .proc__pin {

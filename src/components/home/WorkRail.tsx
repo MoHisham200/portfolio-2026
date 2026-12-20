@@ -91,7 +91,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
       d.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    scrollToTarget(d.scroll - dx * 1.2, true);
+    scrollToTarget(d.scroll - dx * 1.2 * 0.6, true);
   };
   const onPointerUp = () => {
     // Left in place until the click that follows has been stopped.
