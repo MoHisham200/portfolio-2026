@@ -48,7 +48,7 @@ function pageAssets(): Promise<unknown> {
  * (tasks of 0.2 to 0.3s). Resolves once frames have run freely for 200ms, so the
  * sequence starts on a free main thread. A busy machine waits 1.5s at most.
  */
-function pageQuiet(): Promise<void> {
+function pageQuiet(gsap: Awaited<ReturnType<typeof loadMotion>>["gsap"]): Promise<void> {
   return new Promise((done) => {
     const start = performance.now();
     let last = start;
@@ -225,7 +225,7 @@ export default function IntroLoader() {
         markIntroDone();
       };
       const tl = gsap.timeline({ paused: true });
-      void pageQuiet().then(() => {
+      void pageQuiet(gsap).then(() => {
         if (alive) tl.play();
       });
       tl.to(S, { p: 0.8, duration: HOLD, ease: "power2.inOut", onUpdate: () => prog(S.p) }, 0)
