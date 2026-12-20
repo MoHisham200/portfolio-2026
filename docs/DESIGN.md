@@ -363,7 +363,7 @@ Ten bands, each with its own grid, density and ground. Idea: the visitor flies t
 | 5 | What I can build for you (`RealWork`) | Tabs by need (online store, company site, landing page, portfolio, custom app), then a device frame (desktop / phone) showing real projects' full-page screenshots scrolling, with what was built and live / case links. Tours when idle (8s), with a pause switch that also stops the scrolling | none |
 | – | Stack band | Twig, Liquid, PHP, React… moving the other way (`StackBand`) | none |
 | 6 | What I build (`ServiceList`) | Frosted glass cards that stick and stack (from 768px); each card shrinks and shades as the next arrives. Behind: a giant blurred "BUILD" (the two slow lime glows were removed in the final pass: generic blobs) | CSS |
-| 7 | Process (`Process`, "watch a store get built") | Held for 520svh: one store goes from a drawn sketch to design, the real Mujaddid store with a cart and code, a phone ticked off, live with a first order, then a support change. A step rail with one line per step. Reduced motion: the list beside the finished store | none |
+| 7 | Process (`Process`, "watch a store get built") | Held for 340svh: one store goes from a drawn sketch to design, the real Mujaddid store with a cart and code, a phone ticked off, live with a first order, then a support change. A step rail with one line per step. Reduced motion: the list beside the finished store | none |
 | 8 | Portfolio sites | Carousel of device mockups with drag, arrows and keys, ending on the offer | none |
 | 9 | Closing call | Footer call: "Let's build your next store" | grain (CSS) |
 
