@@ -136,6 +136,7 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
   };
   const tick = () => {
     if (visible() && !document.hidden) frame();
+    else lastY = window.scrollY; // the scroll made while hidden is not a ripple on the way back
   };
 
   size();

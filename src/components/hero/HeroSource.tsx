@@ -98,6 +98,7 @@ export default function HeroSource() {
 
       let alive = true;
       let visible = true; // the hero is on screen
+      let covered = false; // the pin is over: the sheet hides the whole screen
       let offField = () => {};
       let stopField = () => {};
       let stopName = () => {};
@@ -115,7 +116,7 @@ export default function HeroSource() {
         if (!intro || intro.progress() === 1) wipe.setAttribute("width", String(wipeWidth));
         refreshAll(0);
         // The threads join once the portrait is in and the page is showing.
-        offField = onPageReady(() => (stopField = startStringField(one<HTMLCanvasElement>(".field canvas"), () => visible)));
+        offField = onPageReady(() => (stopField = startStringField(one<HTMLCanvasElement>(".field canvas"), () => visible && !covered)));
       });
 
       /* ---------- Entrance: after the preloader or page change, never before ---------- */
@@ -164,7 +165,7 @@ export default function HeroSource() {
       const enter = () => (lensTo = 1);
       const leave = () => (lensTo = 0);
       const tick = () => {
-        if (!visible) return;
+        if (!visible || covered) return;
         mouse.x += (mouse.tx - mouse.x) * 0.14;
         mouse.y += (mouse.ty - mouse.y) * 0.14;
         // The SVG is touched only when the pointer really moved, and only while the name is on screen.
@@ -266,7 +267,9 @@ export default function HeroSource() {
             invalidateOnRefresh: true,
             refreshPriority: 1, // it adds height above everything else on the page
             onToggle: (self) => hero.toggleAttribute("data-pin-active", self.isActive),
+            onRefresh: (self) => (covered = self.progress >= 1),
             onUpdate: (self) => {
+              covered = self.progress >= 1;
               // A scroll during the entrance finishes it, so the two never fight.
               if (self.progress > 0.002 && intro?.isActive()) intro.progress(1);
               const t = self.progress * tl.duration();
@@ -332,6 +335,7 @@ export default function HeroSource() {
         return () => {
           tone.v = 0;
           applyTone();
+          covered = false;
           inSay = false;
           nameOn = true;
           endActs.inert = false;

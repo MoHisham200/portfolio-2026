@@ -53,13 +53,15 @@ function pageQuiet(): Promise<void> {
     const start = performance.now();
     let last = start;
     let free = start;
-    const check = (now: number) => {
+    const check = () => {
+      const now = performance.now();
       if (now - last > 34) free = now;
       last = now;
-      if (now - free >= 200 || now - start >= 1500) done();
-      else requestAnimationFrame(check);
+      if (now - free < 200 && now - start < 1500) return;
+      gsap.ticker.remove(check);
+      done();
     };
-    requestAnimationFrame(check);
+    gsap.ticker.add(check);
   });
 }
 

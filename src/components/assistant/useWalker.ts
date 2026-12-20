@@ -120,7 +120,7 @@ export function useWalker(
       window.clearTimeout(next);
       next = window.setTimeout(
         () => {
-          if (!walk && !near && !document.hidden && !isScrolling() && !el.closest("[data-open]")) {
+          if (!walk && !near && !document.hidden && !isScrolling() && !el.closest("[data-open]") && !document.querySelector("dialog[open]")) {
             if (x > min + 4) walkTo(min);
             else if (Math.random() < 0.72) outing();
             else wave();
