@@ -62,8 +62,6 @@
   height: 100%;
   opacity: 0;
   transition: opacity 1.2s var(--hs-ease);
-  -webkit-mask: linear-gradient(transparent, #000 16%, #000 78%, transparent);
-  mask: linear-gradient(transparent, #000 16%, #000 78%, transparent);
 }
 .hero-source .veil {
   position: absolute;

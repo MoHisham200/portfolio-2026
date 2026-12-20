@@ -40,6 +40,13 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
   let settled = false;
   let last = performance.now();
   let resizing = 0;
+  let fades: [CanvasGradient, number, number][] = [];
+  const band = (from: number, to: number, y: number, h: number): [CanvasGradient, number, number] => {
+    const g = cx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, `rgba(0,0,0,${from})`);
+    g.addColorStop(1, `rgba(0,0,0,${to})`);
+    return [g, y, h];
+  };
 
   const draw = () => {
     const R = W < 700 ? 90 : 150;
@@ -81,7 +88,18 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
       cx.strokeStyle = STYLES[i];
       cx.stroke(path);
     });
+    fade();
     settled = !moving;
+  };
+
+  // The soft top and foot, erased into the drawing itself (a CSS mask would be re-applied to the whole layer every redraw).
+  const fade = () => {
+    cx.globalCompositeOperation = "destination-out";
+    for (const [fill, y, h] of fades) {
+      cx.fillStyle = fill;
+      cx.fillRect(0, y, W, h);
+    }
+    cx.globalCompositeOperation = "source-over";
   };
 
   const frame = () => {
@@ -111,6 +129,8 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Clear to 16%, solid to 78%, clear again at the foot.
+    fades = [band(1, 0, 0, H * 0.16), band(0, 1, H * 0.78, H * 0.22)];
     const gap = W < 700 ? 22 : 18;
     strings = Array.from({ length: Math.ceil(W / gap) + 1 }, (_, i) =>
       Array.from({ length: SEG + 1 }, () => ({ ox: i * gap, x: i * gap, v: 0 })),
