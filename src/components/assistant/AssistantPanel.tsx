@@ -14,6 +14,7 @@ import BrandIcon from "@/components/icons/BrandIcon";
 import { ArrowRight, Close } from "@/components/icons/ui";
 import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { forward, isArabic, isNode, match, nodes, ui, type Chip, type Lang, type NodeId, type Text } from "@/data/assistant";
+import { greeting } from "@/data/assistant-says";
 import { arabic } from "@/lib/arabic-font";
 import { EMAIL, PHONE, MIN_NOTE } from "@/lib/brief";
 import { lockScroll } from "@/lib/lenis";
@@ -57,6 +58,10 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
   const [typing, setTyping] = useState<{ id: number; shown: number } | null>(null);
   const [node, setNode] = useState<NodeId>("start");
   const [ready, setReady] = useState(false);
+  /** The dots before a reply. */
+  const [thinking, setThinking] = useState(false);
+  /** Which wording of each answer was used last. */
+  const said = useRef<Partial<Record<NodeId, number>>>({});
   const [draft, setDraft] = useState("");
   /** The last thing the visitor typed: it goes with them to the form and to WhatsApp. */
   const [asked, setAsked] = useState("");
@@ -126,6 +131,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     window.clearTimeout(timer.current);
     const rest = queue.current.splice(0);
     setTyping(null);
+    setThinking(false);
     if (rest.length)
       setMsgs((m) => [
         ...m,
@@ -144,13 +150,40 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
       queue.current = [...lines];
       setNode(chipsOf);
       setReady(false);
-      onTalking(true);
-      timer.current = window.setTimeout(typeNext, prefersReducedMotion() ? 0 : 320);
+      onTalking(false);
+      const still = prefersReducedMotion();
+      // Longer answers "take longer to write": 0.4s to 1.2s.
+      const length = lines.reduce((n, l) => n + l[langRef.current].length, 0);
+      setThinking(!still);
+      timer.current = window.setTimeout(
+        () => {
+          setThinking(false);
+          onTalking(true);
+          typeNext();
+        },
+        still ? 0 : Math.min(1200, Math.max(400, 300 + length * 6)),
+      );
     },
     [flush, onTalking, typeNext],
   );
 
-  const goTo = useCallback((n: NodeId) => say(nodes[n].say, n), [say]);
+  const goTo = useCallback(
+    (n: NodeId) => {
+      const ways = [nodes[n].say, ...(nodes[n].alt ?? [])];
+      const last = said.current[n] ?? -1;
+      let i = Math.floor(Math.random() * ways.length);
+      if (i === last) i = (i + 1) % ways.length;
+      said.current[n] = i;
+      say(ways[i], n);
+    },
+    [say],
+  );
+
+  /** The opening: a greeting for the hour, then what he is. */
+  const opening = useCallback(() => {
+    const hi = greeting();
+    say([{ en: `${hi.en}!`, ar: `${hi.ar} يا باشا!` }, ...nodes.start.say], "start");
+  }, [say]);
 
   const you = (text: Text | string) => setMsgs((m) => [...m, { id: ++seq.current, from: "you", text }]);
 
@@ -160,10 +193,10 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     // Marked inside the timer: a StrictMode re-run clears the first one.
     const t = window.setTimeout(() => {
       begun.current = true;
-      goTo("start");
+      opening();
     }, 0);
     return () => window.clearTimeout(t);
-  }, [open, goTo]);
+  }, [open, opening]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -171,7 +204,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
   useEffect(() => {
     const el = log.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [msgs, typing, ready, formState, lang]);
+  }, [msgs, typing, thinking, ready, formState, lang]);
 
   // Keyboard users land on the first answer chip when it appears.
   useEffect(() => {
@@ -337,7 +370,7 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
     setAsked("");
     setForm(emptyForm);
     setFormState("closed");
-    goTo("start");
+    opening();
   };
 
   /* -------------------------------------------------------------- render */
@@ -443,6 +476,13 @@ export default function AssistantPanel({ id, open, talking, onClose, onTalking }
               </p>
             );
           })}
+          {thinking && (
+            <p className="mm-msg mm-msg--bot mm-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </p>
+          )}
         </div>
 
         {ready && formState === "closed" && (

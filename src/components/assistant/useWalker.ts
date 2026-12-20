@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { saysFor, type Lang } from "@/data/assistant-says";
+import { greeting, reactions, saysFor, type Lang, type Line } from "@/data/assistant-says";
 import { onMotion, prefersReducedMotion } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
-import { isScrolling, onScroll } from "@/lib/scroll";
+import { isScrolling, onScroll, onScrollEnd } from "@/lib/scroll";
 import { onFrame } from "@/lib/ticker";
 
 const DESKTOP = "(min-width: 64rem)";
@@ -13,6 +13,14 @@ const NEAR = 170;
 const SAY_MS = 5200;
 /** Shorter on a small screen, where the bubble sits over the page. */
 const SAY_MS_SMALL = 3600;
+
+/** Reactions: never closer together than this. */
+const REACT_GAP = 20000;
+const HOVER_MS = 1500;
+const IDLE_MS = 25000;
+/** px per second that counts as very fast scrolling. */
+const FAST = 6000;
+const CARDS = '.work-card, .rail__card, a[href^="/work/"]';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -31,6 +39,9 @@ export function useWalker(
   lang: Lang,
 ) {
   const [line, setLine] = useState("");
+  const greeted = useRef(false);
+  const reactedAt = useRef(-Infinity);
+  const hinted = useRef("");
   const langRef = useRef(lang);
   useEffect(() => {
     langRef.current = lang;
@@ -220,9 +231,75 @@ export function useWalker(
       const base = window.matchMedia(DESKTOP).matches ? SAY_MS : SAY_MS_SMALL;
       hide = window.setTimeout(() => setLine(""), base + text.length * 45);
     };
+    /* Reactions to what the visitor does. The panel being open ends this whole effect. */
+    const react = (text: Line) => {
+      const now = performance.now();
+      if (document.hidden || now - reactedAt.current < REACT_GAP) return false;
+      if (document.activeElement?.matches("input, textarea, select, [contenteditable='true']")) return false;
+      reactedAt.current = now;
+      speak(text[langRef.current]);
+      return true;
+    };
+
+    let card: Element | null = null;
+    let hover = 0;
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const next = (e.target as Element).closest?.(CARDS) ?? null;
+      if (next === card) return;
+      card = next;
+      window.clearTimeout(hover);
+      if (next) hover = window.setTimeout(() => react(reactions.card), HOVER_MS);
+    };
+
+    let idle = 0;
+    const rest = () => {
+      window.clearTimeout(idle);
+      if (hinted.current === pathname) return;
+      idle = window.setTimeout(() => {
+        if (react(says.hint)) hinted.current = pathname;
+      }, IDLE_MS);
+    };
+
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    let quick = 0;
+    const offScroll = onScroll(({ y, vh }) => {
+      const now = performance.now();
+      const moved = Math.abs(y - lastY);
+      // A jump (a link, a page change) is not scrolling.
+      if (moved < vh * 2 && (moved / Math.max(16, now - lastT)) * 1000 > FAST) quick += 1;
+      lastY = y;
+      lastT = now;
+      rest();
+    });
+    // Said once the page stops, so a phone's scroll does not sweep it away at once.
+    const offEnd = onScrollEnd(() => {
+      if (quick >= 3) react(reactions.fast);
+      quick = 0;
+    });
+
+    let away = false;
+    let back = 0;
+    const visibility = () => {
+      if (document.hidden) away = true;
+      else if (away) {
+        away = false;
+        back = window.setTimeout(() => react(reactions.back), 600);
+      }
+    };
+
+    const activity = ["pointermove", "pointerdown", "keydown"] as const;
+    activity.forEach((type) => window.addEventListener(type, rest, { passive: true }));
+    document.addEventListener("pointerover", over, { passive: true });
+    document.addEventListener("visibilitychange", visibility);
+    rest();
+
     const off = onPageReady(() => {
       wait = window.setTimeout(() => {
-        speak(says.page[langRef.current]);
+        const first = says.page[langRef.current];
+        speak(greeted.current ? first : `${greeting()[langRef.current]}! ${first}`);
+        greeted.current = true;
         const found = (says.sections ?? []).flatMap(([sel, text]) => {
           const node = document.querySelector(sel);
           return node ? [[node, text] as const] : [];
@@ -243,6 +320,14 @@ export function useWalker(
     });
     return () => {
       off();
+      offScroll();
+      offEnd();
+      activity.forEach((type) => window.removeEventListener(type, rest));
+      document.removeEventListener("pointerover", over);
+      document.removeEventListener("visibilitychange", visibility);
+      window.clearTimeout(hover);
+      window.clearTimeout(idle);
+      window.clearTimeout(back);
       io?.disconnect();
       window.clearTimeout(wait);
       window.clearTimeout(hide);
