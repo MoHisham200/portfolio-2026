@@ -24,6 +24,8 @@ export type Frame = {
   pointer: { x: number; y: number } | null;
   /** Per-canvas memory. */
   state: SceneState;
+  /** This frame's length in 30fps steps (1, or less at a faster rate). */
+  step: number;
 };
 
 export type SceneState = { x: number; y: number; strength: number; lit: Float32Array };
@@ -60,7 +62,7 @@ function noise(x: number, y: number) {
  * from the pointer and settle back on a spring. Still when nothing touches them.
  */
 const SEG = 24;
-function field({ ctx, w, h, t, pointer, state, rich }: Frame) {
+function field({ ctx, w, h, t, pointer, state, rich, step }: Frame) {
   const gap = rich ? 22 : 28;
   const cols = Math.ceil(w / gap) + 1;
   const n = cols * (SEG + 1);
@@ -72,7 +74,8 @@ function field({ ctx, w, h, t, pointer, state, rich }: Frame) {
   // pointer speed, eased
   const px = pointer ? pointer.x : -9999;
   const py = pointer ? pointer.y : -9999;
-  const vx = pointer && state.strength ? px - state.x : 0;
+  const vx = pointer && state.strength ? (px - state.x) / step : 0;
+  const damp = 0.82 ** step;
   state.x = px;
   state.strength = pointer ? 1 : 0;
   const still = t === 0;
@@ -94,8 +97,9 @@ function field({ ctx, w, h, t, pointer, state, rich }: Frame) {
         near = Math.max(near, k);
       }
       if (!still) {
-        L[i + 1] = (L[i + 1] + (f - L[i]) * 0.09) * 0.82;
-        L[i] += L[i + 1];
+        // Velocity is kept per 30fps step, so the spring feels the same at any frame rate.
+        L[i + 1] = (L[i + 1] + (f - L[i]) * 0.09 * step) * damp;
+        L[i] += L[i + 1] * step;
       }
       const x = ox + L[i];
       if (j === 0) ctx.moveTo(x, 0);
@@ -152,19 +156,22 @@ function rain({ ctx, w, h, scroll, rich }: Frame) {
       v[r * cols + c] = noise(x1, y1) * 0.56 + noise(x2, y2) * 0.3 + noise(x3, y3) * 0.14;
     }
   const LEVELS = 22;
-  ctx.lineWidth = 1;
-  for (let l = 1; l < LEVELS; l++) {
-    const iso = l / LEVELS;
-    ctx.strokeStyle = rgba(INK, l % 5 === 0 ? 0.075 : 0.045);
-    ctx.beginPath();
-    for (let r = 0; r < rows - 1; r++)
-      for (let c = 0; c < cols - 1; c++) {
-        const a = v[r * cols + c];
-        const b = v[r * cols + c + 1];
-        const d = v[(r + 1) * cols + c];
-        const e = v[(r + 1) * cols + c + 1];
+  // Each cell is visited once, for only the levels that cross it; two strokes in all.
+  const plain = new Path2D();
+  const firm = new Path2D();
+  for (let r = 0; r < rows - 1; r++)
+    for (let c = 0; c < cols - 1; c++) {
+      const a = v[r * cols + c];
+      const b = v[r * cols + c + 1];
+      const d = v[(r + 1) * cols + c];
+      const e = v[(r + 1) * cols + c + 1];
+      const from = Math.max(1, Math.floor(Math.min(a, b, d, e) * LEVELS));
+      const to = Math.min(LEVELS - 1, Math.ceil(Math.max(a, b, d, e) * LEVELS));
+      for (let l = from; l <= to; l++) {
+        const iso = l / LEVELS;
         const idx = (a > iso ? 8 : 0) | (b > iso ? 4 : 0) | (e > iso ? 2 : 0) | (d > iso ? 1 : 0);
         if (idx === 0 || idx === 15) continue;
+        const path = l % 5 === 0 ? firm : plain;
         const x0 = c * cell;
         const y0 = r * cell;
         const lerp = (p: number, q: number) => (iso - p) / (q - p || 1e-6);
@@ -173,8 +180,8 @@ function rain({ ctx, w, h, scroll, rich }: Frame) {
         const bottom = [x0 + cell * lerp(d, e), y0 + cell];
         const left = [x0, y0 + cell * lerp(a, d)];
         const seg = (p: number[], q: number[]) => {
-          ctx.moveTo(p[0], p[1]);
-          ctx.lineTo(q[0], q[1]);
+          path.moveTo(p[0], p[1]);
+          path.lineTo(q[0], q[1]);
         };
         switch (idx) {
           case 1: case 14: seg(left, bottom); break;
@@ -187,8 +194,12 @@ function rain({ ctx, w, h, scroll, rich }: Frame) {
           case 10: seg(top, right); seg(left, bottom); break;
         }
       }
-    ctx.stroke();
-  }
+    }
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = rgba(INK, 0.045);
+  ctx.stroke(plain);
+  ctx.strokeStyle = rgba(INK, 0.075);
+  ctx.stroke(firm);
 }
 
 /**

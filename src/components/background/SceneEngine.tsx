@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
+import { isScrolling } from "@/lib/scroll";
 import { onFrame } from "@/lib/ticker";
 import { newState, scenes, type SceneName, type SceneState } from "./scenes";
 
@@ -12,8 +13,10 @@ import { newState, scenes, type SceneName, type SceneState } from "./scenes";
  * screen-sized canvas that sticks inside it, picks the one covering most of the
  * view as active and cross-fades the others down.
  *
- * - One rAF loop for all of them; nothing off screen is drawn or even allocated.
- * - Mobile and low-end: wider grids, 30fps, canvas capped at 1.5x.
+ * - One loop for all of them; nothing off screen is drawn or even allocated.
+ * - Scenes tied to the scroll draw on every frame the scroll moved, in step with Lenis.
+ *   Pointer threads run at 30fps until the pointer moves.
+ * - Mobile and low-end: wider grids, canvas capped at 1.5x.
  * - Reduced motion: one still frame per section.
  */
 
@@ -39,7 +42,7 @@ export default function SceneEngine() {
     const reduced = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     const nav = navigator as Navigator & { deviceMemory?: number };
     const rich = fine && (nav.hardwareConcurrency ?? 8) > 4 && (nav.deviceMemory ?? 8) > 4;
-    // A slow drift needs no more than 30 frames a second.
+    // Threads left alone need no more than 30 frames a second.
     const interval = 1000 / 30 - 2;
 
     const layers = new Map<HTMLElement, Layer>();
@@ -93,7 +96,7 @@ export default function SceneEngine() {
     });
     reflow.observe(document.body);
 
-    const paint = (layer: Layer, now: number) => {
+    const paint = (layer: Layer, now: number, step = 1) => {
       const { canvas, section, w, h } = layer;
       if (!canvas || !w || !h) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -102,7 +105,8 @@ export default function SceneEngine() {
       const spec = scenes[layer.scene];
 
       // Still scenes redraw only when their box (or, for the wave, the scroll) changes.
-      const stamp = spec.scrollOnly ? Math.round(scroll) : 0;
+      // (Rules are finished once their section has passed one screen: nothing changes after.)
+      const stamp = spec.scrollOnly ? Math.round(layer.scene === "blueprint" ? Math.min(scroll, h) : scroll) : 0;
       if (!resized && (reduced || !spec.animates || spec.scrollOnly) && layer.drawnAt === stamp) return;
       layer.drawnAt = stamp;
 
@@ -129,6 +133,7 @@ export default function SceneEngine() {
         font,
         pointer: reacts && x >= 0 && x <= w && y >= 0 && y <= h ? { x, y } : null,
         state: layer.state,
+        step,
       });
       // Soft edges, so neighbouring scenes melt into each other: erased in the canvas
       // (a gradient fill) instead of a CSS mask. The first screen of a page ("field")
@@ -156,16 +161,23 @@ export default function SceneEngine() {
       for (const l of layers.values()) if (l.host) l.host.dataset.active = String(l === active);
     };
 
-    const frame = (now: number) => {
-      if (now - last < interval) return;
-      last = now;
+    const frame = (now: number, dt: number) => {
+      const beat = now - last >= interval;
+      if (beat) last = now;
+      const pointing = now - pointer.moved < 120;
       for (const layer of layers.values()) {
         if (!layer.host) continue;
         // A stacked layer that is almost fully covered is not worth a frame.
         if (layer.section.closest("[data-covered]")) continue;
+        // Tied to the scroll: every frame it moved (paint skips when it has not).
+        if (scenes[layer.scene].scrollOnly) {
+          paint(layer, now);
+          continue;
+        }
         // One canvas animates at a time; the others are drawn once and left still.
-        if (layer !== active && layer.drawnAt !== -1) continue;
-        paint(layer, now);
+        if (layer.drawnAt !== -1 && (layer !== active || isScrolling())) continue;
+        if (pointing) paint(layer, now, Math.min(1, Math.max(0.25, dt / (1000 / 30))));
+        else if (beat) paint(layer, now);
       }
     };
 
