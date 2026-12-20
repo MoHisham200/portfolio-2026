@@ -3,6 +3,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { FINE_POINTER_QUERY, prefersReducedMotion, refreshAll } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
+import { isScrolling } from "@/lib/scroll";
 import BigName, { fitName, NAME_BOX } from "./BigName";
 import HeroAction from "./HeroAction";
 import { rasteriseOutline } from "./name-outline";
@@ -202,7 +203,7 @@ export default function HeroSource() {
         charBoxes = null;
       };
       const tick = () => {
-        if (!visible || covered) return;
+        if (!visible || covered || isScrolling()) return;
         mouse.x += (mouse.tx - mouse.x) * 0.14;
         mouse.y += (mouse.ty - mouse.y) * 0.14;
         // The SVG is touched only when the pointer really moved, and only while the name is on screen.

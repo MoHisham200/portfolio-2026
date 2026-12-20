@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
+import { isScrolling } from "@/lib/scroll";
 import { onFrame } from "@/lib/ticker";
 
 /** Milliseconds per letter in the speech bubble. */
@@ -37,6 +38,7 @@ function typeInto(p: HTMLElement, w: HTMLElement, line: string) {
   let clock = 0;
   let stop = () => {};
   stop = onFrame((_now, dt) => {
+    if (isScrolling()) return; // typing waits for the page to rest
     clock += dt;
     const to = Math.min(line.length, Math.floor(clock / PER_CHAR));
     if (to === shown) return;

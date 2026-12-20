@@ -239,7 +239,14 @@ export function useWalker(
       hide = window.setTimeout(() => setLine(""), base + text.length * 45);
     };
     /* Reactions to what the visitor does. The panel being open ends this whole effect. */
-    const react = (text: Line) => {
+    let waiting = 0;
+    const react = (text: Line): boolean => {
+      // A reaction waits for the page to rest.
+      if (isScrolling()) {
+        window.clearTimeout(waiting);
+        waiting = window.setTimeout(() => react(text), 200);
+        return true;
+      }
       const now = performance.now();
       if (document.hidden || now - reactedAt.current < REACT_GAP) return false;
       if (document.activeElement?.matches("input, textarea, select, [contenteditable='true']")) return false;
@@ -335,6 +342,7 @@ export function useWalker(
       window.clearTimeout(hover);
       window.clearTimeout(idle);
       window.clearTimeout(back);
+      window.clearTimeout(waiting);
       io?.disconnect();
       window.clearTimeout(wait);
       window.clearTimeout(hide);

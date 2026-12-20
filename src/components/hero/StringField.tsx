@@ -1,5 +1,6 @@
 import { gsap } from "@/lib/gsap";
 import { FINE_POINTER_QUERY, prefersReducedMotion } from "@/lib/motion";
+import { isScrolling } from "@/lib/scroll";
 
 /**
  * "Strings": the dark around the hero as tightly strung threads that bend away from
@@ -49,7 +50,8 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
   };
 
   const draw = () => {
-    const R = W < 700 ? 90 : 150;
+    // While the page moves only the ripple runs: the pointer's bend waits for it to rest.
+    const R = isScrolling() ? 0 : W < 700 ? 90 : 150;
     const sh = H / SEG;
     let moving = false;
     // One path per look (plain, firm, four tints): about six strokes, not one per thread.

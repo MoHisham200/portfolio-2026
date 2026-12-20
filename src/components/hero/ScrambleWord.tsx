@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { onPageReady } from "@/lib/page-events";
 import { prefersReducedMotion } from "@/lib/motion";
+import { isScrolling } from "@/lib/scroll";
 
 const WORDS = ["WordPress", "Salla", "Zid", "Shopify", "custom"];
 const GLYPHS = "<>/{}[]=+*#_$01";
@@ -29,6 +30,7 @@ export default function ScrambleWord() {
       const length = Math.max(from.length, to.length);
       let frame = 0;
       const step = () => {
+        if (isScrolling()) return void (call = gsap.delayedCall(0.12, step));
         let out = "";
         for (let i = 0; i < length; i++) {
           if (frame >= STEPS * (i / length) + 4) out += to[i] ?? "";
@@ -43,6 +45,7 @@ export default function ScrambleWord() {
     };
     const cycle = (wait: number) => {
       next = gsap.delayedCall(wait, () => {
+        if (isScrolling()) return cycle(0.12);
         if (visible) {
           index = (index + 1) % WORDS.length;
           scramble(WORDS[index]);
