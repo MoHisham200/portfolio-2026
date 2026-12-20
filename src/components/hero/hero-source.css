@@ -520,6 +520,11 @@
   }
 }
 
+/* Own layers only while the pin is scrubbing them. */
+.hero-source[data-pin-active] :is(.me, .bw-clip, .bw-un, .l1, .l2, .panel, .end) {
+  will-change: transform;
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 900px) {
   .hero-source {
