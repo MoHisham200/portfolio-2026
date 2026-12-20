@@ -143,6 +143,27 @@ export default function HeroSource() {
       if (!reduced) html.classList.add("hs");
       html.classList.remove("hs-pre");
 
+      /* ---------- Warm-up: after the preloader, while idle, so no layer is first drawn mid-scroll ---------- */
+      let idle = 0;
+      const unwarm = () => delete hero.dataset.warm;
+      const warm = () => {
+        hero.querySelectorAll<HTMLImageElement>(".me img").forEach((img) => void img.decode().catch(() => {}));
+        if (window.scrollY > 4) return; // already scrolling: they are being drawn anyway
+        hero.dataset.warm = "";
+        // Two ticks: one frame is painted with everything on it, then it is put back.
+        gsap.ticker.add(() => void gsap.ticker.add(unwarm, true), true);
+      };
+      const offWarm = reduced
+        ? () => {}
+        : onPageReady(() => {
+            // The entrance first; a busy browser still gets it within 4s.
+            idle = window.setTimeout(() => {
+              idle = 0;
+              if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 1500 });
+              else warm();
+            }, 2600);
+          });
+
       /* ---------- One ticker: pointer easing, both lenses, weight near the pointer ---------- */
       const chars = q(".say .ch") as HTMLElement[];
       const weights: number[] = [];
@@ -402,6 +423,9 @@ export default function HeroSource() {
       return () => {
         alive = false;
         offReady();
+        offWarm();
+        window.clearTimeout(idle);
+        unwarm();
         offField();
         stopField();
         stopName();

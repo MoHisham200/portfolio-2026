@@ -520,6 +520,15 @@
   will-change: transform;
 }
 
+/* One frame after the preloader (HeroSource): every chapter drawn once, too faint to see. */
+.hero-source[data-warm] :is(.panel, .end, .path) {
+  opacity: 0.001 !important;
+}
+.hero-source[data-warm] :is(.panel, .end) :is(.mk > span, .row, .acts, .idx) {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 900px) {
   .hero-source {
