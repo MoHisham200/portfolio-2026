@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Img from "@/components/media/Img";
 import Container from "@/components/ui/Container";
 import { useMotion } from "@/lib/motion";
@@ -63,13 +63,19 @@ function Mock() {
  */
 export default function Process() {
   const root = useRef<HTMLElement>(null);
-  const [step, setStep] = useState(0);
 
   useMotion(
     ({ gsap }) => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         let at = 0;
+        const items = root.current!.querySelectorAll<HTMLElement>(".proc__step");
+        const setStep = (now: number) =>
+          items.forEach((li, i) => {
+            li.toggleAttribute("data-on", i === now);
+            li.toggleAttribute("data-done", i < now);
+          });
+        setStep(0);
         const rail = root.current!.querySelector<HTMLElement>(".proc__fill")!;
         const tl = gsap.timeline({
           defaults: { ease: "power2.out" },
@@ -101,7 +107,8 @@ export default function Process() {
         tl.fromTo(".proc__m", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.07 }, 1);
         tl.to(".proc__wire", { autoAlpha: 0, duration: 0.3 }, 1.5);
         // 2: Build. The real store wipes in, the cart fills, code goes by.
-        tl.fromTo(".proc__real", { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power1.inOut" }, 2);
+        tl.fromTo(".proc__real", { yPercent: -100, y: 0 }, { yPercent: 0, y: 0, duration: 0.55, ease: "power1.inOut" }, 2);
+        tl.fromTo(".proc__real-in", { yPercent: 100, y: 0 }, { yPercent: 0, y: 0, duration: 0.55, ease: "power1.inOut" }, 2);
         tl.fromTo(".proc__cart", { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.2 }, 2.55);
         tl.fromTo(".proc__code", { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.14 }, 2.25);
         tl.to(".proc__code, .proc__cart", { autoAlpha: 0, duration: 0.15 }, 2.9);
@@ -138,7 +145,7 @@ export default function Process() {
               </span>
               <ol className="proc__steps">
               {STEPS.map((s, i) => (
-                <li key={s.name} className="proc__step" data-on={i === step ? "" : undefined} data-done={i < step ? "" : undefined}>
+                <li key={s.name} className="proc__step" data-on={i === 0 ? "" : undefined}>
                   <span className="proc__name">{s.name}</span>
                   <span className="proc__line">{s.line}</span>
                 </li>
@@ -159,7 +166,9 @@ export default function Process() {
                   <Wireframe />
                   <Mock />
                   <div className="proc__real">
-                    <Img src={demo.images.desktop} alt={`${demo.name}, the finished store on a computer`} fill sizes="(min-width: 1024px) 46rem, 92vw" className="object-cover object-top" />
+                    <div className="proc__real-in">
+                      <Img src={demo.images.desktop} alt={`${demo.name}, the finished store on a computer`} fill sizes="(min-width: 1024px) 46rem, 92vw" className="object-cover object-top" />
+                    </div>
                   </div>
                   <span className="proc__cart" aria-hidden="true">
                     1 item in the cart

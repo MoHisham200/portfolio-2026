@@ -134,6 +134,7 @@ export default function HeroSource() {
           .from(q(".me .colour, .me .lens, .me .bw-layer"), { scale: 1.06, duration: 2.4, ease: "power2.out", transformOrigin: "50% 100%" }, 0.35)
           .from(q(".lead"), { opacity: 0, y: 16, duration: 1, ease: "expo.out" }, 1.4)
           .from(q(".stage1 .acts"), { opacity: 0, y: 16, duration: 1, ease: "expo.out" }, 1.55);
+        intro.eventCallback("onComplete", () => stale());
         offReady = onPageReady(() => intro?.play());
       }
       if (!reduced) html.classList.add("hs");
@@ -164,14 +165,24 @@ export default function HeroSource() {
       };
       const enter = () => (lensTo = 1);
       const leave = () => (lensTo = 0);
+      // Boxes are kept and read again only after the page, the timeline or the window moved.
+      let svgBox: DOMRect | null = null;
+      let lensBox: DOMRect | null = null;
+      let charBoxes: DOMRect[] | null = null;
+      let lastTx = 0;
+      let lastTy = 0;
+      const stale = () => {
+        svgBox = lensBox = null;
+        charBoxes = null;
+      };
       const tick = () => {
         if (!visible || covered) return;
         mouse.x += (mouse.tx - mouse.x) * 0.14;
         mouse.y += (mouse.ty - mouse.y) * 0.14;
         // The SVG is touched only when the pointer really moved, and only while the name is on screen.
         if (nameOn && mouse.x > -900) {
-          const r = svg.getBoundingClientRect();
-          if (!r.width || !r.height) return; // not laid out (mid page change)
+          const r = (svgBox ??= svg.getBoundingClientRect());
+          if (!r.width || !r.height) return void (svgBox = null); // not laid out (mid page change)
           const vb = svg.viewBox.baseVal;
           const cx = (((mouse.x - r.left) / r.width) * vb.width + vb.x).toFixed(0);
           const cy = (((mouse.y - r.top) / r.height) * vb.height + vb.y).toFixed(0);
@@ -185,8 +196,8 @@ export default function HeroSource() {
         lensR += (lensTo - lensR) * 0.12;
         if (!lensTo && lensR <= 0.005) lensR = 0;
         if (lensR || lastClip) {
-          const b = lens.getBoundingClientRect();
-          const clip = lensR
+          const b = lensR ? (lensBox ??= lens.getBoundingClientRect()) : null;
+          const clip = b
             ? `circle(${(b.width * 0.3 * lensR).toFixed(0)}px at ${(mouse.x - b.left).toFixed(0)}px ${(mouse.y - b.top).toFixed(0)}px)`
             : "";
           if (clip !== lastClip) {
@@ -195,9 +206,11 @@ export default function HeroSource() {
           }
         }
         const now = performance.now();
-        if (inSay && now - lastProx > 50) {
+        if (inSay && now - lastProx > 50 && (!charBoxes || mouse.tx !== lastTx || mouse.ty !== lastTy)) {
           lastProx = now;
-          const boxes = chars.map((c) => c.getBoundingClientRect());
+          lastTx = mouse.tx;
+          lastTy = mouse.ty;
+          const boxes = (charBoxes ??= chars.map((c) => c.getBoundingClientRect()));
           chars.forEach((c, i) => {
             const b = boxes[i];
             const d = Math.hypot(b.left + b.width / 2 - mouse.tx, b.top + b.height / 2 - mouse.ty);
@@ -216,13 +229,19 @@ export default function HeroSource() {
           me.addEventListener("pointerenter", enter);
           me.addEventListener("pointerleave", leave);
         }
-        gsap.ticker.add(tick);
+        // First in the tick: reads come before the frame's writes, so they force no layout.
+        gsap.ticker.add(tick, false, true);
+        window.addEventListener("scroll", stale, { passive: true });
+        window.addEventListener("resize", stale);
       }
 
       /* ---------- Chapters ---------- */
       const nums = q(".nums .n") as HTMLElement[];
       const cnt = { v: 1 };
-      const fmt = () => nums.forEach((n) => (n.textContent = Math.round(Number(n.dataset.n) * cnt.v).toLocaleString("en-US")));
+      const fmt = () => nums.forEach((n) => {
+          const text = Math.round(Number(n.dataset.n) * cnt.v).toLocaleString("en-US");
+          if (n.textContent !== text) n.textContent = text;
+        });
       const mm = gsap.matchMedia(hero);
 
       mm.add(DESKTOP, () => {
@@ -251,6 +270,7 @@ export default function HeroSource() {
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           onUpdate: () => {
+            stale();
             const i = Math.max(0, Math.min(3, Math.floor((tl.time() - 0.681) / 0.06)));
             if (i !== step) {
               step = i;
@@ -384,6 +404,8 @@ export default function HeroSource() {
         printSize.disconnect();
         gsap.ticker.remove(tick);
         window.removeEventListener("pointermove", move);
+        window.removeEventListener("scroll", stale);
+        window.removeEventListener("resize", stale);
         me.removeEventListener("pointerenter", enter);
         me.removeEventListener("pointerleave", leave);
         mm.revert();

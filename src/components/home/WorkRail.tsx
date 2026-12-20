@@ -1,5 +1,5 @@
 import Img from "@/components/media/Img";
-import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type UIEvent } from "react";
+import { useRef, type CSSProperties, type FocusEvent, type PointerEvent, type UIEvent } from "react";
 import Button from "@/components/ui/Button";
 import TransitionLink from "@/components/transition/TransitionLink";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
@@ -34,7 +34,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
   const track = useRef<HTMLUListElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
-  const [index, setIndex] = useState(0);
+  const count = useRef<HTMLSpanElement>(null);
   const near = useNear(root);
 
   const distance = () => {
@@ -102,7 +102,9 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
   const onSwipe = (e: UIEvent<HTMLDivElement>) => {
     const box = e.currentTarget;
     const max = box.scrollWidth - box.clientWidth;
-    if (max > 0) setIndex(Math.round((box.scrollLeft / max) * (projects.length - 1)));
+    if (max <= 0 || !count.current) return;
+    const text = `${Math.round((box.scrollLeft / max) * (projects.length - 1)) + 1} / ${projects.length}`;
+    if (count.current.textContent !== text) count.current.textContent = text;
   };
 
   return (
@@ -194,8 +196,8 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
           <span className="rail__rule">
             <span ref={bar} />
           </span>
-          <span className="font-mono text-xs text-subtle tabular-nums lg:hidden">
-            {index + 1} / {projects.length}
+          <span ref={count} className="font-mono text-xs text-subtle tabular-nums lg:hidden">
+            {`1 / ${projects.length}`}
           </span>
         </div>
       </div>

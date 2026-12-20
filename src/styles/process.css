@@ -258,9 +258,16 @@
     visibility: hidden;
     opacity: 0;
   }
+  /* The wipe: the box comes down while its picture counter-moves (transforms only). */
   html[data-js] .proc__real {
     inset: 0;
-    clip-path: inset(0 0 100% 0);
+    overflow: hidden;
+    transform: translateY(-100%);
+  }
+  html[data-js] .proc__real-in {
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
   }
   .proc__step:not([data-on]) .proc__name {
     color: var(--text-subtle);
