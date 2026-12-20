@@ -5,6 +5,7 @@ import { FINE_POINTER_QUERY, prefersReducedMotion, refreshAll } from "@/lib/moti
 import { onPageReady } from "@/lib/page-events";
 import BigName, { fitName, NAME_BOX } from "./BigName";
 import HeroAction from "./HeroAction";
+import { rasteriseOutline } from "./name-outline";
 import PortraitPrint from "./PortraitPrint";
 import ScrambleWord from "./ScrambleWord";
 import StringField, { startStringField } from "./StringField";
@@ -99,6 +100,7 @@ export default function HeroSource() {
       let visible = true; // the hero is on screen
       let offField = () => {};
       let stopField = () => {};
+      let stopName = () => {};
       let wipeWidth = NAME_BOX.width;
       // Positions depend on the faces and the portrait: measure once both are in.
       void Promise.all([
@@ -107,7 +109,8 @@ export default function HeroSource() {
         one<HTMLImageElement>(".colour").decode().catch(() => {}),
       ]).then(() => {
         if (!alive) return;
-        wipeWidth = fitName(svg) || wipeWidth;
+        wipeWidth = fitName(one(".name")) || wipeWidth;
+        stopName = rasteriseOutline(svg);
         // Mid-entrance the wipe is already tweening towards the baked width.
         if (!intro || intro.progress() === 1) wipe.setAttribute("width", String(wipeWidth));
         refreshAll(0);
@@ -342,7 +345,7 @@ export default function HeroSource() {
         const scrub = (scrub: number, end = "bottom top") => ({ trigger: stage, start: "top top", end, scrub });
         gsap.to(me, { y: "6svh", ease: "none", scrollTrigger: scrub(0.6) });
         gsap.to(tone, { v: 1, ease: "none", onUpdate: applyTone, scrollTrigger: scrub(0.8, "bottom 30%") });
-        gsap.fromTo(svg, { yPercent: 0, opacity: 1 }, { yPercent: -20, opacity: 0.3, ease: "none", immediateRender: false, scrollTrigger: scrub(0.6) });
+        gsap.fromTo(q(".name svg"), { yPercent: 0, opacity: 1 }, { yPercent: -20, opacity: 0.3, ease: "none", immediateRender: false, scrollTrigger: scrub(0.6) });
         (q(".panel, .end") as HTMLElement[]).forEach((p) => {
           const masks = p.querySelectorAll(".mk>span");
           if (masks.length) gsap.from(masks, { yPercent: 110, duration: 0.9, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: p, start: "top 75%" } });
@@ -372,6 +375,7 @@ export default function HeroSource() {
         offReady();
         offField();
         stopField();
+        stopName();
         io.disconnect();
         printSize.disconnect();
         gsap.ticker.remove(tick);

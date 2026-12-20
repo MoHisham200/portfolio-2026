@@ -9,11 +9,11 @@
 export const NAME_BOX = { x: -225.85, y: -19.06, width: 453.77, height: 246.06, fontSize: 108.311, secondY: 191.778, lens: 58 };
 
 /** Fit HISHAM to 80% of MOHAMED, stack the lines and frame them. */
-export function fitName(svg: SVGSVGElement) {
-  const first = svg.querySelector<SVGTextElement>(".t1");
-  const second = [...svg.querySelectorAll<SVGTextElement>(".t2")];
-  const radial = svg.querySelector("radialGradient");
-  const wipe = svg.querySelector("clipPath rect");
+export function fitName(name: Element) {
+  const first = name.querySelector<SVGTextElement>(".t1");
+  const second = [...name.querySelectorAll<SVGTextElement>(".t2")];
+  const radial = name.querySelector("radialGradient");
+  const wipe = name.querySelector("clipPath rect");
   if (!first || !second.length || !radial || !wipe) return 0;
   const width = first.getBBox().width;
   second.forEach((t) => (t.style.fontSize = ""));
@@ -33,7 +33,7 @@ export function fitName(svg: SVGSVGElement) {
     width: Math.max(a.x + a.width, b.x + b.width) - left,
     height: Math.max(a.y + a.height, b.y + b.height) - top,
   };
-  svg.setAttribute("viewBox", `${box.x - 6} ${box.y - 6} ${box.width + 12} ${box.height + 12}`);
+  name.querySelectorAll("svg").forEach((svg) => svg.setAttribute("viewBox", `${box.x - 6} ${box.y - 6} ${box.width + 12} ${box.height + 12}`));
   radial.setAttribute("r", (height * 0.45).toFixed(0));
   wipe.setAttribute("x", String(box.x - 6));
   wipe.setAttribute("y", String(box.y - 6));
@@ -57,6 +57,25 @@ export default function BigName() {
           <clipPath id="hs-wipe">
             <rect x={x} y={y} width={width} height={height} />
           </clipPath>
+        </defs>
+        <g className="l1">
+          <text className="t1" x="0" y="80" textAnchor="middle">
+            MOHAMED
+          </text>
+        </g>
+        <g className="l2">
+          <g clipPath="url(#hs-wipe)">
+            <text className="t2 t2-outline" filter="url(#hs-outline)" {...second}>
+              HISHAM
+            </text>
+            {/* The outline rasterised once (name-outline.ts); the text above then stops painting. */}
+            <image className="t2-img" preserveAspectRatio="none" />
+          </g>
+        </g>
+      </svg>
+      {/* The pointer lens has its own layer: moving it never redraws the outline. */}
+      <svg className="big-lens" viewBox={`${x} ${y} ${width} ${height}`} aria-hidden="true">
+        <defs>
           <radialGradient id="hs-radial" gradientUnits="userSpaceOnUse" r={lens} cx="-900" cy="-900">
             <stop offset="0" stopColor="white" />
             <stop offset=".7" stopColor="white" stopOpacity=".5" />
@@ -67,19 +86,11 @@ export default function BigName() {
           </mask>
         </defs>
         <g className="l1">
-          <text className="t1" x="0" y="80" textAnchor="middle">
-            MOHAMED
-          </text>
           <text className="t1l" x="0" y="80" textAnchor="middle" mask="url(#hs-lens)">
             MOHAMED
           </text>
         </g>
         <g className="l2">
-          <g clipPath="url(#hs-wipe)">
-            <text className="t2 t2-outline" filter="url(#hs-outline)" {...second}>
-              HISHAM
-            </text>
-          </g>
           <text className="t2 t2-fill" mask="url(#hs-lens)" {...second}>
             HISHAM
           </text>

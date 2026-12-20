@@ -99,6 +99,12 @@
   display: block;
   overflow: visible;
 }
+.hero-source .name .big-lens {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform: translateZ(0);
+}
 .hero-source .name text {
   font: 700 100px var(--hs-name);
   letter-spacing: -0.045em;
