@@ -18,6 +18,10 @@ export default function StringField() {
 const INK = "242,244,240";
 const ACC = "143,195,94";
 const SEG = 28;
+/** A pushed thread's tint, in four steps (alpha from 0.05 to 0.33). */
+const STEPS = 4;
+const TINTS = Array.from({ length: STEPS }, (_, i) => `rgba(${ACC},${(0.05 + ((i + 0.5) / STEPS) * 0.28).toFixed(3)})`);
+const STYLES = [`rgba(${INK},0.04)`, `rgba(${INK},0.06)`, ...TINTS];
 
 type Node = { ox: number; x: number; v: number };
 
@@ -41,6 +45,8 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
     const R = W < 700 ? 90 : 150;
     const sh = H / SEG;
     let moving = false;
+    // One path per look (plain, firm, four tints): about six strokes, not one per thread.
+    const paths = STYLES.map(() => new Path2D());
     strings.forEach((pts, si) => {
       let near = 0;
       for (let j = 0; j <= SEG; j++) {
@@ -60,19 +66,20 @@ export function startStringField(cv: HTMLCanvasElement, visible: () => boolean):
         p.x += p.v;
         if (Math.abs(p.v) > 0.01) moving = true;
       }
-      cx.beginPath();
-      cx.moveTo(pts[0].x, 0);
+      // Every fourth thread is a touch firmer, like the guide lines of a loom; pushed threads take a little of the accent.
+      const path = paths[near > 0.05 ? 2 + Math.min(STEPS - 1, Math.floor(near * STEPS)) : si % 4 === 0 ? 1 : 0];
+      path.moveTo(pts[0].x, 0);
       for (let j = 1; j <= SEG; j++) {
         const a = pts[j - 1];
         const b = pts[j];
-        cx.quadraticCurveTo(a.x, (j - 1) * sh, (a.x + b.x) / 2, (j - 0.5) * sh);
+        path.quadraticCurveTo(a.x, (j - 1) * sh, (a.x + b.x) / 2, (j - 0.5) * sh);
       }
-      cx.lineTo(pts[SEG].x, H);
-      // Every fourth thread is a touch firmer, like the guide lines of a loom; pushed threads take a little of the accent.
-      const base = si % 4 === 0 ? 0.06 : 0.04;
-      cx.strokeStyle = near > 0.05 ? `rgba(${ACC},${(base + near * 0.28).toFixed(3)})` : `rgba(${INK},${base})`;
-      cx.lineWidth = 1;
-      cx.stroke();
+      path.lineTo(pts[SEG].x, H);
+    });
+    cx.lineWidth = 1;
+    paths.forEach((path, i) => {
+      cx.strokeStyle = STYLES[i];
+      cx.stroke(path);
     });
     settled = !moving;
   };
