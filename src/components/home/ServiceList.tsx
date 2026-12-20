@@ -108,7 +108,7 @@ export default function ServiceList() {
           const top = parseFloat(getComputedStyle(next).top) || 0;
           gsap
             .timeline({
-              scrollTrigger: { trigger: next, start: "top bottom", end: `top ${top}px`, scrub: 0.8 },
+              scrollTrigger: { trigger: next, start: "top bottom", end: `top ${top}px`, scrub: true },
             })
             .to(card.querySelector(".build__glass"), { scale: 0.94, ease: "none" }, 0)
             .to(card.querySelector(".build__shade"), { opacity: 1, ease: "none" }, 0);

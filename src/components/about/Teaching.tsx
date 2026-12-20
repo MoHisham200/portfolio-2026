@@ -55,7 +55,7 @@ export default function Teaching() {
         gsap.fromTo(
           frame,
           { y: 36 },
-          { y: -36, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } },
+          { y: -36, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
         );
 
         flow.dataset.draw = "";
@@ -70,7 +70,7 @@ export default function Teaching() {
             onUpdate() {
               light(this.progress());
             },
-            scrollTrigger: { trigger: flow, start: "top 75%", end: "bottom 55%", scrub: 0.6 },
+            scrollTrigger: { trigger: flow, start: "top 75%", end: "bottom 55%", scrub: true },
           },
         );
         return () => delete flow.dataset.draw;

@@ -215,7 +215,7 @@ export default function Mosaic() {
               trigger: section,
               start: "top 55%",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: true,
               onRefresh: (self) => {
                 hold.tween?.progress(self.progress);
                 dirty = true;

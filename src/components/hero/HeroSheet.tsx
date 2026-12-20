@@ -23,7 +23,7 @@ export default function HeroSheet({ children }: { children: ReactNode }) {
         gsap.fromTo(
           lines,
           { yPercent: 110 },
-          { yPercent: 0, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 70%", end: "top 10%", scrub: 0.8 } },
+          { yPercent: 0, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 70%", end: "top 10%", scrub: true } },
         );
         gsap.fromTo(
           el,

@@ -306,7 +306,7 @@ export default function HeroSource() {
             start: "top top",
             end: `+=${PIN_SCREENS * 100}%`,
             pin: true,
-            scrub: 0.8,
+            scrub: 1, // the one smoothing kept over Lenis, for the pin
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1, // it adds height above everything else on the page
@@ -392,10 +392,10 @@ export default function HeroSource() {
 
       mm.add(SMALL, () => {
         const stage = one(".stage1");
-        const scrub = (scrub: number, end = "bottom top") => ({ trigger: stage, start: "top top", end, scrub });
-        gsap.to(me, { y: "6svh", ease: "none", scrollTrigger: scrub(0.6) });
-        gsap.to(tone, { v: 1, ease: "none", onUpdate: applyTone, scrollTrigger: scrub(0.8, "bottom 30%") });
-        gsap.fromTo(q(".name svg"), { yPercent: 0, opacity: 1 }, { yPercent: -20, opacity: 0.3, ease: "none", immediateRender: false, scrollTrigger: scrub(0.6) });
+        const scrub = (end = "bottom top") => ({ trigger: stage, start: "top top", end, scrub: true });
+        gsap.to(me, { y: "6svh", ease: "none", scrollTrigger: scrub() });
+        gsap.to(tone, { v: 1, ease: "none", onUpdate: applyTone, scrollTrigger: scrub("bottom 30%") });
+        gsap.fromTo(q(".name svg"), { yPercent: 0, opacity: 1 }, { yPercent: -20, opacity: 0.3, ease: "none", immediateRender: false, scrollTrigger: scrub() });
         (q(".panel, .end") as HTMLElement[]).forEach((p) => {
           const masks = p.querySelectorAll(".mk>span");
           if (masks.length) gsap.from(masks, { yPercent: 110, duration: 0.9, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: p, start: "top 75%" } });

@@ -65,7 +65,7 @@ export function StackUnder({ children, className = "", depth = 0.06 }: UnderProp
               // phones), the under-layer starts undimmed at the top instead of part-faded.
               start: "clamp(top bottom)",
               end: "top top",
-              scrub: 0.8,
+              scrub: true,
               onUpdate: (self) => {
                 // Backgrounds stop drawing once the layer is all but covered.
                 el.toggleAttribute("data-covered", self.progress > 0.97);

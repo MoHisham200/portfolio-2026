@@ -83,7 +83,7 @@ export default function Process() {
             trigger: root.current,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.6,
+            scrub: true,
           },
           onUpdate() {
             const now = Math.min(STEPS.length - 1, Math.floor(this.time()));
@@ -100,7 +100,7 @@ export default function Process() {
             strokeDashoffset: 0,
             stagger: 0.04,
             ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top 70%", end: "top top", scrub: 0.6 },
+            scrollTrigger: { trigger: root.current, start: "top 70%", end: "top top", scrub: true },
           },
         );
         // 1: Design. Blocks land on the sketch.
