@@ -19,6 +19,8 @@ const PATH_NAMES = [
   "WordPress", "WooCommerce", "Salla", "Zid", "Shopify", "Elementor", "EasyOrder", "Rekaz", "custom code",
   "WordPress", "WooCommerce", "Salla", "Zid", "Shopify", "Elementor",
 ];
+/** How long the hero stays pinned, in screens of scroll. */
+const PIN_SCREENS = 5.6;
 const STEP_WORDS = ["Brief", "Design", "Build", "Launch"];
 
 /** A line of the statement, letter by letter, so each can thicken near the pointer. */
@@ -280,7 +282,7 @@ export default function HeroSource() {
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=560%",
+            end: `+=${PIN_SCREENS * 100}%`,
             pin: true,
             scrub: 0.8,
             anticipatePin: 1,
@@ -346,12 +348,14 @@ export default function HeroSource() {
           .to(q(".end .mk>span"), { yPercent: 0, duration: 0.1, stagger: 0.04, ease: "expo.out" }, 1.03)
           .to(endActs, { opacity: 1, y: 0, duration: 0.07, ease: "expo.out" }, 1.11)
           .to(me, { y: -14, duration: 0.14, ease: "sine.inOut" }, 1.11)
-          .to({}, { duration: 0.08 }, 1.17) // a short rest before the sheet rises
-          // the last screen of the pin: the hero steps back under the next section (HeroSheet)
-          .to(q(".veil"), { opacity: 0.6, duration: 0.16, ease: "power1.in" }, 1.25)
-          .to(me, { scale: () => endScale() * 0.9, y: -40, duration: 0.16, ease: "power2.in" }, 1.25)
-          .to(q(".end"), { y: -60, opacity: 0.4, duration: 0.16, ease: "power2.in" }, 1.25)
-          .fromTo(q(".field"), { opacity: 1 }, { opacity: 0.3, duration: 0.16, immediateRender: false }, 1.25);
+          .to({}, { duration: 0.08 }, 1.17); // a short rest before the sheet rises
+        // The last screen of the pin: the hero steps back under the next section (HeroSheet).
+        // The sheet takes exactly one viewport of scroll, so this part is sized from the pin's length.
+        const last = 1.25 / (PIN_SCREENS - 1);
+        tl.to(q(".veil"), { opacity: 0.6, duration: last, ease: "power1.in" }, 1.25)
+          .to(me, { scale: () => endScale() * 0.9, y: -40, duration: last, ease: "power2.in" }, 1.25)
+          .to(q(".end"), { y: -60, opacity: 0.4, duration: last, ease: "power2.in" }, 1.25)
+          .fromTo(q(".field"), { opacity: 1 }, { opacity: 0.3, duration: last, immediateRender: false }, 1.25);
         return () => {
           tone.v = 0;
           applyTone();
