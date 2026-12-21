@@ -25,10 +25,12 @@ export default function HeroSheet({ children }: { children: ReactNode }) {
           { yPercent: 110 },
           { yPercent: 0, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 70%", end: "top 10%", scrub: true } },
         );
+        // The corners "square off" by fading two small fillers in (opacity only, on the
+        // compositor). Animating border-radius repainted the whole sheet on every frame.
         gsap.fromTo(
-          el,
-          { borderRadius: "28px 28px 0px 0px" },
-          { borderRadius: "0px 0px 0px 0px", ease: "none", scrollTrigger: { trigger: el, start: "top 20%", end: "top top", scrub: true } },
+          el.querySelectorAll(".hero-sheet__corner"),
+          { opacity: 0 },
+          { opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 20%", end: "top top", scrub: true } },
         );
       });
 
@@ -44,6 +46,8 @@ export default function HeroSheet({ children }: { children: ReactNode }) {
 
   return (
     <div ref={sheet} className="hero-sheet">
+      <span className="hero-sheet__corner hero-sheet__corner--l" aria-hidden="true" />
+      <span className="hero-sheet__corner hero-sheet__corner--r" aria-hidden="true" />
       {children}
     </div>
   );

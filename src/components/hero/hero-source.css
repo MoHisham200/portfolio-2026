@@ -616,6 +616,27 @@ html.hs-pre .hero-source .me .in {
   border-top: 1px solid rgb(242 244 240 / 0.1);
   border-radius: 28px 28px 0 0;
 }
+/* The square corners, faded in over the rising sheet: the missing corner shape in --surface-1. */
+.hero-sheet__corner {
+  position: absolute;
+  top: -1px;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-sheet__corner--l {
+  left: 0;
+  background:
+    linear-gradient(rgb(242 244 240 / 0.1), rgb(242 244 240 / 0.1)) top / 100% 1px no-repeat,
+    radial-gradient(circle at 100% 100%, transparent 27.5px, var(--surface-1) 28px);
+}
+.hero-sheet__corner--r {
+  right: 0;
+  background:
+    linear-gradient(rgb(242 244 240 / 0.1), rgb(242 244 240 / 0.1)) top / 100% 1px no-repeat,
+    radial-gradient(circle at 0% 100%, transparent 27.5px, var(--surface-1) 28px);
+}
 .hero-sheet .mk {
   display: block;
   overflow: hidden;
