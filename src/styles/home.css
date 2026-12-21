@@ -445,8 +445,8 @@
   html[data-js] .rail {
     --card: min(44rem, 46vw, 100svh);
     --edge: max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter));
-    /* The cards travel faster than the page: 0.6 of their width in scroll. */
-    height: calc(100svh + (var(--n) * var(--card) + (var(--n) - 1) * var(--gap) + 2 * var(--edge) - 100vw) * 0.6);
+    /* The cards travel faster than the page: 0.75 of their width in scroll. */
+    height: calc(100svh + (var(--n) * var(--card) + (var(--n) - 1) * var(--gap) + 2 * var(--edge) - 100vw) * 0.75);
     padding-block: 0;
   }
   html[data-js] .rail__stage {

@@ -77,7 +77,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
       mm.add(PINNED, () => {
         gsap
           .timeline({
-            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true },
           })
           .to(track.current, { x: () => -distance(), ease: "none", force3D: true }, 0)
           .fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);
@@ -117,7 +117,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
       d.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    scrollToTarget(d.scroll - dx * 1.2 * 0.6, true);
+    scrollToTarget(d.scroll - dx * 1.2 * 0.75, true);
   };
   const onPointerUp = () => {
     // Left in place until the click that follows has been stopped.
