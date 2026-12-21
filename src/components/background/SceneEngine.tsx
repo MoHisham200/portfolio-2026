@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/lib/motion";
 import { onSettled } from "@/lib/idle";
-import { isScrolling } from "@/lib/scroll";
+import { isRailMoving, isScrolling } from "@/lib/scroll";
 import { onFrame } from "@/lib/ticker";
 import { newState, scenes, type SceneName, type SceneState } from "./scenes";
 
@@ -165,6 +165,8 @@ export default function SceneEngine() {
       const beat = now - last >= interval;
       if (beat) last = now;
       const pointing = now - pointer.moved < 120;
+      // The Home work rail is sliding: nothing behind it draws.
+      if (isRailMoving()) return;
       for (const layer of layers.values()) {
         if (!layer.host) continue;
         // A stacked layer that is almost fully covered is not worth a frame.

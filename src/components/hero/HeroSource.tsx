@@ -3,7 +3,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { FINE_POINTER_QUERY, prefersReducedMotion, refreshAll } from "@/lib/motion";
 import { onPageReady } from "@/lib/page-events";
-import { isScrolling } from "@/lib/scroll";
+import { isRailMoving, isScrolling } from "@/lib/scroll";
 import BigName, { fitName, NAME_BOX } from "./BigName";
 import HeroAction from "./HeroAction";
 import { rasteriseOutline } from "./name-outline";
@@ -120,7 +120,7 @@ export default function HeroSource() {
         if (!intro || intro.progress() === 1) wipe.setAttribute("width", String(wipeWidth));
         refreshAll(0);
         // The threads join once the portrait is in and the page is showing.
-        offField = onPageReady(() => (stopField = startStringField(one<HTMLCanvasElement>(".field canvas"), () => visible && !covered)));
+        offField = onPageReady(() => (stopField = startStringField(one<HTMLCanvasElement>(".field canvas"), () => visible && !covered && !isRailMoving())));
       });
 
       /* ---------- Entrance: after the preloader or page change, never before ---------- */

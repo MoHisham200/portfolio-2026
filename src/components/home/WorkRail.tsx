@@ -6,6 +6,7 @@ import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
 import ProjectName from "@/components/work/ProjectName";
 import { useMotion } from "@/lib/motion";
 import { scrollToTarget } from "@/lib/lenis";
+import { setRailOn } from "@/lib/scroll";
 import { useNear } from "@/lib/use-near";
 import { onPageReady } from "@/lib/page-events";
 
@@ -70,7 +71,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
   const pinned = () => window.matchMedia(PINNED).matches;
 
   useMotion(
-    ({ gsap }) => {
+    ({ gsap, ScrollTrigger }) => {
       const el = root.current;
       if (!el) return;
       const mm = gsap.matchMedia();
@@ -81,8 +82,13 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
           })
           .to(track.current, { x: () => -distance(), ease: "none", force3D: true }, 0)
           .fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);
+        // While the rail is on screen the page behind it (backgrounds, strings) stops drawing during the scroll.
+        ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top", onToggle: (self) => setRailOn(self.isActive) });
       });
-      return () => mm.revert();
+      return () => {
+        setRailOn(false);
+        mm.revert();
+      };
     },
     [],
     root,

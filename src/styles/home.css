@@ -769,3 +769,8 @@
   outline-offset: 2px;
 }
 
+
+/* While the page moves the rail's cards take no pointer: no hover, no cursor label, no reactions. */
+main[data-scrolling] .rail__card {
+  pointer-events: none;
+}

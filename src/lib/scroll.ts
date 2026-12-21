@@ -47,6 +47,12 @@ function start() {
 
 export const isScrolling = () => active;
 
+let railOn = false;
+/** The Home work rail is on screen (set by WorkRail). */
+export const setRailOn = (on: boolean) => void (railOn = on);
+/** The rail is on screen and the page is moving: everything behind it holds still. */
+export const isRailMoving = () => railOn && active;
+
 /** Run on every scroll event (already one per frame). Keep it to reads of `s`. */
 export function onScroll(fn: Fn): () => void {
   start();
