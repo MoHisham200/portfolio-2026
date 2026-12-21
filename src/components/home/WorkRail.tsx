@@ -1,5 +1,5 @@
 import Img from "@/components/media/Img";
-import { useRef, type CSSProperties, type FocusEvent, type PointerEvent, type UIEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type UIEvent } from "react";
 import Button from "@/components/ui/Button";
 import TransitionLink from "@/components/transition/TransitionLink";
 import BrandIcon, { brandFor } from "@/components/icons/BrandIcon";
@@ -7,6 +7,7 @@ import ProjectName from "@/components/work/ProjectName";
 import { useMotion } from "@/lib/motion";
 import { scrollToTarget } from "@/lib/lenis";
 import { useNear } from "@/lib/use-near";
+import { onPageReady } from "@/lib/page-events";
 
 export type RailProject = {
   slug: string;
@@ -35,7 +36,32 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
   const bar = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
   const count = useRef<HTMLSpanElement>(null);
-  const near = useNear(root);
+  const nearby = useNear(root);
+  // Desktop: the pictures mount in idle time once the page is ready, long before the sheet
+  // arrives, and are decoded there, so nothing decodes while the rail is sliding.
+  const [early, setEarly] = useState(false);
+  const near = nearby || early;
+  useEffect(() => {
+    if (!window.matchMedia(PINNED).matches) return;
+    let idle = 0;
+    let wait = 0;
+    const off = onPageReady(() => {
+      wait = window.setTimeout(() => {
+        const run = () => setEarly(true);
+        idle = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2000 }) : window.setTimeout(run, 200);
+      }, 1500);
+    });
+    return () => {
+      off();
+      window.clearTimeout(wait);
+      if (idle) (window.cancelIdleCallback ?? window.clearTimeout)(idle);
+    };
+  }, []);
+  useEffect(() => {
+    if (!near) return;
+    // Decode every rail picture ahead of time (a failure only means it decodes later).
+    root.current?.querySelectorAll<HTMLImageElement>(".rail__media img").forEach((img) => void img.decode().catch(() => {}));
+  }, [near]);
 
   const distance = () => {
     const list = track.current;
@@ -164,12 +190,12 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
                           <span className="ml-2 truncate font-mono text-[10px] leading-none text-subtle">{p.host}</span>
                         </div>
                         <div className="device-browser__screen">
-                          {near && <Img src={p.desktop} alt="" fill sizes="(min-width: 1024px) 36vw, 78vw" className="object-cover object-top" />}
+                          {near && <Img src={p.desktop} alt="" fill decoding="async" loading={early ? "eager" : undefined} sizes="(min-width: 1024px) 36vw, 78vw" className="object-cover object-top" />}
                         </div>
                       </div>
                       <div className="device-phone rail__phone">
                         <div className="device-phone__screen">
-                          {near && <Img src={p.mobile} alt="" fill sizes="(min-width: 1024px) 9vw, 22vw" className="object-cover object-top" />}
+                          {near && <Img src={p.mobile} alt="" fill decoding="async" loading={early ? "eager" : undefined} sizes="(min-width: 1024px) 9vw, 22vw" className="object-cover object-top" />}
                         </div>
                       </div>
                     </div>
