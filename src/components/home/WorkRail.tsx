@@ -53,7 +53,7 @@ export default function WorkRail({ projects, total }: { projects: RailProject[];
           .timeline({
             scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
           })
-          .to(track.current, { x: () => -distance(), ease: "none" }, 0)
+          .to(track.current, { x: () => -distance(), ease: "none", force3D: true }, 0)
           .fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);
       });
       return () => mm.revert();

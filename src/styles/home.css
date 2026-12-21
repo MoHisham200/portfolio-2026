@@ -461,6 +461,8 @@
   }
   html[data-js] .rail__track {
     padding-inline: var(--edge);
+    /* A permanent layer: GSAP never drops it between scrubs, so the track is not re-rasterised. */
+    will-change: transform;
   }
 }
 
